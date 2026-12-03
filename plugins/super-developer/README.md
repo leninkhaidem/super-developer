@@ -310,7 +310,7 @@ Useful standalone prompts:
 
 ### Interactive walkthrough
 
-`walk-me-through` is standalone, read-only teaching for practical ownership—not an automatic follow-up after coding, review, or audit. It can be invoked directly or opted into when resuming a handed-off pipeline via a GitHub Issue, using evidence-grounded explanations and compact ASCII diagrams to clarify behavior, decisions, risks, and where changes would begin.
+`walk-me-through` provides read-only interactive teaching for practical ownership. It can be invoked directly, routed by the agent when explaining unfamiliar code or changes, or offered when resuming a handed-off pipeline via a GitHub Issue, using evidence-grounded explanations and compact ASCII diagrams to clarify behavior, decisions, risks, and where changes would begin.
 
 Invoke it directly in Claude Code, replacing `<target>` with a feature, PR, release, code change, or attached plan:
 
