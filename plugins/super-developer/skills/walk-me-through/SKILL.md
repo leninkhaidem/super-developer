@@ -1,9 +1,9 @@
 ---
 name: walk-me-through
 description: >-
-  Interactive, evidence-grounded teaching of features, PRs, releases, and code changes for practical ownership.
-  Use only when explicitly invoked by the user. Not for implementation, code review, audits, or bulk documentation.
-disable-model-invocation: true
+  Interactive, evidence-grounded teaching of features, PRs, releases, code changes, or
+  handed-off plans for practical ownership. Use when asked to walk through a target or opted
+  into on handoff resume. Not for implementation, review, audit, or docs.
 ---
 
 # Walk Me Through
@@ -14,7 +14,8 @@ Run directly as the conversational teacher; this skill needs no worker, plugin, 
 
 ## Always
 
-- Never auto-start or proactively offer a walkthrough after another task.
+- Never auto-start or offer an unprompted walkthrough after implementation, review, or audit; run only when requested
+  or explicitly opted into during handoff resume.
 - Teach a capable builder. Discover specific knowledge gaps; do not assume either expertise or ignorance.
   Default to understanding and ownership, not a course on implementing everything from scratch.
 - Stay read-only toward the application. Do not edit code, install dependencies, execute project code/tests,
@@ -38,7 +39,8 @@ Resolve the target from invocation arguments and unambiguous conversation contex
 instructions. If the target or code location is unclear, name the blocker; ask only if enabled before inspection.
 Do not make the user locate individual implementation files when tools can find them.
 
-Accept a feature, component, bug fix, PR, release, commit/range, working changes, or a broader system.
+Accept a feature, component, bug fix, PR, release, commit/range, working changes, handed-off planned-feature
+artifacts (`.planning/`, `.tasks/`), or a broader system.
 Identify the repository and exact source snapshot: relevant refs/commit IDs, or current working tree including
 whether staged, unstaged, and untracked files are in scope. For comparisons, establish both boundaries;
 do not silently assume that the default branch is the intended base or that the latest tag is the release.

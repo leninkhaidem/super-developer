@@ -107,10 +107,14 @@ Applies to `conceptualize` resume, `implementation-plan`, and `implement` when g
    attach playbook. Exact match attaches cleanly; remote moved ahead stops with commit delta offering confirmed
    remote-tip attach or read-only detached pinned-SHA inspect; missing/rewritten SHA, unreachable `origin`, or
    dirty/diverged local sidecar stops without modifying local state.
-4. **Verify attached artifacts & symlinks:** confirm every `entry_points` path exists inside `<artifact-root>` with no
-   symlink escape (`conceptualized`: `index.md`/Slices; `plan-approved`: `SPEC.md`, `tasks.json` `reviewed`, and
-   passing `sliceproof.py validate-plan` with `--artifact-root` and `--code-root`), then proceed through the
-   receiving skill's normal user approval gates.
+4. **Verify attached artifacts, symlinks & offer walkthrough:** confirm every `entry_points` path exists inside
+   `<artifact-root>` with no symlink escape (`conceptualized`: `index.md`/Slices; `plan-approved`: `SPEC.md`,
+   `tasks.json` `reviewed`, and passing `sliceproof.py validate-plan` with `--artifact-root` and `--code-root`).
+   Unless the user already asked to skip onboarding, proactively offer a concise choice: *(1) run a read-only
+   walkthrough of the attached artifacts via `walk-me-through` first*, or *(2) proceed directly into the receiving
+   skill's normal workflow and approval gates*. If selected, invoke `walk-me-through` read-only over `<artifact-root>`
+   and return to the receiving skill's normal gates afterward. Issue intake never grants plan, execution, or
+   publication approval.
 
 ## Stop if
 
