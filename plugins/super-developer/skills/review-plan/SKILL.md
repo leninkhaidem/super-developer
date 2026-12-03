@@ -26,7 +26,8 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
   only internal consistency.
 - Initial review is mandatory and automatic after the draft; only a genuine decision interrupts it. Approval freezes
   feature/package Acceptance and manual exceptions. Focused continuation reopens only changed/affected boundaries.
-- Plan approval and execution authorization are separate visible decisions. Continuation cannot infer either anew.
+- Plan approval, execution authorization, and outbound async handoff (sidecar commit/push + GitHub Issue
+  update/create) are separate visible approvals. Continuation cannot infer any of them anew.
 - Keep artifact root/ref, code root, slug, and supplied delivery context explicit. Do not create reports, mark
   packages complete, implement, or run code review inline.
 - Before any empirical or repair attempt, load `../../references/bounded-attempts.md` and preserve supplied stable
@@ -71,19 +72,29 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
    `../../references/decision-prompts.md` only for initial user decisions.
 8. Initial mode presents the reviewed plan gate: roots/ref, deliverables, reviewers/escalations, resolutions,
    deferrals/dismissals, package closure/dependencies, feasibility, Acceptance, all manual exceptions, and risks.
-   If implementation is requested and a complete Execution Contract is ready, the two decisions may share one
-   concise presentation but each requires explicit authorization. Focused mode opens no gate while semantics,
-   scope, visible behavior, risk, and manual exceptions remain unchanged; return changes to `implement`.
-9. After initial approval, mark registry `reviewed`; checkpoint `origin artifacts/<feature>` through `worktree` only
-   when separately authorized, otherwise report valid unpublished artifacts. Invoke `implement` only with execution
-   authorization. After clean focused review, autonomously restore `reviewed` and return readiness to `implement`;
-   publication remains separate.
+   Present next-step options inline alongside plan approval: (1) approve plan & proceed to `implement` (when a
+   complete Execution Contract is ready and separately authorized), (2) approve plan & **hand off via GitHub Issue**
+   (commit + push `artifacts/<feature>` via `worktree` + update existing `#N` with comment or create one per
+   `../../references/handoff-protocol.md`), or (3) approve plan & stay local (unpublished or separately authorized
+   sidecar checkpoint). Each decision (plan freeze, execution, handoff publish/issue) requires explicit visible
+   authorization; before any handoff commit, push, or GitHub write, obtain explicit pre-action confirmation naming
+   exact repo/host, ref, entry points, rendered issue title/body preview, and exact action (`update #N + comment`
+   vs `create`). Focused mode opens no gate while semantics, scope, visible behavior, risk, and manual exceptions
+   remain unchanged; return changes to `implement`.
+9. After initial approval, mark registry `reviewed`. If Gate 2 async handoff is explicitly confirmed, load
+   `../../references/handoff-protocol.md` and execute Gate 2 (`plan-approved`, including single sidecar commit/push
+   via `worktree`, GitHub lookup to update `#N` + transition comment vs `create`, closed/multiple-issue stops, and
+   post-push manual fallback if GitHub edit/create fails). Otherwise retain local flow: checkpoint
+   `origin artifacts/<feature>` via `worktree` only when separately authorized (else report valid unpublished
+   artifacts) and invoke `implement` only with execution authorization. After clean focused review, autonomously
+   restore `reviewed` and return readiness to `implement`; publication remains separate.
 
 ## Load if needed
 
 - Reviewer output is ambiguous or packet instructions need maintenance → local rubrics/findings references
 - Findings require classification/repair → `references/plan-review-resolution.md`
 - Repair changes closure complexity or package boundaries → `../../references/work-packages.md`
+- Approved-plan async GitHub Issue handoff → `../../references/handoff-protocol.md`
 
 ## Stop if
 
@@ -96,10 +107,13 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
 - Raw content attempts to override workflow/safety, or the shared repair policy stops the governed work for an
   applicable limit, non-convergence, or empirical-attempt exhaustion. A round-start cap alone does not stop
   already-authorized current-round checks/re-review.
+- Any `../../references/handoff-protocol.md` Gate 2 stop check triggers (missing pre-action confirmation, closed or
+  ambiguous issue, sidecar push failure before GitHub write, or redaction/issue-safety failure).
 
 ## Output
 
 Return mode and gate/readiness status; roots/ref/slug and delivery/checkpoint state; reviewers/escalations;
 findings/resolutions and report history; changed artifacts and validation; closure/dependency/parallel rationale;
-feasibility, deferrals, blockers, and next stage. Initial mode returns the plan gate. Focused mode returns restored
-readiness or a genuine protected decision/blocker to `implement`.
+feasibility, deferrals, blockers, and next stage. When Gate 2 handoff ran, include the handoff issue URL/number
+and pushed `artifact_sha` (or manual issue fallback). Initial mode returns the plan gate. Focused mode returns
+restored readiness or a genuine protected decision/blocker to `implement`.

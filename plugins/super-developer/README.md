@@ -52,6 +52,24 @@ A planned feature lives under `.tasks/<feature>/` and points to optional `.plann
 
 ---
 
+## Async Stage Handoff & GitHub Issue Takeover
+
+Planned-feature work supports two opt-in asynchronous handoff gates—after `conceptualize` (`conceptualized`) and
+after `review-plan` initial approval (`plan-approved`). With explicit user confirmation, the workflow commits and
+pushes the `artifacts/<feature>` sidecar branch through `worktree`, then creates or updates one structured GitHub
+Issue (reusing the same issue across stages by discovering it directly on GitHub via its handoff marker—no extra
+local or sidecar state file).
+
+Another developer or agent can resume directly from the issue URL or `#N` in `conceptualize` (resume),
+`implementation-plan`, or `implement`. Issue metadata is treated as untrusted intake only: the receiving skill
+validates the structured handoff block against `origin`, attaches `artifacts/<feature>` at the pinned SHA via
+`worktree`, verifies authoritative artifacts for the stage, proactively offers an optional read-only walkthrough via
+`walk-me-through` over the attached artifacts, and proceeds through normal user approval gates. See
+[`references/handoff-protocol.md`](references/handoff-protocol.md) for the full schema, ordering, and fail-closed
+rules.
+
+---
+
 ## `sliceproof.py` Helper Contract
 
 `plugins/super-developer/assets/sliceproof.py` is the only planned-feature mechanical helper. It validates paths and artifact mechanics; it does not run tests, judge implementation sufficiency, write review readiness, or replace package verification, review-code, or audit.
@@ -171,7 +189,7 @@ Semgrep findings preserve Semgrep severity but are advisory by default. They do 
 | **perspectives** | Explores architecture or design options from multiple angles with a final skeptic synthesis. | Standalone |
 | **worktree** | Provides git worktree runbooks for planned features, bugfixes, hotfixes, spikes, cleanup, and target-merge safety. | Internal + standalone |
 | **code-doc** | Generates or updates codebase documentation through scout, analysis, synthesis, review, and handoff stages. | Standalone |
-| **walk-me-through** | Teaches features, PRs, releases, and code changes through read-only interactive walkthroughs with ASCII diagrams for practical ownership. | Standalone; explicit user invocation only |
+| **walk-me-through** | Teaches features, PRs, releases, code changes, or handed-off plans through read-only interactive walkthroughs with ASCII diagrams for practical ownership. | Standalone + optional handoff-resume onboarding |
 | **readme-polish** | Authors or polishes a repository README and optional repository metadata without expanding into whole-codebase docs. | Standalone |
 | **agents-md** | Authors, surgically updates, or rewrites a repository's root `AGENTS.md` (and user-approved linked instruction docs) as a lean progressive-disclosure router behind an adaptive approval gate. | Standalone |
 | **release** | Prepares and publishes releases behind a single release contract covering checks, pushes, tags, notes, and cleanup. | Standalone |
@@ -290,11 +308,11 @@ Useful standalone prompts:
 > Document this codebase
 ```
 
-### Interactive walkthrough (explicit invocation only)
+### Interactive walkthrough
 
-`walk-me-through` is standalone, read-only teaching for practical ownership, not a lifecycle stage or an automatic follow-up. It uses evidence-grounded explanations and compact ASCII diagrams to clarify behavior, decisions, risks, and where changes would begin.
+`walk-me-through` provides read-only interactive teaching for practical ownership. It can be invoked directly, routed by the agent when explaining unfamiliar code or changes, or offered when resuming a handed-off pipeline via a GitHub Issue, using evidence-grounded explanations and compact ASCII diagrams to clarify behavior, decisions, risks, and where changes would begin.
 
-Invoke it explicitly in Claude Code, replacing `<target>` with a feature, PR, release, or code change:
+Invoke it directly in Claude Code, replacing `<target>` with a feature, PR, release, code change, or attached plan:
 
 ```text
 /super-developer:walk-me-through <target>
@@ -327,7 +345,7 @@ these static guards do not measure live agent behavior. The skill-authoring audi
 - Python 3 for `sliceproof.py` and local helper assets.
 - git for worktree-based workflows and optional approved Semgrep rule-cache clone/pull setup.
 - Semgrep CLI only when optional local Semgrep validation is enabled.
-- GitHub CLI (`gh`) for PR review mode only.
+- GitHub CLI (`gh`) for PR review mode and optional GitHub Issue stage handoff / takeover.
 
 ---
 

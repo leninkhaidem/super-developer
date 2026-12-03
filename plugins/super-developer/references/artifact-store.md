@@ -84,6 +84,9 @@ python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-final \
 - Package-delivery checkpoint: the sidecar checkpoint after package result artifacts are written.
 - Active sidecar: feature package, integration, review, audit, target-merge, or release work still needs the artifact
   root, or final target merge/push is incomplete.
+- **Async stage handoff:** opt-in sidecar checkpoint plus single-issue GitHub handoff and issue-based takeover at
+  eligible gates (GitHub Issues is the source of truth—no extra sidecar state file; parent skills load the handoff
+  protocol directly alongside this contract).
 - Cleanup eligibility: after final target merge/push only; local or remote sidecar deletion still requires exact
   approved cleanup.
 
