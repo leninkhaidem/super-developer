@@ -2,7 +2,7 @@
 
 Super Developer is a portable coding-assistant workflow, packaged as a Claude Code plugin, for moving from exploration to Slice-first planning, isolated implementation, bounded code review, final audit, documentation, and release preparation.
 
-One plugin. 16 skills. No manual git juggling.
+One plugin. 17 skills. No manual git juggling.
 
 ---
 
@@ -173,6 +173,7 @@ Semgrep findings preserve Semgrep severity but are advisory by default. They do 
 | **code-doc** | Generates or updates codebase documentation through scout, analysis, synthesis, review, and handoff stages. | Standalone |
 | **walk-me-through** | Teaches features, PRs, releases, and code changes through read-only interactive walkthroughs with ASCII diagrams for practical ownership. | Standalone; explicit user invocation only |
 | **readme-polish** | Authors or polishes a repository README and optional repository metadata without expanding into whole-codebase docs. | Standalone |
+| **agents-md** | Authors, surgically updates, or rewrites a repository's root `AGENTS.md` (and user-approved linked instruction docs) as a lean progressive-disclosure router behind an adaptive approval gate. | Standalone |
 | **release** | Prepares and publishes releases behind a single release contract covering checks, pushes, tags, notes, and cleanup. | Standalone |
 
 ---
