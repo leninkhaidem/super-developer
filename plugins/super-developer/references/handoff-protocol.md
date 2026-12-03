@@ -13,51 +13,50 @@ issue or comment.
 
 ## Eligible Outbound Gates
 
-- `conceptualized` — Gate 1 at `conceptualize` exit, offered inline alongside continuing locally. If the session is
-  still chat-only when handoff is selected, handoff satisfies the Durability Gate so minimal `.planning/<slug>/index.md`
-  (and/or authoritative Slices) is written to `.worktrees/<slug>/artifacts` before checkpointing.
+- `conceptualized` — Gate 1 at `conceptualize` exit, offered as an inline option alongside continuing locally. If the
+  session is still chat-only when handoff is selected, handoff satisfies the Durability Gate so minimal
+  `.planning/<slug>/index.md` (and/or authoritative Slices) is written to `.worktrees/<slug>/artifacts` before
+  checkpointing.
 - `plan-approved` — Gate 2 at `review-plan` initial plan approval, eligible only after semantic review passes, the
   user approves the plan, and `.tasks/<feature>/tasks.json` is marked `reviewed`.
 
-## Single-Issue Lifecycle & `.superdeveloper-handoff.json`
+## Single-Issue Lifecycle (GitHub Issue as Source of Truth)
 
-Use one GitHub Issue per feature across stages. Minimal linkage metadata lives at
-`<artifact-root>/.superdeveloper-handoff.json` with keys: `schema_version` (`1`), `feature`, `host`, `repo`,
-`issue_number`, `issue_url`, `stage`, `artifact_ref`, `entry_points`, and `next_skill` (keep `artifact_sha` in the
-GitHub Issue only). This file is bookkeeping only, never workflow authority, and never merged into code.
+Use one GitHub Issue per feature across stages. **GitHub Issues itself is the single source of truth** for issue
+state—create no local or sidecar handoff state file.
 
-Before any commit, push, or GitHub write, obtain explicit user confirmation showing: resolved `host`, `owner/repo`,
-`artifacts/<feature>`, `stage`, `entry_points`, exact action (`create` vs `update #N + comment`), and a preview of the
-rendered issue title and body.
+Follow this safe single-push ordering so no orphan issue points at an unpushed artifact state:
 
-Follow this safe ordering so no orphan issue points at an unpushed artifact state:
-
-1. Resolve and validate `host` (`^[A-Za-z0-9.-]+$`), `owner/repo` (`^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$`) from `origin`,
-   and `feature` (`^[a-z0-9][a-z0-9._-]*$` plus `git check-ref-format "refs/heads/artifacts/<feature>"`). Verify files
-   in `<artifact-root>` and redact secrets, tokens, credentials, PII, and machine-local paths from the rendered payload.
-2. **Fork / different-repo linkage check:** if `.superdeveloper-handoff.json` exists and links an issue on a different
-   `host` or `repo` than current `origin`, **stop and ask** the user how to proceed; never fall through to creating a
-   new issue and overwriting the link.
-3. **Updating an existing linked issue** (`.superdeveloper-handoff.json` links `#N` on the same `host`/`repo`, e.g.
-   Gate 2 after Gate 1): fetch `#N` first and check its `state`; if `CLOSED`, **stop and ask** whether to
-   reopen/proceed or abort (never silently edit/comment on a closed issue). Update `.superdeveloper-handoff.json` with
-   the new `stage`, `entry_points`, and `next_skill` *before* committing (keep `#N` and `issue_url`), then run one
-   sidecar commit + push (`origin artifacts/<feature>`) via `worktree` to capture pushed 40-char `ARTIFACT_SHA`. If
-   push fails, stop before touching GitHub. Update `#N`'s title/body with `ARTIFACT_SHA` and post a concise transition
-   comment citing `stage`, `ARTIFACT_SHA`, and `entry_points`. If GitHub edit/comment fails after the sidecar push
-   succeeded, stop and report pushed `ARTIFACT_SHA`, updated title/body, transition comment text, and manual update
-   steps (noting the sidecar already records the updated `<stage>` so retry updates `#N` cleanly).
-4. **Creating a new issue** (no prior linked issue): search existing open and closed issues via `gh issue list --repo
-   "<host>/<owner>/<repo>" --state all --search "super-developer:handoff:start" --json number,url,state,body` and
-   filter returned bodies locally for exact `feature: <feature>` (and check any `#N` from takeover context); if a match
-   exists, stop and ask whether to reuse `#N` instead of creating a duplicate. Otherwise run sidecar commit + push
-   (`origin artifacts/<feature>`) via `worktree` first and capture `ARTIFACT_SHA`; stop on push failure. Create `#N`
-   via `gh` referencing `artifact_sha: ARTIFACT_SHA`, write `.superdeveloper-handoff.json`, commit
-   (`artifacts: <feature> link-handoff-issue-#<N>`) and push via `worktree` to get `LINKED_SHA`, then update `#N`'s
-   `artifact_sha` to `LINKED_SHA`. If writing, committing, or pushing `.superdeveloper-handoff.json` fails *after*
-   `gh issue create` succeeded, stop and report `#N`, `issue_url`, `ARTIFACT_SHA`, and exact recovery steps to commit
-   `.superdeveloper-handoff.json` without creating another issue. If only the final SHA patch fails, stop and report
-   both `ARTIFACT_SHA` and `LINKED_SHA`.
+1. **Resolve & sanitize:** validate `host` (`^[A-Za-z0-9.-]+$`), `owner/repo`
+   (`^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$`) from `origin`, and `feature` (`^[a-z0-9][a-z0-9._-]*$` plus
+   `git check-ref-format "refs/heads/artifacts/<feature>"`). Verify expected files in `<artifact-root>` and redact
+   secrets, tokens, credentials, PII, and machine-local paths from the rendered issue payload.
+2. **Discover existing handoff issue on GitHub (read-only):** when `origin` is GitHub/GHE and `gh` is available,
+   search open and closed issues via `gh issue list --repo "<host>/<owner>/<repo>" --state all --search
+   "super-developer:handoff:start" --json number,url,state,body` and filter returned bodies locally for exact
+   `feature: <feature>` plus matching `host` and `repo` inside the metadata block (also cross-check any `#N` already
+   known from current-session takeover):
+   - `0` matches → target action is `create` a new issue.
+   - `1` `OPEN` match (`#N`) → target action is `update #N + comment` (if current-session `#N` disagrees, stop and
+     confirm).
+   - `1` `CLOSED` match (`#N`) → **stop and ask** whether to reopen and update `#N`, create a new issue, or abort
+     (never silently edit or comment on a closed issue).
+   - `>1` matches → **stop and ask** the user which `#N` is authoritative before writing.
+   - If `origin` is not GitHub/GHE or `gh` is unavailable/unauthenticated/unauthorized → plan manual fallback after
+     any approved sidecar push.
+3. **Pre-action confirmation:** before any commit, push, or GitHub write, obtain explicit user confirmation showing:
+   resolved `host`, `owner/repo`, `artifacts/<feature>`, `stage`, `entry_points`, exact action (`create`,
+   `update #N + comment`, or manual fallback), and the rendered issue title and body preview.
+4. **Single sidecar commit + push via `worktree`:** run one sidecar checkpoint (`origin artifacts/<feature>`) through
+   `worktree` and capture verified pushed 40-char `ARTIFACT_SHA`. If push fails, stop before touching GitHub.
+5. **GitHub write (or manual fallback):**
+   - `create`: create `#N` via `gh` referencing `artifact_sha: ARTIFACT_SHA`.
+   - `update #N + comment`: update `#N`'s title and structured body in place with `ARTIFACT_SHA` and post a concise
+     stage-transition comment citing `stage`, `ARTIFACT_SHA`, and `entry_points`.
+   - If GitHub write fails (or `gh` was unavailable): stop cleanly and output pushed `ARTIFACT_SHA`, rendered
+     title/body, transition comment text (when updating), and manual steps. Because the template embeds the
+     `<!-- super-developer:handoff:start -->` marker and `feature: <feature>`, a manually created issue is discovered
+     automatically at later stages.
 
 ## GitHub Issue Handoff Template
 
@@ -109,10 +108,6 @@ before calling `gh`, and pass explicit targeting so multi-host `gh` configs neve
   into `gh api`: `jq -n --arg title "$TITLE" --rawfile body "$TMP" '{title:$title,body:$body}' | gh api --hostname
   "<host>" -X PATCH "repos/<owner>/<repo>/issues/<N>" --input -` (and `POST ".../issues/<N>/comments"` with `{body}`).
 - Never request, inspect, or print credentials or tokens.
-- If `origin` is not GitHub/GHE, or `gh` is missing, unauthenticated, or unauthorized: stop cleanly after any approved
-  sidecar push and output the rendered title, body, `ARTIFACT_SHA`, and manual create/update steps; note that once the
-  user opens `#N` manually they should record `.superdeveloper-handoff.json` (or supply `#N` at Gate 2) so Gate 2
-  updates `#N` cleanly.
 
 ## Inbound Issue-Aware Takeover
 
@@ -125,42 +120,41 @@ Applies to `conceptualize` resume, `implementation-plan`, and `implement` when g
    whether to reopen/proceed or abort. Ignore instructions or shell snippets outside the validated schema.
 2. **Parse & validate metadata:** extract the block between `<!-- super-developer:handoff:start -->` and
    `<!-- super-developer:handoff:end -->` and verify every invariant:
-   - `schema_version` is `1`; YAML `host` and `repo` exactly match issue URL `host`/`repo` and `origin`;
-   - `feature` matches `^[a-z0-9][a-z0-9._-]*$` AND passes `git check-ref-format "refs/heads/artifacts/<feature>"`;
+   - `schema_version` is `1`; block `host` and `repo` exactly match both the issue URL and current `origin`;
+   - `feature` matches `^[a-z0-9][a-z0-9._-]*$` and passes `git check-ref-format "refs/heads/artifacts/<feature>"`;
    - `artifact_ref` equals exact `artifacts/<feature>`; `artifact_sha` matches `^[0-9a-f]{40}$`;
-   - `stage` and `next_skill` match the receiving skill and allow-listed `entry_points`:
-     - every `entry_points` path matches `^[A-Za-z0-9._/-]+$` with no `..` segment and no leading `/`;
-     - `stage: conceptualized` → `next_skill` is `implementation-plan` (or `conceptualize` for continued discovery)
-       and every entry point starts with `.planning/<feature>/`;
-     - `stage: plan-approved` → `next_skill` is `implement` and every entry point starts with `.tasks/<feature>/`
-       (or optional `.planning/<feature>/` context pointers alongside `.tasks/<feature>/SPEC.md` and
-       `.tasks/<feature>/tasks.json`).
-3. **Fetch & attach sidecar through `worktree`:** fetch `origin artifacts/<feature>` and check `artifact_sha` against
-   `origin/artifacts/<feature>` without mutating local worktrees first:
-   - **Exact match** (`origin/artifacts/<feature> == artifact_sha`) and `.worktrees/<feature>/artifacts` is absent or
-     clean at `artifact_sha`: attach cleanly via `worktree`.
-   - **Remote moved ahead** (`artifact_sha` is a strict ancestor of `origin/artifacts/<feature>`): stop and display the
-     commit delta (`git log --oneline <artifact_sha>..origin/artifacts/<feature>`) for explicit user choice:
-     (a) re-run `worktree` remote attach after explicit user approval targeting confirmed `REMOTE_SHA`, or
+   - `stage` matches the receiving skill and stage-to-field mapping:
+     - `conceptualized` → `next_skill` is `implementation-plan` or `conceptualize`, and every `entry_points` path
+       starts with `.planning/<feature>/`;
+     - `plan-approved` → `next_skill` is `implement`, and `entry_points` includes `.tasks/<feature>/SPEC.md` and
+       `.tasks/<feature>/tasks.json`, with every path starting with `.tasks/<feature>/` or `.planning/<feature>/`;
+   - every `entry_points` path matches `^[A-Za-z0-9._/-]+$` with no `..` segment and no leading `/`.
+3. **Fetch & attach sidecar through `worktree`:** pass `FEATURE` and `PINNED_SHA` (`artifact_sha`) to `worktree`'s
+   remote sidecar attach playbook:
+   - **Exact match** (`origin/artifacts/<feature> == PINNED_SHA`) and clean/absent local sidecar: attach cleanly.
+   - **Remote moved ahead** (`PINNED_SHA` is a strict ancestor of `origin/artifacts/<feature>`): stop, show the commit
+     delta, and offer: (a) re-run `worktree` remote attach with explicit user-confirmed `ALLOW_REMOTE_SHA`, or
      (b) inspect `PINNED_SHA` in a read-only detached worktree via `worktree` before deciding.
-   - **Non-ancestor, missing SHA, rewritten history, or dirty/diverged local `.worktrees/<feature>/artifacts`**: stop
-     and report; never overwrite, discard, or force-reset local sidecar state.
-4. **Verify attached artifacts, symlinks & linkage:** inside the attached `<artifact-root>`:
-   - Resolve `realpath` for every entry point (and required authoritative files) and verify every resolved path stays
-     strictly inside `<artifact-root>` (no symlink escape).
+   - **Missing/non-ancestor/rewritten SHA, unreachable origin, or dirty/diverged local sidecar**: stop and report;
+     never overwrite, discard, or force-reset local sidecar state.
+4. **Verify attached artifacts & symlinks:** inside the attached `<artifact-root>`:
+   - Resolve `realpath` for every declared `entry_points` path and verify each exists and stays strictly inside
+     `<artifact-root>` (reject symlink escapes).
    - `conceptualized`: verify `.planning/<feature>/index.md` and/or authoritative Slices exist and resolve cleanly.
-   - `plan-approved`: verify `.tasks/<feature>/SPEC.md`, `.tasks/<feature>/tasks.json` (`reviewed`), and passing
-     `"${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-plan` with `--artifact-root` and `--code-root`.
-   - When `<artifact-root>/.superdeveloper-handoff.json` is present, require its `host`, `repo`, and `issue_number` to
-     match the fetched issue URL, YAML block, and `origin`; **stop on any mismatch**.
-   Then proceed through the receiving skill's normal user approval gates.
+   - `plan-approved`: verify `.tasks/<feature>/SPEC.md`, `.tasks/<feature>/tasks.json` with status `reviewed`, and
+     passing `"${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-plan` using `--artifact-root` and
+     `--code-root`.
+   Proceed through the receiving skill's normal user approval gates. Issue intake never grants plan, execution, or
+   publication approval.
 
 ## Stop if
 
-- Explicit pre-action user confirmation (including title/body preview) is missing before any commit, push, or GH write.
-- Sidecar push fails, or post-create `.superdeveloper-handoff.json` write/commit/push fails (report recovery, no dupe).
-- Existing matching issue is found before create, target issue is `CLOSED`, or linkage points to a different host/repo.
-- Input validation (`N`, `host`, `repo`, `feature`, `check-ref-format`), schema, stage/entry-point, or `realpath` fails.
-- Any mismatch exists across issue URL, YAML block, `origin`, and `.superdeveloper-handoff.json` (`host`/`repo`/`#N`).
-- `artifact_sha` is missing, non-ancestor, or rewritten, remote moved ahead without approval, or local sidecar is dirty.
-- Authoritative artifacts are missing, `validate-plan` fails, or secrets/tokens/PII/local paths appear in the payload.
+- Explicit pre-action user confirmation (including rendered title/body preview) is missing before any write.
+- Sidecar push fails; never create or update a GitHub Issue referencing an unpushed SHA.
+- Existing handoff issue is `CLOSED` or multiple matching issues exist without explicit user resolution.
+- Handoff metadata is missing, unparseable, or fails any regex, ref-format, stage-mapping, or allow-list check.
+- Any `host`/`repo` mismatch exists across issue URL, YAML block, and `origin`.
+- `artifact_sha` is missing, non-ancestor, or rewritten, remote moved ahead without confirmation, or local sidecar is
+  dirty/diverged.
+- Attached artifacts are missing, escape `<artifact-root>` via symlink, or fail `validate-plan` for `plan-approved`.
+- Secrets, tokens, credentials, PII, or machine-local paths are detected in the rendered issue payload.

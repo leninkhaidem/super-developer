@@ -53,8 +53,8 @@ accepted empirical reports or explicit `none`.
    requests; route accepted narrow low-risk work to its task workflow. Once planning is selected, load
    `../../references/artifact-store.md` and resolve mode, roots/ref, slug, source, and safe paths. When initial mode
    starts from a GitHub Issue URL or `#N`, load `../../references/handoff-protocol.md` to run all untrusted issue
-   intake validation (`conceptualized` stage, including closed/fork/JSON/SHA/entry-point checks) and attach the
-   sidecar through `worktree`, preserving that slug and issue linkage through planning. Otherwise choose direct
+   intake validation (`conceptualized` stage, including closed/mismatch/SHA/entry-point checks) and attach the
+   sidecar through `worktree`, preserving that slug and issue `#N` in session context. Otherwise choose direct
    approved requirements or one Conceptualize input; ask once only if initial workspace selection is ambiguous.
    Continuation uses only its caller packet and returns conflicts without prompting. Create a missing direct-plan
    sidecar through `worktree`; publish only under separate authorization.
@@ -119,7 +119,7 @@ accepted empirical reports or explicit `none`.
 ## Stop if
 
 - Any root/ref/slug/path or required contract label is missing, unsafe, contradictory, or outside authority.
-- Any `../../references/handoff-protocol.md` intake stop triggers (validation, stage, closed/fork/mismatch,
+- Any `../../references/handoff-protocol.md` intake stop triggers (validation, stage, closed/mismatch,
   SHA/remote advance, or dirty/diverged local sidecar).
 - Initial mode would overwrite existing plan state without approval, or a slug changes without approved migration.
 - Initial mode needs a requirement, Slice, boundary, deferral, risk, or manual decision; continuation would exceed

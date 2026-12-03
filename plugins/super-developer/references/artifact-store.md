@@ -16,8 +16,6 @@ review/audit, publication, and cleanup stay with the workflow that performs that
   may be the root checkout, a package worktree, the integration/top worktree, or an audit worktree.
 - Artifact paths resolve under the artifact root: `.planning/<concept-slug>/`, `.tasks/<feature>/`, package reports,
   review state, Semgrep evidence, and minimal lifecycle metadata.
-- `.superdeveloper-handoff.json` at the artifact root holds minimal async handoff linkage metadata (bookkeeping only,
-  no `artifact_sha`, never merged into code, never workflow authority).
 - Code paths resolve under the code root: source, tests, scripts, generated files, plugin files, and commands that need
   a real source checkout.
 - The artifact worktree is not a code checkout. Do not require source files, dependencies, or validation there.
@@ -86,8 +84,9 @@ python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-final \
 - Package-delivery checkpoint: the sidecar checkpoint after package result artifacts are written.
 - Active sidecar: feature package, integration, review, audit, target-merge, or release work still needs the artifact
   root, or final target merge/push is incomplete.
-- **Async stage handoff:** opt-in sidecar checkpoint plus optional single-issue GitHub linkage and issue-based
-  takeover at eligible gates (parent skills load the handoff protocol directly alongside this contract).
+- **Async stage handoff:** opt-in sidecar checkpoint plus single-issue GitHub handoff and issue-based takeover at
+  eligible gates (GitHub Issues is the source of truth—no extra sidecar state file; parent skills load the handoff
+  protocol directly alongside this contract).
 - Cleanup eligibility: after final target merge/push only; local or remote sidecar deletion still requires exact
   approved cleanup.
 

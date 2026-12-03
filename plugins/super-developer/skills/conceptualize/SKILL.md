@@ -88,7 +88,7 @@ Simple settled work may finish entirely in chat.
     GitHub Issue** (commit + push `artifacts/<slug>` via `worktree` + create/update one GitHub Issue per
     `../../references/handoff-protocol.md`). Execute commit/push/GitHub actions only after explicit pre-action
     confirmation naming exact repo/host, ref, entry points, rendered issue title/body preview, and exact issue action
-    (`create` vs `update` linked `#N`). If planning is requested locally, its parent transition resolves
+    (`create` vs `update #N + comment`). If planning is requested locally, its parent transition resolves
     preferences/Semgrep and any separately authorized sidecar publication. Local artifacts remain usable unpublished
     when handoff is declined; a chat-only outcome needs no artifact ref.
 
@@ -109,7 +109,7 @@ Simple settled work may finish entirely in chat.
 - Planning/direct-execution readiness would require inventing behavior or reconstructing hidden conversation.
   Return clearly labeled open questions for documentation/continued-discovery instead, stating what remains blocked.
 - The next action would create `.tasks/`, execute the next workflow inline, or perform prohibited Semgrep activity.
-- Any `../../references/handoff-protocol.md` stop check triggers (missing confirmation, closed/forked/mismatched
+- Any `../../references/handoff-protocol.md` stop check triggers (missing confirmation, closed/ambiguous/mismatched
   issue, push/redaction failure, or unsafe local sidecar).
 
 ## Output

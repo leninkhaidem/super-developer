@@ -74,7 +74,7 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
    deferrals/dismissals, package closure/dependencies, feasibility, Acceptance, all manual exceptions, and risks.
    Present next-step options inline alongside plan approval: (1) approve plan & proceed to `implement` (when a
    complete Execution Contract is ready and separately authorized), (2) approve plan & **hand off via GitHub Issue**
-   (commit + push `artifacts/<feature>` via `worktree` + update linked `#N` with comment or create one per
+   (commit + push `artifacts/<feature>` via `worktree` + update existing `#N` with comment or create one per
    `../../references/handoff-protocol.md`), or (3) approve plan & stay local (unpublished or separately authorized
    sidecar checkpoint). Each decision (plan freeze, execution, handoff publish/issue) requires explicit visible
    authorization; before any handoff commit, push, or GitHub write, obtain explicit pre-action confirmation naming
@@ -82,12 +82,12 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
    vs `create`). Focused mode opens no gate while semantics, scope, visible behavior, risk, and manual exceptions
    remain unchanged; return changes to `implement`.
 9. After initial approval, mark registry `reviewed`. If Gate 2 async handoff is explicitly confirmed, load
-   `../../references/handoff-protocol.md` and execute Gate 2 (`plan-approved`, including sidecar commit/push via
-   `worktree`, linked `#N` update + transition comment vs `create`, closed-issue/fork stops, and post-push manual
-   fallback if GitHub edit/create fails). Otherwise retain local flow: checkpoint `origin artifacts/<feature>` via
-   `worktree` only when separately authorized (else report valid unpublished artifacts) and invoke `implement` only
-   with execution authorization. After clean focused review, autonomously restore `reviewed` and return readiness to
-   `implement`; publication remains separate.
+   `../../references/handoff-protocol.md` and execute Gate 2 (`plan-approved`, including single sidecar commit/push
+   via `worktree`, GitHub lookup to update `#N` + transition comment vs `create`, closed/multiple-issue stops, and
+   post-push manual fallback if GitHub edit/create fails). Otherwise retain local flow: checkpoint
+   `origin artifacts/<feature>` via `worktree` only when separately authorized (else report valid unpublished
+   artifacts) and invoke `implement` only with execution authorization. After clean focused review, autonomously
+   restore `reviewed` and return readiness to `implement`; publication remains separate.
 
 ## Load if needed
 
@@ -108,7 +108,7 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
   applicable limit, non-convergence, or empirical-attempt exhaustion. A round-start cap alone does not stop
   already-authorized current-round checks/re-review.
 - Any `../../references/handoff-protocol.md` Gate 2 stop check triggers (missing pre-action confirmation, closed or
-  forked issue, sidecar push failure before GitHub write, or redaction/issue-safety failure).
+  ambiguous issue, sidecar push failure before GitHub write, or redaction/issue-safety failure).
 
 ## Output
 

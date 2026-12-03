@@ -55,7 +55,7 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
 
 1. Resolve artifact root and code root. When invoked with a GitHub Issue URL or `#N`, first load
    `../../references/handoff-protocol.md` to run all intake validation (`plan-approved` stage, including
-   closed/fork/JSON/SHA/entry-point checks) and attach the sidecar through `worktree`. Then load
+   closed/mismatch/SHA/entry-point checks) and attach the sidecar through `worktree`. Then load
    `../../references/artifact-store.md` and `../../references/tool-usage.md`; run `sliceproof.py validate-plan` once
    against the artifact/code roots, verify registry status `reviewed`, and read SPEC Acceptance/Trust Context,
    registry, every package Markdown/checklist/Notes section, and assigned Slices. Reject unsafe or conflicting
@@ -125,7 +125,7 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
   protected/out-of-contract/destructive/external action not explicitly approved.
 - Credentials/external facts are unavailable; artifact/code/ref/worktree state is unsafe, contradictory, or unowned;
   or an executable acceptance check lacks authority/bounds.
-- Any `../../references/handoff-protocol.md` intake stop triggers (validation, stage, closed/fork/mismatch,
+- Any `../../references/handoff-protocol.md` intake stop triggers (validation, stage, closed/mismatch,
   SHA/remote advance, or dirty/diverged local sidecar), or the resolved plan is not `reviewed`.
 - A due source-publication gate has network, credential, non-fast-forward, or remote-SHA failure. Non-due or
   `local-only` source gates are not stops.
