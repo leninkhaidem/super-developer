@@ -344,7 +344,7 @@ these static guards do not measure live agent behavior. The skill-authoring audi
 - Python 3 for `sliceproof.py` and local helper assets.
 - git for worktree-based workflows and optional approved Semgrep rule-cache clone/pull setup.
 - Semgrep CLI only when optional local Semgrep validation is enabled.
-- GitHub CLI (`gh`, plus `jq` for optional REST fallback) for PR review mode and optional GitHub Issue stage handoff / takeover.
+- GitHub CLI (`gh`) for PR review mode and optional GitHub Issue stage handoff / takeover.
 
 ---
 
