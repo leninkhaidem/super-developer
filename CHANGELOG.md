@@ -6,6 +6,34 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.9.0] - 2026-12-03
+
+### Added
+- Added the `agents-md` skill for authoring, surgically updating, and rewriting a repository's root `AGENTS.md`
+  (and user-approved linked instruction docs) as a lean progressive-disclosure router. It enforces static
+  repository grounding, an adaptive pre-write approval gate, repository-root path containment, symlink safety,
+  read-only handling of `CLAUDE.md` and nested `AGENTS.md` files, and preservation of sibling-owned pointers
+  such as `docs/testing/workflow.md`.
+- Added opt-in asynchronous stage handoff gates after `conceptualize` (`conceptualized`) and after `review-plan`
+  initial approval (`plan-approved`). With explicit pre-action confirmation, the workflow commits and pushes the
+  `artifacts/<feature>` sidecar branch and creates or updates a single structured GitHub Issue (with GitHub Issues
+  as the single source of truth and no extra state file), supporting both `github.com` and GitHub Enterprise with
+  manual copy-paste fallback when `gh` is unavailable.
+- Added end-to-end GitHub Issue-aware takeover across `conceptualize` (resume), `implementation-plan`, and
+  `implement`. Issue text is treated strictly as untrusted pointer metadata: the receiving workflow verifies host,
+  repository, stage, safe entry-point paths, pinned commit SHA, and symlink containment before attaching
+  `artifacts/<feature>` and entering normal approval gates.
+- Added a dedicated artifact sidecar workflow playbook in `worktree` with fail-closed remote sidecar fetch/attach,
+  pinned-SHA ancestry checks, read-only detached SHA inspection, and verified sidecar checkpoints.
+
+### Changed
+- Made `walk-me-through` model-routable (removing `disable-model-invocation: true` and its leftover auto-start
+  restriction), added handed-off planned-feature artifacts (`.planning/`, `.tasks/`) as accepted read-only
+  teaching targets, and proactively offer an optional read-only walkthrough when resuming a handed-off pipeline.
+- Updated repository and plugin documentation (`README.md`, `plugins/super-developer/README.md`, and marketplace
+  metadata) to cover 17 skills, async GitHub Issue stage handoff and takeover, and updated `walk-me-through`
+  behavior.
+
 ## [v2.8.0] - 2026-11-24
 
 ### Added
