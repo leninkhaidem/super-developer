@@ -1,13 +1,14 @@
 # Feature Package Workflow
 
-Use for planned-feature execution. Boundary: artifact sidecar setup/checkpoints, package/integration worktrees, merge
-order, dependencies, and feature-source handoff. The caller supplies artifact-root semantics and the loaded
-source-publication packet before a source gate.
+Use for planned-feature execution. Boundary: package/integration worktrees, merge order, dependencies, and
+feature-source handoff. The caller supplies artifact-root semantics and the loaded source-publication packet before a
+source gate.
 
 ## Contract
 
-- One artifact sidecar per feature: orphan ref `artifacts/<feature>` at `.worktrees/<feature>/artifacts`; it holds
-  `.planning/`, `.tasks/`, package reports, and minimal metadata only.
+- One artifact sidecar per feature: orphan ref `artifacts/<feature>` at `.worktrees/<feature>/artifacts`; sidecar
+  create, remote attach, pinned-SHA inspection, and checkpoint commands live in the dedicated artifact-sidecar
+  playbook.
 - One worktree/ref per reviewed package: `wp/<feature>/<WP-ID>` at `.worktrees/<feature>/wp-<WP-ID>`.
 - Auto-resolve may create, never remove, focused-reviewed continuation packages; each artifact fixes `BASE_KIND`,
   exact `BASE_REF`, `REVIEWED_BASE_SHA`, and prerequisite ref/SHA evidence.
@@ -34,29 +35,6 @@ Keep `.worktrees/` ignored. `<feature>` is the resolved artifact slug; never pro
 remap paths. `<WP-ID>` names a package. `<base-ref>` defaults only when the owning contract allows; `<target-ref>` is
 approved later.
 
-## Artifact Sidecar Setup
-
-Create the sidecar immediately before the first actual durable artifact write because `git worktree add` refuses a
-non-empty path. Invocation, discussion, or slug resolution is not a trigger. `--orphan` needs git >= 2.42; stop rather
-than improvise on older git.
-
-```bash
-cd "$PROJECT_ROOT"
-mkdir -p .worktrees/<feature>
-git worktree add --orphan -b artifacts/<feature> .worktrees/<feature>/artifacts
-```
-
-Resume an existing sidecar instead of creating a new orphan branch:
-
-```bash
-cd "$PROJECT_ROOT"
-git worktree add .worktrees/<feature>/artifacts artifacts/<feature>   # local branch exists
-git fetch origin artifacts/<feature> && \
-  git worktree add -b artifacts/<feature> .worktrees/<feature>/artifacts origin/artifacts/<feature>
-```
-
-Create `.planning/<concept-slug>/` and `.tasks/<feature>/` there; do not expect source files or validation.
-
 ## Feature and Package Commands
 
 ### 1. Create the feature ref
@@ -74,16 +52,20 @@ Initial packages use their exact contract base. Continuation Notes supply focuse
 `BASE_REF`, `REVIEWED_BASE_SHA`, and prerequisite ref/SHA arrays; never recompute or accept a moved ref:
 
 ```bash
-set -euo pipefail; cd "$PROJECT_ROOT"
-WP_ID=<reviewed-WP-ID>; [[ "$WP_ID" =~ ^WP[1-9][0-9]*$ ]]
+set -euo pipefail
+cd "$PROJECT_ROOT"
+WP_ID=<reviewed-WP-ID>
+[[ "$WP_ID" =~ ^WP[1-9][0-9]*$ ]]
 BASE_KIND=<independent|dependent>
 BASE_REF=<focused-reviewed-exact-ref>
 REVIEWED_BASE_SHA=<focused-reviewed-full-sha>
 ORIGINAL_BASE_REF=<approved-original-ref>
-PREREQ_REFS=(<reviewed-refs>); PREREQ_SHAS=(<reviewed-shas>)
+PREREQ_REFS=(<reviewed-refs>)
+PREREQ_SHAS=(<reviewed-shas>)
 test "${#PREREQ_REFS[@]}" = "${#PREREQ_SHAS[@]}"
 if test "$BASE_KIND" = independent; then
-  test "$BASE_REF" = "$ORIGINAL_BASE_REF"; test "${#PREREQ_REFS[@]}" = 0
+  test "$BASE_REF" = "$ORIGINAL_BASE_REF"
+  test "${#PREREQ_REFS[@]}" = 0
 else
   test "$BASE_KIND" = dependent
   test "${#PREREQ_REFS[@]}" -gt 0
@@ -98,8 +80,10 @@ else
   done
 fi
 test "$(git rev-parse "$BASE_REF")" = "$REVIEWED_BASE_SHA"
-WT="$PROJECT_ROOT/.worktrees/<feature>/wp-$WP_ID"; REF="wp/<feature>/$WP_ID"
-test ! -e "$WT"; test ! -L "$WT"
+WT="$PROJECT_ROOT/.worktrees/<feature>/wp-$WP_ID"
+REF="wp/<feature>/$WP_ID"
+test ! -e "$WT"
+test ! -L "$WT"
 test -z "$(git show-ref --verify --hash "refs/heads/$REF" 2>/dev/null || :)"
 git worktree add --no-track -b "$REF" "$WT" "$REVIEWED_BASE_SHA"
 test -z "$(git for-each-ref --format='%(upstream)' "refs/heads/$REF")"
@@ -148,22 +132,6 @@ push and require remote SHA = integration `HEAD`; failure stops with safety nets
 for sibling same-freeze review-code CLEAN and audit PASS. Source publication never authorizes target, sidecar, or
 planned-hotfix work.
 
-## Sidecar Checkpoints
-
-A sidecar is checkpoint-eligible only at artifact-store gates: after an actual Conceptualize artifact write, accepted
-review-plan, each package delivery, and final review/audit. Run a checkpoint only when that exact sidecar push is
-authorized. From the artifact worktree only:
-
-```bash
-cd "$PROJECT_ROOT/.worktrees/<feature>/artifacts"
-git status --short
-git add -A
-if ! git diff --cached --quiet; then git commit -m "artifacts: <feature> <gate>"; fi
-git push -u origin artifacts/<feature>
-```
-
-This push targets only `origin artifacts/<feature>` and must not push `main`, `feature/<feature>`, or package refs.
-
 ## Multi-Phase and Concurrent Features
 
 Phase 1 packages branch from `<base-ref>` when independent; dependent packages branch from `feature/<feature>` after
@@ -173,9 +141,8 @@ only the namespace being finalized.
 ## Stop if
 
 - `.worktrees/` is not ignored.
-- Artifact sidecar creation would reuse a non-orphan/deliverable branch or require source files in the artifact
-  worktree.
-- A sidecar checkpoint would push anything except `origin artifacts/<feature>` from the artifact worktree.
+- Artifact sidecar work is attempted with package/deliverable branches instead of the dedicated artifact-sidecar
+  playbook.
 - A package needs predecessor output that has not merged into `feature/<feature>`.
 - Package ownership/dependencies do not permit parallel package work.
 - Feature-source policy is absent/ambiguous, a remote cadence lacks explicit authorization, a push is not due, or a

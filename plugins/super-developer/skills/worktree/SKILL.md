@@ -75,14 +75,16 @@ linked worktree.
 ## Do
 
 1. Identify the workflow: planned-feature package, planned production-hotfix package, localized bugfix/hotfix,
-   disposable probe, auto-resolve dynamic resource, cleanup, source push, target merge, or bound post-PR base sync.
-   For post-PR sync, review-code owns the merge/sync contract; this skill resolves root and enforces safety.
+   disposable probe, auto-resolve dynamic resource, cleanup, source push, target merge, remote sidecar attach, or
+   bound post-PR base sync. For post-PR sync, review-code owns the merge/sync contract; this skill resolves root and
+   enforces safety.
 2. Resolve root, state, refs, and paths. Probe creation validates its envelope or exact current-task approval, then
    records a receipt; cleanup validates both authority and receipt. Other base/target refs are never inferred.
-3. For planned-feature artifacts, load `../../references/artifact-store.md`; create/resume a sidecar only when an
-   actual durable write is now required, or load its checkpoint/cleanup rules at those actions.
-4. Load `references/feature-package-workflow.md` for normal package/integration/sidecar commands. Before selecting or
-   executing a feature-source publication gate, also load `../../references/source-publication.md`.
+3. For planned-feature artifact sidecars (setup, local resume, remote handoff attach, pinned-SHA inspection, or
+   sidecar checkpoints), load `../../references/artifact-store.md` and `references/artifact-sidecar-workflow.md`; create
+   a sidecar only when an actual durable write is required.
+4. Load `references/feature-package-workflow.md` for planned-feature package, integration, and source-handoff commands.
+   Before selecting or executing a feature-source publication gate, also load `../../references/source-publication.md`.
 5. Load `references/bugfix-hotfix-workflow.md` for probe/bugfix/hotfix creation and delivery mechanics.
 6. For receipt-bound probe cleanup load `references/probe-cleanup.md`; before any removal, push, merge, or teardown
    also load `references/cleanup-safety.md`.
@@ -93,10 +95,10 @@ linked worktree.
 
 ## Load if needed
 
-- Planned feature/package commands → `references/feature-package-workflow.md`
+- Planned feature package, integration, and source-handoff commands → `references/feature-package-workflow.md`
+- Artifact sidecar setup, local resume, remote handoff attach, pinned-SHA inspect, or sidecar checkpoint →
+  `references/artifact-sidecar-workflow.md` plus `../../references/artifact-store.md`
 - Feature-source cadence or scheduled push → `../../references/source-publication.md`
-- Artifact-root/code-root terms, first durable sidecar write, sidecar checkpoint →
-  `../../references/artifact-store.md`
 - Bugfix, hotfix, or probe creation → `references/bugfix-hotfix-workflow.md`
 - Receipt-bound probe cleanup → `references/probe-cleanup.md` plus `references/cleanup-safety.md`
 - Other cleanup, branch removal, push, merge, or teardown → `references/cleanup-safety.md`
@@ -126,6 +128,8 @@ and report it. No package cleanup occurs before final gates.
   matching receipt-owned probe creation/cleanup; only the envelope may also create reviewed continuation packages.
   Neither grants package cleanup, remote action, or implementation.
 - Sidecar checkpoints push only `origin artifacts/<feature>` from `.worktrees/<feature>/artifacts` at accepted gates.
+  Remote sidecar attach fetches `origin artifacts/<feature>`, verifies pinned-SHA ancestry, and never overwrites
+  dirty/diverged local sidecar state or force-resets branches.
 - Diagnose bugfix/hotfix branch publication binds remote/ref, source SHA, snapshot, and expected remote SHA/absence.
 - Planned-feature source uses the loaded source-publication policy. Non-due/`local-only` runs no source network action
   and cannot block downstream readiness; due pushes must verify remote feature SHA equals integration `HEAD`, or stop
@@ -150,7 +154,8 @@ and report it. No package cleanup occurs before final gates.
 - Base, feature, target, artifact, package, worktree path, or cleanup namespace is ambiguous.
 - A branch is already checked out elsewhere and no playbook alternative applies.
 - Merge-base proof fails for package cleanup.
-- A sidecar checkpoint would push anything except `origin artifacts/<feature>` from the artifact worktree.
+- A sidecar checkpoint would push anything except `origin artifacts/<feature>`, or remote sidecar attach hits a SHA
+  mismatch, rewritten history, or dirty/diverged local sidecar (never overwrite or force-reset).
 - A feature push is not due under approved cadence, lacks explicit authorization, or cannot verify remote SHA after
   success. Due network/credential/push/mismatch failure stops; non-due/`local-only` runs no source network action and
   raises no publication stop.

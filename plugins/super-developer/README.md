@@ -47,8 +47,26 @@ A planned feature lives under `.tasks/<feature>/` and points to optional `.plann
 | `.tasks/<feature>/packages/<WP-ID>.md` | Stable-ID assignment: scope, Slice obligations, primary paths, Acceptance, report path, dependencies, and verification depth/reason in Notes. |
 | `.tasks/<feature>/reports/<WP-ID>.package-verification.md` | Independent package result; section shape owned by `references/package-verification-report.md`. |
 | `.tasks/<feature>/reviews/review-code-state.json` | Review-code governance readiness for audit handoff. |
+| `.superdeveloper-handoff.json` | Optional sidecar-root linkage metadata tying `artifacts/<feature>` to one GitHub Handoff Issue (bookkeeping only; never workflow authority or merged into code). |
 
 `tasks.json` is bookkeeping. Package Markdown owns assignment, `report_path` names the package result, review-code state owns final-review readiness, and audit owns the final PASS/FAIL judgment.
+
+---
+
+## Async Stage Handoff & GitHub Issue Takeover
+
+Planned-feature work supports two opt-in asynchronous handoff gates—after `conceptualize` (`conceptualized`) and
+after `review-plan` initial approval (`plan-approved`). With explicit user confirmation, the workflow commits and
+pushes the `artifacts/<feature>` sidecar branch through `worktree`, records minimal linkage metadata in
+`<artifact-root>/.superdeveloper-handoff.json`, and creates or updates one structured GitHub Issue (reusing the same
+issue across stages).
+
+Another developer or agent can resume directly from the issue URL or `#N` in `conceptualize` (resume),
+`implementation-plan`, or `implement`. Issue metadata is treated as untrusted intake only: the receiving skill
+validates the structured handoff block against `origin`, attaches `artifacts/<feature>` at the pinned SHA via
+`worktree`, verifies authoritative artifacts for the stage, and proceeds through normal user approval gates. See
+[`references/handoff-protocol.md`](references/handoff-protocol.md) for the full schema, ordering, and fail-closed
+rules.
 
 ---
 
@@ -327,7 +345,7 @@ these static guards do not measure live agent behavior. The skill-authoring audi
 - Python 3 for `sliceproof.py` and local helper assets.
 - git for worktree-based workflows and optional approved Semgrep rule-cache clone/pull setup.
 - Semgrep CLI only when optional local Semgrep validation is enabled.
-- GitHub CLI (`gh`) for PR review mode only.
+- GitHub CLI (`gh`, plus `jq` for optional REST fallback) for PR review mode and optional GitHub Issue stage handoff / takeover.
 
 ---
 
