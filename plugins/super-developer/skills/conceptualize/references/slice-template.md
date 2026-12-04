@@ -18,8 +18,9 @@ reference owns the capture shape; it does not require Slices for simple conversa
   edge/failure cases; and verification expectations. Do not fill irrelevant fields or copy the same details into
   every artifact. A cold reader must understand the commitment without chat history.
 - For each material H3, ask whether its words permit a reasonable but wrong implementation. If so, add the shared
-  authority's inline `Interface contract`, including exact interface and mandatory forbidden behaviors. Pure intent
-  needs no invented contract.
+  authority's inline `Interface contract`, including exact interface and mandatory forbidden behaviors (for
+  multi-condition, stateful, or lifecycle rules, pair it with a compact ≤5-col rule/transition table cited as
+  `<H3-ID>.R<n>` and 1-line `<H3-ID>.INV-<n>` invariants). Pure intent needs no invented contract.
 - Faithful additive capture, typo correction, and formatting are routine. A changed commitment, scope reduction,
   deferral, risk acceptance, contradiction, or promotion of an unaccepted recommendation requires user authority.
   Update stale blocks after that decision; do not append conflicting history.

@@ -27,6 +27,28 @@ source/plugin/test paths are code-root-relative. Registry is bookkeeping, packag
 - Apply this reasoning while drafting, not as another review stage. Record only material decisions and rejected
   simpler alternatives in existing Scope/Notes; create no per-element justification ledger or new artifact.
 
+## Rule Ownership and Specification Format
+
+- **One owner per behavioral rule:** Slice H3 if Slice-backed; otherwise `SPEC.md` `## Requirements` (or `WP*.md`
+  `## Scope` only for strictly package-internal behavior). Downstream artifacts cite qualified IDs (`REQ-*`,
+  `<OWNER-ID>.R<n>`, `<OWNER-ID>.INV-<n>`, or Slice H3 ID) instead of paraphrasing. Short labels/summaries paired
+  with an owner ID (e.g. `Assigned Slices` summaries or `AC-*` descriptions) are not drift; re-specifying
+  normative branches outside the owner is drift—delete it and cite. Any Slice H3 cited directly or transitively via
+  `SPEC.md` by a package must appear in that package's `## Assigned Slices` (`Must satisfy` or `Context only`) so
+  cold workers always receive the owning Slice file.
+- **Match format to rule complexity** (avoid ceremony on simple work):
+  - Simple/single behavior (UI, CRUD, docs): one EARS-style bullet (`When/If <condition>, <system> shall <outcome>`).
+  - Multi-condition, stateful, precedence, cache, retry, or fail-closed logic (where prose would need *unless / except
+    / only when / but not*): compact Markdown decision/outcome table (≤5 columns, stable row IDs cited as
+    `<OWNER-ID>.R<n>` and never renumbered or reused, `—`/`otherwise` for don't-care) plus 1-line qualified
+    `<OWNER-ID>.INV-<n>` invariants for lifetime/universal properties.
+  - Lifecycles with ≥3 states (restart/reaper/state machines): transition table with qualified row IDs (skip Mermaid).
+  - Cross-package seams/public APIs: concise boundary interface/error contract only (never internal pseudo-code).
+  - Tool-consumed schemas (OpenAPI/JSON Schema): cite existing file path (or planned path + key fields if new);
+    never inline fenced schema copies.
+  - Skip Gherkin in WPs. Put tables under `## Requirements` (`### Rule Table: REQ-N — <Name>`) or `## Scope`—never
+    alone in `## Acceptance`/`## Verification Expectations`, and never nest sub-bullets under `AC-*`.
+
 ## Acceptance Design
 
 Apply to feature Acceptance and package checklists:
@@ -36,9 +58,16 @@ Apply to feature Acceptance and package checklists:
 - One item owns one coherent behavioral claim at an observable boundary. Success, failure, and boundary cases for
   that claim may share an item and a parameterized test or scenario suite. Split independently meaningful outcomes,
   not every assertion, input, phrase, or case. Preserve coverage of every material obligation.
-- For each behavioral claim, identify a plausible wrong implementation and how the proposed check would reject it.
-  Use the existing expected-result/failure description; no extra per-item field is required. A command that runs
-  successfully but also passes for that wrong implementation is not adequate evidence.
+- Use a clean, stable **module, file, suite, or CLI command** for `check:` (e.g., `pytest tests/unit/test_foo.py`),
+  paired with observable `expected:` cases or qualified rule row/invariant IDs (`<OWNER-ID>.R<n>`,
+  `<OWNER-ID>.INV-<n>`); verification reports put the backticked primary pointer first and map rows to concrete test
+  IDs in `observed:`. Do **not** pre-author speculative future test function names, fragile `-k` substring filters,
+  or inline AST/`git diff`/grep test-policing scripts in `WP*.md` (unless checking a literal static/file property is
+  itself the requirement). Concrete test coverage, row mapping, and non-weakening are checked against the package
+  diff and re-run output during `implement` (on every package, plus `package-verifier` on `enhanced` packages).
+- For each behavioral claim, identify a plausible wrong implementation and confirm the check *strategy* would reject
+  it using the existing expected-result/failure description; no extra per-item field is required. A hollow strategy
+  (such as grepping source prose to claim runtime behavior) is inadequate evidence.
 - A grep or structure check proves only the literal artifact property it inspects. It is appropriate when that
   property is itself required, or as supporting evidence; it cannot prove runtime behavior, agent decisions, or
   enforcement merely because their descriptions appear in a file. Use a representative behavior/scenario check

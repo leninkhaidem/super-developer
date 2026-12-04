@@ -55,7 +55,10 @@ Write nothing until every applicable item passes:
 Confirm that it:
 
 - contains every approved feature requirement, constraint, non-goal, acceptance criterion, and deferral without
-  invented behavior, architecture, non-functional targets, or success conditions;
+  invented behavior, architecture, non-functional targets, or success conditions; follows single rule ownership
+  (Slice-owned rules cited by ID without paraphrasing, multi-condition/stateful SPEC rules in compact ≤5-col
+  qualified row-ID tables `<OWNER-ID>.R<n>` + `<OWNER-ID>.INV-<n>`, row IDs never renumbered or reused, external schemas
+  path-referenced rather than inlined);
 - has non-empty `## Acceptance` covering distinct integrated outcomes without mechanically copying all package
   cases. Reused package checks actually prove those integrated outcomes. Checks satisfy Acceptance Design and reject
   plausible wrong behavior, rather than merely execute successfully. Non-executable items are explicitly approved
@@ -73,15 +76,19 @@ Confirm that it:
 For every package, confirm:
 
 - the H1 ID/title and all required sections exist; Scope states owned boundaries, exact changed interfaces and
-  forbidden behaviors, and every changed externally observable surface; primary paths are safe code-root-relative
-  starting points;
-- assigned Slice paths/H3 IDs exist in the full inventory. Closure obligations are `Must satisfy`; `Context only`
-  gives a real reason and hides no work;
+  forbidden behaviors, and every changed externally observable surface, citing SPEC/Slice rule IDs instead of
+  paraphrasing them; primary paths are safe code-root-relative starting points;
+- assigned Slice paths/H3 IDs exist in the full inventory, including any Slice H3 cited directly or transitively
+  via `SPEC.md` so cold packets always contain the owning Slice. Closure obligations are `Must satisfy`;
+  `Context only` gives a real reason and hides no work;
 - `## Acceptance Checklist` completely covers every `Must satisfy` obligation and material expectation. Each item
-  has one coherent claim, observable boundary, meaningful primary check, and failure condition, or is an approved
-  manual exception. Cases for one claim may share an item; unrelated chained outcomes fail. Duplicate outcomes and
-  implementation-detail-only obligations were removed without losing distinct failure coverage. A plausible wrong
-  implementation would fail the check. A forbidden-behavior item includes `rejects:` naming that counterfeit;
+  has one coherent claim, observable boundary, meaningful module/suite/CLI `check:` target (no speculative test
+  function pinning, fragile `-k` filters, inline AST/`git diff`/grep test-policing scripts, or nested sub-bullets),
+  and observable `expected:` cases or qualified row IDs (`<OWNER-ID>.R<n>`), or is an approved manual exception.
+  Cases for one claim may share an item; unrelated chained outcomes fail. Duplicate outcomes and
+  implementation-detail-only obligations were removed without losing distinct failure coverage. The check strategy
+  would reject a plausible wrong implementation. A forbidden-behavior item includes `rejects:` naming that
+  counterfeit;
 - structural/wording checks claim only the artifact properties they inspect, never runtime or agent behavior by
   proxy. Broader claims have representative behavioral/scenario evidence or an explicitly approved manual check;
   no weak executable substitute hides missing automation;

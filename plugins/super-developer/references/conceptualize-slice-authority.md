@@ -70,6 +70,9 @@ Author the contract inside the H3 with these exact labels so every downstream co
 
 `Forbidden behaviors` is mandatory. A negative cannot be confirmed, only falsified, so verification and audit need
 an explicit target to hunt. Fill only applicable fields; aim for an exact checkable obligation, not a padded form.
+For multi-condition, stateful, or lifecycle rules, include a compact decision/transition table (≤5 columns, stable
+row IDs cited as `<H3-ID>.R<n>` and never renumbered or reused, `—`/`otherwise` for don't-care) plus 1-line
+qualified `<H3-ID>.INV-<n>` invariants inside the H3.
 
 Verification and audit classify each interface-bearing H3 with one exactness verdict: **exact** (interface and
 forbidden behaviors honored), **ambiguous** (wording still admits wrong-but-honest implementation), **partial**
@@ -92,7 +95,9 @@ low-risk route may skip planned-feature artifacts only when no existing authorit
 
 ## Projection and H3 Accounting
 
-Project material Slice commitments into the normal planned-feature artifacts before implementation:
+Project material Slice commitments into the normal planned-feature artifacts before implementation. **Projection by
+ID reference satisfies projection:** when a Slice H3 owns a behavioral rule or table, `SPEC.md` and package
+Markdown cite its H3 ID (and `<H3-ID>.R<n>`/`<H3-ID>.INV-<n>` IDs) rather than paraphrasing its clauses across files:
 
 - `SPEC.md` requirements, constraints, non-goals, acceptance summary, or approved scope notes;
 - package Markdown scope, assigned Slice paths/H3 IDs, primary paths, verification expectations, dependencies,

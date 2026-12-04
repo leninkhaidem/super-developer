@@ -12,7 +12,9 @@ For each returned package:
 1. Validate package-agent report, `SELF_REVIEW`, evidence, disclosures, and plan-defect assessment. Route plan-owned
    defects through continuation before code repair or acceptance.
 2. Re-run every executable frozen Acceptance Checklist item into the declared result file, recording exit/status and
-   bounded output. Failed, skipped, or missing orchestrator re-run is automatic FAIL with no LLM retry.
+   bounded output. For both `standard` and `enhanced` packages, confirm reported test cases and any
+   `<OWNER-ID>.R<n>→<test_id>` mappings exist in the package diff and ran in the observed output without skipped or
+   weakened assertions. Failed, skipped, hollow, or missing orchestrator re-run is automatic FAIL with no LLM retry.
 3. Reject if executable evidence is missing/stale/placeholder, Verdict is FAIL, an item is non-pass, or a blocker
    remains.
 4. Run safe package verification expectations from the package or stable integration worktree and record output. Semgrep

@@ -52,10 +52,13 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
    Signals only in approved Out-of-boundary dimensions do not dispatch Security; Assurance floor signals, and any
    exclusion touching security, privacy, or data, do. This
    selects reviewers, not replacing semantic review.
-5. Load `../../references/model-preferences.md`. Initial mode dispatches Plan Reviewer/Triage and, when pre-screened,
-   Security/Failure-Mode Reviewer in parallel. Focused mode sends only changed artifacts and affected global
-   boundaries, reusing unaffected reviewed evidence; add Security only for a changed triggering surface. If Triage
-   alone returns `ESCALATE: security-failure-mode`, dispatch Security with that output.
+5. Load `../../references/model-preferences.md`. Initial review dispatches Plan Reviewer/Triage and, when
+   pre-screened, Security/Failure-Mode Reviewer in parallel. Focused mode and post-repair re-reviews send only
+   changed targets, affected global boundaries, and deferred QA, reusing unaffected reviewed evidence, and dispatch
+   only the reviewer(s) with open prior findings, unfinished deferred QA, or a materially touched surface. Always
+   include Plan Reviewer when a repair edits Acceptance, Verification Expectations, package boundaries, or Slice
+   accounting; Security-only re-review applies only when none of those surfaces changed. If Triage alone returns
+   `ESCALATE: security-failure-mode`, dispatch Security with that output.
 6. Give each reviewer a cold packet with roots/ref/slug, delivery context, narrowed artifact paths, testing
    provenance, and expected output. During repair include identity/evidence/history, any applicable limit state,
    and the direct path to `../../references/bounded-attempts.md`; an incomplete review cannot restore readiness.
@@ -64,12 +67,21 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
    conditional Slice-authority contracts. Pass files and paths, never hidden chat or copied Slice prose; a private
    reviewer reference must not make the worker discover a second-hop contract.
 7. If findings exist, load `references/plan-review-resolution.md`. Apply the bounded-attempt contract to empirical
-   blockers and retain question/history. In initial mode, resolve authorized findings through ordinary planning,
-   persist accepted evidence under the Semantic Change Rule, validate, and focused re-review before the plan gate;
-   never invoke planning continuation. In focused mode, route same-requirement defects and reports or `none` through
-   caller-owned `implementation-plan` continuation, then validate and focused re-review. Apply an inline correction
-   only after the amendment contract proves it mechanical. Never send a plan defect to a code repair worker. Load
-   `../../references/decision-prompts.md` only for initial user decisions.
+   blockers and retain question/history. Apply the three-branch Machinery Escalation Gate to any `BLOCKER`/`CRITICAL`
+   `FIX:` adding new runtime machinery (queries, caches, fields, retries, dependencies, recovery modes): dismiss if
+   unsupported; route the minimum sufficient fix to the planner if strictly required by an approved requirement,
+   Slice, or Assurance floor item; otherwise surface a User Decision (initial) or return to `implement` (focused).
+   In initial mode, resolve authorized findings through ordinary planning, persist accepted evidence under the
+   Semantic Change Rule, validate, and run a delta-focused re-review before the plan gate; never invoke planning
+   continuation. Initial-mode autonomous repair pauses for a brief user checkpoint if Round 2 re-review (Review 1 →
+   Repair 1 → Review 2) still reports any blocking/critical findings (including regressions from Repair 1, excluding
+   only first-time findings from deferred Pass 2 QA), or earlier on a hardening spiral, listing remaining items and
+   `COST` (fix / simplify & accept risk for discretionary items only / stop); checkpoints never waive unfinished
+   required QA, so run a QA-only pass
+   if deferred QA remains. In focused mode, route same-requirement defects and reports or `none` through caller-owned
+   `implementation-plan` continuation, then validate and focused re-review. Apply an inline correction (including
+   owner-ID deduplication outside Acceptance) only after the amendment contract proves it mechanical. Never send a
+   plan defect to a code repair worker. Load `../../references/decision-prompts.md` only for initial user decisions.
 8. Initial mode presents the reviewed plan gate: roots/ref, deliverables, reviewers/escalations, resolutions,
    deferrals/dismissals, package closure/dependencies, feasibility, Acceptance, all manual exceptions, and risks.
    Present next-step options inline alongside plan approval: (1) approve plan & proceed to `implement` (when a

@@ -19,7 +19,11 @@ bounds below.
   unsafe state, uncertain termination/cleanup, or authority failure still stops that action; never retry it unchanged.
 - Progress needs an observed change: eliminate a falsifiable cause, narrow a reproduced failure, restore verified
   behavior, or resolve a specific evidence gap. A new patch, renamed finding, different agent, greener unrelated
-  tests, or a restated hypothesis is not progress. Never weaken the check or hide a regression to claim progress.
+  tests, or a restated hypothesis is not progress. Second-order findings that add discretionary hardening or
+  polish to machinery introduced by an earlier repair—rather than fixing a correctness, regression, or Assurance-floor
+  defect—are a hardening spiral, not forward progress toward the original obligations; stop and return to the
+  user-facing owner instead of chasing nested additions. Never weaken the check or hide a
+  regression to claim progress.
 - Before a failed correction's follow-up, use task-relevant observations to justify the next falsifiable strategy.
   A plausible strategy alone is not evidence. A bounded diagnostic check may earn continuation by resolving a
   concrete uncertainty; name the uncertainty and distinguishing signal, not a speculative patch. If no
@@ -35,7 +39,9 @@ bounds below.
 
 There is no default repair-round quota or count-triggered reassessment. Do not invent a replacement timer or require
 consumed/remaining counters when no applicable count limit exists. Use existing authorizations and handoffs, not a
-new budget framework, progress score, or ledger.
+new budget framework, progress score, or ledger. An interactive initial-plan-review checkpoint in `review-plan`
+(pausing for user direction on remaining open items without waiving required QA or creating an abort quota) is the
+one explicit exception—a user-decision gate, not a repair-round quota or count-triggered code-repair reassessment.
 
 Honor explicit user limits, already-approved caps, and actual host-enforced limits within their stated scope. The
 orchestrator preserves task-wide limits across parallel workers, continuation, reclassification, and resumed sessions;

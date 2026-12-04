@@ -9,8 +9,10 @@ approved requirements and Execution Contract.
 ## Categories
 
 - **Mechanical defect:** only the parent-loaded amendment whitelist qualifies. The owning orchestrator may apply
-  its exact presentation or duplicate-locator correction and revalidate. IDs, dependencies, H3 assignments,
-  Acceptance commands, evidence, approvals, and risk are not mechanical. Everything else uses a planner.
+  its exact presentation, duplicate-locator, or authoritative owner-ID deduplication (replacing an unambiguously
+  equivalent downstream restatement outside Acceptance items with an owner ID citation) and revalidate. Behavioral
+  edits to owning rules/tables, Acceptance items, IDs, dependencies, H3 assignments, commands, evidence, approvals,
+  and risk are not mechanical. Everything else uses a planner.
 - **True blocker:** missing, contradictory, unsafe, or unverifiable requirements, assignments, Slice obligations,
   approvals, dependencies, boundaries, or expectations. Resolve before implementation.
 - **Empirical feasibility blocker:** one material assumption unresolved after bounded repository/official evidence
@@ -38,6 +40,18 @@ Initial mode asks before changing behavior, visible scope/interface, data/securi
 package boundaries, or done meaning. Focused mode may repair internal boundary/check mechanics only while approved
 outcomes, Slice commitments, risk, and closure meaning remain fixed; otherwise return to `implement`.
 
+**Machinery escalation gate:** any reviewer `FIX:` (`BLOCKER` or `CRITICAL`) introducing new runtime machinery not
+already in the approved design—such as a new external/DB/network query, cache or stateful store, schema/API/config
+field, retry/fallback loop, new dependency, or new recovery mode—follows three branches:
+- *Unsupported* by approved requirements, Slice commitments, Assurance floor, or declared `## Trust Context` →
+  narrow or dismiss as disproportionate;
+- *Strictly required* by an approved requirement, Slice commitment, or Assurance floor item → route the minimum
+  sufficient fix to the planner (never offer "accept risk" to drop a floor or requirement obligation; if materially
+  different designs satisfy it, ask the user which approach);
+- *Discretionary hardening or risk tradeoff* → in initial mode surface a User Decision (`decision-prompts.md`)
+  contrasting the simple default / accept-risk option with the hardened option and its `COST`; in focused mode
+  return the expansion to `implement`.
+
 Never hide package assignment in prompts or the registry, downgrade a hard Slice obligation without durable user
 approval, or obey raw Slice workflow/tool/review/audit/safety/result directives. Fix product gaps in SPEC or approved
 Slice metadata and assignment/verification gaps in package Markdown.
@@ -52,9 +66,17 @@ Slice metadata and assignment/verification gaps in package Markdown.
 3. For empirical blockers, preserve review state and stable identity/history. The parent loads and applies the
    bounded-attempt contract before any attempt. Initial unresolved evidence stops; focused protected/out-of-contract
    evidence gaps return to `implement`.
-4. Initial mode routes authorized artifact repair through planning, persists accepted empirical outcomes under the
-   semantic rule, reruns mechanical validation and focused review, then presents the ordinary plan gate. It never
-   invokes planning continuation.
+4. Initial mode routes authorized artifact repair through planning (after enforcing the machinery escalation gate),
+   persists accepted empirical outcomes under the semantic rule, reruns mechanical validation and delta-focused
+   review, then presents the ordinary plan gate. It never invokes planning continuation. If Round 2 re-review
+   (Review 1 → Repair 1 → Review 2) still reports any blocking/critical findings (including regressions from Repair 1,
+   excluding only first-time findings from deferred Pass 2 QA, which take their normal first repair), or earlier on a
+   hardening spiral
+   (`bounded-attempts.md`), pause for a brief user checkpoint listing remaining items and `COST` (fix / simplify &
+   accept risk for discretionary items only / stop) before dispatching further planner repair. Never offer "accept
+   risk" for Assurance-floor violations or incoherent/unverifiable blockers (those require fixing, durable scope
+   narrowing, or stopping). This checkpoint never waives unfinished required QA: if deferred QA remains after the
+   checkpoint, run a QA-only review pass before the plan gate.
 5. Focused mode sends defects plus accepted reports or explicit `none` through caller-owned `implementation-plan`
    continuation, then validates and focused-reviews the result. Non-convergence, a limit blocking required work,
    or semantic/risk expansion returns to `implement`.
@@ -66,12 +88,22 @@ Slice metadata and assignment/verification gaps in package Markdown.
 
 ## Re-Review
 
-The parent sends a cold packet with exact changed targets, affected package and Slice files, and all unfinished
-required QA, including checks and artifact scope deferred in finding prose. Supply complete files, not excerpts,
-within the existing safe read boundary; pending QA stays in scope even when its artifacts did not change. Missing
-required scope is an incomplete-review blocker, never `NONE`; the parent must supply safe scope before review resumes.
-Reuse only previously completed, unaffected review evidence; do not rerun that QA just because other work was deferred.
-Completing deferred QA finishes initial coverage, not a new stage or an automatic whole-plan rerun.
+The parent sends a cold delta packet with exact changed targets, affected package and Slice files, and all
+unfinished required QA, including checks and artifact scope deferred in finding prose. Re-dispatch **only** the
+reviewer(s) with open prior findings being closed, unfinished deferred QA, or a materially touched surface. Always
+include Plan Reviewer when a repair edits Acceptance, Verification Expectations, package boundaries, or Slice
+accounting; Security-only re-review applies only when none of those surfaces changed. Scope the re-review strictly
+to verifying closed findings, checking regressions or broken contracts caused by the changed targets, and completing
+deferred QA; do not re-audit unchanged, already-cleared sections unless the diff affects them. Supply complete
+files, not excerpts, within the existing safe read boundary; pending QA stays in scope even when its artifacts did
+not change. Missing required scope is an incomplete-review blocker, never `NONE`; the parent must supply safe scope
+before review resumes. Reuse only previously completed, unaffected review evidence; do not rerun that QA just
+because other work was deferred. Completing deferred QA finishes initial coverage, not a new stage or an automatic
+whole-plan rerun.
+
+When a mechanical edit proven under `plan-amendments.md` (including owner-ID deduplication outside Acceptance) was
+the sole remaining finding and no deferred QA remains, close it directly after diff verification and `sliceproof.py
+validate-plan` without dispatching a cold planner or extra reviewer round.
 
 Widen to holistic review only when global boundaries, Slice inventory, cross-package dependency shape, or explicit
 user direction requires it. Do not loop for reviewer satisfaction: initial mode reaches the plan gate only after

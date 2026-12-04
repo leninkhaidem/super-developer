@@ -79,8 +79,10 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
    `empirical-spike` under the loaded bounded-attempt contract; accept reports only after identity, provenance,
    method, bounds, limitations, and cleanup validate. Route plan defects with accepted reports or explicit `none`.
 6. On package return, load `references/package-integration-gates.md`. Re-run every executable frozen checklist item
-   into the declared result; failed/skipped/missing re-run is automatic FAIL. Dispatch the independent verifier only
-   for an `enhanced` package and checklist-invisible defects. Apply `../../references/package-lifecycle.md`.
+   into the declared result and confirm reported test cases/rule-row mappings exist in the diff and ran without
+   weakened assertions (for both `standard` and `enhanced` packages); failed/skipped/hollow/missing re-run is
+   automatic FAIL. Dispatch the independent verifier only for an `enhanced` package and checklist-invisible defects.
+   Apply `../../references/package-lifecycle.md`.
 7. Route plan-owned defects through continuation/focused review. Dispatch one worker per coherent blocking code
    cluster using `references/repair-agent-contract.md` through `references/package-dispatch.md`. Carry repair
    evidence/history and applicable limits through each gate; use the loaded progress rules inside repair loops too.

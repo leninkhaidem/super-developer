@@ -62,7 +62,8 @@ Rules:
 
 ## Package Markdown Assignment
 
-Package Markdown owns assignment and must be self-sufficient for a package agent reading files cold.
+Package Markdown owns assignment and must be self-sufficient for a package agent reading files cold, citing owned
+`SPEC.md` and Slice rule IDs rather than paraphrasing them.
 
 Assignment template (the orchestrator resolves the Notes verification depth before dispatch; it is not a new
 registry field or a retroactive structural-validation requirement):
@@ -88,7 +89,7 @@ Context only:
 - <command, inspection, or scenario expectation>
 
 ## Acceptance Checklist
-- AC-1: <package outcome> — check: `<command or test id>` — expected: <observable pass condition>
+- AC-1: <package outcome> — check: `<command or existing test id>` — expected: <observable pass condition>
 
 ## Package Verification Report
 - `.tasks/<feature>/reports/WP1.package-verification.md`
