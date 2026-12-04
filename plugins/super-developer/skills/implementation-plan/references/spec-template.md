@@ -33,7 +33,11 @@ The feature's operating boundary, stated as fact and approved at the plan gate.
 
 ## Requirements
 User-facing functional requirements and safe Slice-derived feature requirements. Use stable IDs for traceability.
-- REQ-1: ...
+Simple rules use one EARS-style bullet; multi-condition, stateful, or lifecycle rules owned by SPEC may add an
+owned H3 block (`### Rule Table: REQ-N — <Name>`) with a ≤5-col decision/transition table (rows cited as
+`REQ-N.R<n>`, never renumbered or reused) plus 1-line `REQ-N.INV-<n>` / `Forbidden:` lines. For Slice-owned
+rules, cite the Slice H3 ID without restating.
+- REQ-1: When <trigger>, <system> shall <observable outcome>.
 
 ## Acceptance
 Feature-level definition of success: the end-to-end checks that prove the whole feature actually works.
@@ -44,7 +48,7 @@ This is the final delivery gate — the feature is delivered only when every che
 code. **Executable-by-default:** each item is a runnable check (command, test id, or observable output). An item
 that genuinely cannot be automated is allowed only as an explicit human-approved manual-verification exception,
 marked `manual (approved)`, and is surfaced for approval at plan review.
-- AC-1: <what success looks like> — check: `<command or test id>` — expected: <observable pass condition>
+- AC-1: <what success looks like> — check: `<command or existing test id>` — expected: <observable pass condition>
 - AC-2: <outcome that cannot be automated> — check: manual (approved) — verify: <exact manual step and expected result>
 
 ## Constraints
@@ -65,6 +69,9 @@ User-approved exclusions, deferred items, or boundaries. Include approval proven
 ## Source Rules
 
 - Include normative product content only when stated, explicitly approved, or safely projected from authoritative Slice product/design commitments.
+- Keep one owner per behavioral rule: cite Slice H3 IDs rather than paraphrasing them, never renumber or reuse owned
+  table row IDs (`<OWNER-ID>.R<n>`), and reference existing OpenAPI/JSON Schema files by path (for a new schema not
+  yet created, name its planned path and key contract fields instead of inlining a full fenced schema block).
 - Do not invent product behavior, architecture, performance targets, security rules, compatibility constraints, or success criteria to make the spec feel complete.
 - Every `## Acceptance` item is an executable check unless it carries an explicit human-approved `manual (approved)` exception; never leave a feature-level outcome unverifiable and silent.
 - `## Trust Context` is required and follows `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/trust-context.md` for

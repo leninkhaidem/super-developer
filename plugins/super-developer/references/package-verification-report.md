@@ -84,9 +84,13 @@ intentionally unverified and cannot satisfy completion.
   adapter, flag, or hidden mode. The helper validates the flat mechanical shape and the listed mechanical open-state
   rules; verifiers and auditors retain semantic truthfulness and sufficiency judgment.
 - **Evidence authenticity:** a pointer plus observed output must resolve to real output (a test id + result, a
-  command + observed result, or a `manual (approved)` observation). A PASS row with a hollow non-path claim is
-  not a semantic done signal. The helper only checks presence, non-placeholder, and safe path existence when the
-  pointer looks like a path.
+  command + observed result, or a `manual (approved)` observation). When an Acceptance item covers owned rule-table
+  rows (`<OWNER-ID>.R<n>`), always put the backticked primary command or test-ID pointer **first** and append the
+  `<OWNER-ID>.R<n>→<test_id>` mapping after it in `observed:` (never place a row-to-path entry inside the first
+  backtick span or omit backticks on the primary pointer, or `sliceproof.py` may parse the row map as a literal
+  file path). A PASS row with a hollow non-path
+  claim is not a semantic done signal. The helper only checks presence, non-placeholder, and safe path existence
+  when the pointer looks like a path.
 - **Executable-by-default:** a `manual` result is acceptable only for an item the plan froze as a human-approved
   `manual (approved)` exception at the plan gate. The orchestrator does not re-run manual items.
 - **Gaps** must be `none` or carry approval, provenance, and scope. The helper checks that metadata presence only.

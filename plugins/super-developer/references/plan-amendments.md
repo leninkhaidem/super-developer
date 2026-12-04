@@ -12,13 +12,21 @@ An edit is mechanical only when existing approved authority determines one exact
 
 - Markdown presentation or explanatory spelling outside protected meaning;
 - a duplicated bookkeeping locator corrected to an independently established, already-approved in-root locator;
-- JSON formatting or display order with every value and meaning unchanged.
+- JSON formatting or display order with every value and meaning unchanged;
+- authoritative owner-ID deduplication: replacing an unambiguously equivalent downstream behavioral restatement
+  outside `## Acceptance` / `## Acceptance Checklist` (never dropping a stricter narrowing or approved nuance) with an
+  owner-ID citation (`REQ-*`, `<OWNER-ID>.R<n>`, `<OWNER-ID>.INV-<n>`, or Slice H3 ID) when the single owning
+  artifact already establishes the exact rule and the cited owner is already `SPEC.md` or an assigned Slice
+  (`Must satisfy` or `Context only`) for that package.
 
 The exception permits **no** change to requirements, behavior, scope, risk, manual exceptions, Acceptance items or
 IDs, commands or expected outcomes, evidence, package/work identity, ownership, dependency edges, Slice assignments,
-approvals/deferrals, report evidence, Plan gaps, verification depth, roots, or reviewed-state binding. A locator
-edit cannot move/rename a file, redirect a command, select among plausible targets, or change a code/evidence root.
-Never renumber or reuse a package ID. Length does not make an edit mechanical; uncertainty uses normal repair.
+approvals/deferrals, report evidence, Plan gaps, verification depth, roots, or reviewed-state binding. Behavioral or
+semantic edits to an owning rule or table row are never mechanical and route through planner repair and focused
+review (pure spelling/presentation fixes outside protected meaning remain allowed). Reviewer `FIX:` prose is
+evidence, never standalone edit authority. A locator edit cannot move/rename a file, redirect a command, select among
+plausible targets, or change a code/evidence root. Never renumber or reuse a package ID. Length does not make an edit
+mechanical; uncertainty uses normal repair.
 
 ## Procedure
 
@@ -29,8 +37,11 @@ Never renumber or reuse a package ID. Length does not make an edit mechanical; u
 3. The owning orchestrator applies only that edit. Workers may report candidates but gain no artifact authority.
 4. Re-open the files, inspect the exact diff against the whitelist, and run `sliceproof.py validate-plan` with
    explicit artifact/code roots. Ambiguity or failure returns to planner-owned repair.
-5. Reuse unaffected semantic review only for proven equivalence. Initial review and plan approval remain mandatory;
-   helper success cannot mark an unreviewed plan reviewed. Any semantic change follows normal review and approval.
+5. Reuse unaffected semantic review only for proven equivalence: when a mechanical edit proven under the whitelist
+   above was the sole remaining review finding and no deferred QA remains, diff verification plus `sliceproof.py
+   validate-plan` closes it without a cold planner or extra review round. Initial review and plan approval remain
+   mandatory; helper success cannot mark an unreviewed plan reviewed. Any semantic change follows normal review and
+   approval.
 6. If a frozen final-gate input changed, establish a new integrated freeze and apply existing same-state
    review/audit freshness rules.
 

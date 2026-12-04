@@ -104,8 +104,10 @@ A caller-authorized write must be create-only; never overwrite existing history.
 executable frozen AC item into that same file after you return. Do not treat helper ok as done.
 
 The result must carry every section required by
-`plugins/super-developer/references/package-verification-report.md`. Each executable item needs a pointer plus observed
-output. A hollow non-path PASS is not semantic done. Draft `PENDING_VERIFICATION` when implementation is complete but
+`plugins/super-developer/references/package-verification-report.md`. Each executable item needs a backticked primary
+pointer first plus observed output; when an item covers owned rule-table rows (`<OWNER-ID>.R<n>`), append the
+`<OWNER-ID>.R<n>→<test_id>` mapping inside `observed:`. A hollow non-path PASS is not semantic done. Draft
+`PENDING_VERIFICATION` when implementation is complete but
 orchestrator re-run has not happened; claim `PASS` only for a state you observed passing.
 
 ## Completion Report
