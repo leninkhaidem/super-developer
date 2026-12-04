@@ -6,6 +6,40 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.10.0] - 2026-12-04
+
+### Added
+- Added a three-branch Machinery Escalation Gate in `review-plan` so reviewer fixes introducing new runtime
+  machinery (external or database queries, caches, stateful stores, schema or API fields, retry loops, new
+  dependencies, or recovery modes) are never silently auto-applied to the planner. Unsupported additions are
+  dismissed as disproportionate, additions required by approved requirements, Slices, or the Assurance floor take
+  the minimum sufficient fix, and discretionary hardening tradeoffs go to an explicit User Decision comparing the
+  simple default against the hardened option and its cost.
+- Added an interactive Round-2 human checkpoint in initial `review-plan` plus hardening-spiral detection across
+  bounded repair workflows. If blocking or critical findings remain after one autonomous repair-and-re-review cycle
+  (excluding first-time findings from deferred artifact QA), or if second-order findings add discretionary polish
+  to newly introduced repair machinery, planning pauses for user direction instead of running silent follow-up
+  rounds, without waiving unfinished QA or allowing risk acceptance on Assurance-floor or coherence blockers.
+- Added an ownership-first technical specification model across `conceptualize`, `implementation-plan`, and
+  `review-plan`. Each behavioral rule now has a single owner (Slice H3, `SPEC.md`, or package-internal scope)
+  cited downstream by qualified ID (`REQ-*`, `<OWNER-ID>.R<n>`, `<OWNER-ID>.INV-<n>`, or Slice H3 ID), pairing
+  EARS bullets for simple rules with compact decision or transition tables and qualified invariants for
+  multi-condition, stateful, or lifecycle rules.
+
+### Changed
+- Narrowed post-repair plan re-reviews to focused delta checks dispatched only to affected reviewers (always
+  including the Plan Reviewer when Acceptance, Verification Expectations, package boundaries, or Slice accounting
+  change), and added right-sized complexity and cost-burden discipline to the Security/Failure-Mode Reviewer.
+- Extended mechanical plan amendments to permit safe owner-ID deduplication outside Acceptance items when the
+  cited owner is already `SPEC.md` or an assigned Slice for that package, while keeping behavioral edits and
+  reviewer prose outside inline authority.
+- Replaced speculative plan-time test function names, fragile `-k` filters, and inline AST or grep micro-scripts
+  in work-package checklists with clean module, suite, or CLI verification commands paired with observable expected
+  cases or qualified rule rows. Orchestrator re-runs during `implement` now verify reported test cases,
+  `<OWNER-ID>.R<n>→<test_id>` coverage mappings (formatted safely after the primary backticked pointer), and
+  non-weakened assertions for both `standard` and `enhanced` packages.
+- Trimmed the plan-review rubric below the 1,800-word reference budget while preserving all review obligations.
+
 ## [v2.9.1] - 2026-12-04
 
 ### Added
