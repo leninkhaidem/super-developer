@@ -6,6 +6,31 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.9.1] - 2026-12-04
+
+### Added
+- Added target-environment parameterization to the `testing` skill across workflow strategy interviews, canonical
+  workflow drafts, delegation packets, executor contracts, and orchestrator verification. Target-dependent tests,
+  fixtures, helpers, and durable test plans now stay environment-agnostic—reading real target bindings (URLs,
+  hosts, ports, tenants, accounts, credentials, namespaces, and environment paths) through the project-approved
+  config, profile, environment-variable, or CI layer instead of hardcoding environment literals—while reports
+  record only the sanitized logical target profile exercised.
+- Added an explicit exemption for synthetic in-memory unit fixtures and hermetic local-only suites, plus legacy
+  scope protection so pre-existing hardcoded literals in touched legacy test files are recorded as legacy risk
+  rather than triggering out-of-scope refactors.
+
+### Changed
+- Generalized live-integration and web/browser testing guidance from single-environment dev-stack assumptions to
+  controlled non-production target environments (`local`, `dev`, `staging`, `preview`), with consistent fail-closed
+  behavior when required target configuration is missing (allowing defaults only to an approved local loopback
+  target) and production-target blocking.
+- Updated the Playwright setup example in the browser E2E reference to read `E2E_ENV`/`TEST_ENV`, enforce a
+  non-production profile allowlist, fail closed when `E2E_BASE_URL` is missing for non-local profiles, and use
+  relative routes in specs.
+- Updated workflow state classification so workflows with hardcoded single-environment assumptions are flagged as
+  stale or conflicting when multi-environment portability is needed, and added static guard test coverage for
+  the new portability contract and hermetic exemption.
+
 ## [v2.9.0] - 2026-12-03
 
 ### Added
