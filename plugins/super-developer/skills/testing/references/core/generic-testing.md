@@ -16,9 +16,10 @@ cleanup, assertions/invariants, evidence, and exclusions.
   command available from repo evidence; evidence is assertion result plus focused snippet.
 - **Local integration**: multiple local components in one process or controlled local fixture; no
   live service/network/shared data by default; include setup/teardown and side-effect assertions.
-- **Live-stack integration**: controlled non-production dev stack or service boundary. Requires
-  explicit approval, preflight, owned/seeded data, cleanup/idempotency, stable assertions, and a
-  clear `blocked-precondition` outcome when the environment is unavailable.
+- **Live-stack integration**: controlled non-production target environment (e.g., local, dev, staging,
+  preview) or service boundary. Requires explicit approval, parameterized target config, preflight,
+  owned/seeded data, cleanup/idempotency, stable assertions, and `blocked-precondition` when the target
+  or config is unavailable.
 - **Frontend unit/component/integration**: user-visible UI logic or component behavior under the
   project's local harness. Browser or live backend use is not default-safe unless separately approved.
 - **Browser E2E**: realistic browser journeys for delivered UX behavior. Requires explicit approval,
@@ -33,17 +34,33 @@ For each case or scenario capture:
 
 1. Objective/behavior under test and why it matters.
 2. Scope/test level and selected mode.
-3. Preconditions, fixtures, seeded data, mocks/stubs, live services, privacy constraints, and authoritative
-   contract/configuration sources. Validate data shapes, limits, defaults, client/runtime compatibility, and
-   shared resource/rate/concurrency budgets when applicable.
+3. Preconditions, logical target capabilities/config keys (for target-dependent modes), fixtures,
+   seeded data, mocks/stubs, live services, privacy constraints, and authoritative contract/config
+   sources. Validate data shapes, limits, defaults, client/runtime compatibility, and shared
+   resource/rate/concurrency budgets when applicable.
 4. Actions/inputs, including boundary, negative, regression, and conditional cases when relevant.
 5. Expected outputs, assertions, side effects, invariants, and cleanup expectations.
 6. Determinism/isolation risks, command provenance or discovery blocker, and evidence format.
 7. Unresolved risks, skipped scope, or approval-gated follow-up.
 
-Maintainable tests are deterministic, behavior-focused, clear in name and setup, aligned with repo
-conventions, minimal in mocking, and resilient to implementation-detail churn. Do not weaken a test
-to make a product failure disappear.
+Maintainable tests are deterministic, behavior-focused, environment-agnostic, clear in name and setup,
+aligned with repo conventions, minimal in mocking, and resilient to implementation-detail churn. Do not
+weaken a test to make a product failure disappear.
+
+## Environment Portability and Parameterization
+
+Target-dependent tests, fixtures, helpers, and durable plans must run against any allowed
+non-production target (local, dev, staging, preview, CI) without code edits. Synthetic in-memory
+unit fixtures and hermetic local-only suites are exempt.
+
+- Store concrete target bindings (URLs, endpoints, hosts, ports, tenants/orgs, namespaces/clusters,
+  account roles, credentials, environment paths) in the project-approved config, profile, env, or
+  CI layer; reference only logical keys in test cases and plans.
+- Use relative routes/paths against the configured client/harness base URL, and provision or query
+  run-scoped data dynamically rather than embedding environment-specific entity or DB IDs.
+- Missing target config may default only to an approved local loopback target; otherwise fail closed
+  as `blocked-precondition`, and always reject production targets.
+- Reports record only the sanitized logical target profile name exercised for that run.
 
 ## Executable Verification Preflight
 
@@ -51,7 +68,8 @@ Before executable verification, establish all of the following from project auth
 
 - command/harness provenance and a configured, discoverable runner rather than a guessed command;
 - prerequisites and compatibility, including dependencies, fixtures/data, services, permissions, and resources;
-- a safe non-production environment and explicit target, with shared or live effects separately approved;
+- a safe non-production target resolved via the project config/profile layer (never production), with
+  shared or live effects separately approved;
 - bounded, idempotent setup plus owned teardown/cleanup, including interruption and partial-failure paths;
 - an evidence destination/capture capability for the required confidence, with secrets and sensitive data redacted;
 - assertions, checkpoints, and terminal signals strong enough for the stated confidence goal, not mere execution;
@@ -96,17 +114,19 @@ the current task. Reuse a repo convention; otherwise propose collision-safe fall
 `docs/testing/<topic>.test-plan.md` and `docs/testing/<topic>.test-report.md`. These plan/report
 paths are not substitutes for the canonical workflow entry point.
 
-Feature/domain plan starter (high-level scenario contract, not a command recipe):
+Feature/domain plan starter (high-level, environment-agnostic scenario contract, not a command recipe):
 
 - Plan path/version, topic, scope, risk level, confidence goal, requester goal, and exclusions.
-- Scenario-to-deliverable mapping with selected surface/mode, files or artifacts expected, evidence
-  needed, data/preconditions, cleanup, redaction, and approval gates per scenario.
+- Scenario-to-deliverable mapping with selected surface/mode, logical target capabilities/config keys
+  (for target-dependent modes), files or artifacts expected, evidence needed, data/preconditions,
+  cleanup, redaction, and approval gates per scenario.
 - Selected execution choice(s) under consideration, choices intentionally not run, blockers, and
   alternatives.
 
 Concise plan-to-result report starter:
 
-- Approved plan path/version, report date, selected execution choice(s), and approvals used.
+- Approved plan path/version, report date, logical target profile exercised (sanitized), selected
+  execution choice(s), and approvals used.
 - Changed test artifacts by category.
 - Scenario-to-test-to-evidence matrix with outcome, command or not-run reason, cwd, provenance,
   timeout, termination/cleanup status, sanitized snippets, artifact links, exclusions, and route.

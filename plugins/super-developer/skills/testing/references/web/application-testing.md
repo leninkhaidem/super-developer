@@ -3,10 +3,10 @@
 Use this reference only as an optional proposal/adaptation aid after the project workflow is approved
 or while drafting a workflow update. Approved project workflow docs (`docs/testing/workflow.md` and
 linked companions) govern repository-specific web testing behavior. This reference adds web-specific
-coverage planning for frontend, backend web/API, full-stack, browser, UX, or live development-stack
-surfaces when repo evidence, user scope, or confidence goals make them active; it does not authorize
-browser, live-stack, network, dependency, tooling, configuration, CI, orchestration, or standalone
-test side effects by itself.
+coverage planning for frontend, backend web/API, full-stack, browser, UX, or live non-production
+target-stack surfaces when repo evidence, user scope, or confidence goals make them active; it does not
+authorize browser, live-stack, network, dependency, tooling, configuration, CI, orchestration, or
+standalone test side effects by itself.
 
 ## Discover Before Decisions
 
@@ -17,8 +17,9 @@ or blocker for:
 - existing test directories, naming patterns, fixtures, helpers, seed data, snapshots, and reports;
 - package/script, task runner, documented command, browser harness, dashboard/report, artifact,
   video/screenshot/env-toggle conventions;
-- live-stack conventions such as dev URLs, local services, containers, databases, tenants, ports,
-  credentials, health checks, and cleanup tools.
+- live-stack and target-config conventions such as env vars, target profiles/config loaders, base/API
+  URLs, local services, containers, databases, tenants, ports, credentials, health checks, and cleanup
+  tools.
 
 Do not invent a framework, package manager, Playwright, Allure, browser command, report command,
 file layout, or live target when repo evidence is absent. Record unresolved discovery as a blocker.
@@ -29,8 +30,9 @@ Stay framework-agnostic but coverage-opinionated. Prefer the smallest test level
 behavior, but do not stop at unit tests when confidence depends on backend integration, live-stack
 regression, frontend integration, or browser E2E behavior.
 
-For every selected level, record target surface, environment, command/provenance or discovery
-blocker, data/preconditions, assertions, cleanup, evidence, exclusions, and follow-up route:
+For every selected level, record target surface, logical target capabilities/config keys (for
+target-dependent levels), command/provenance or discovery blocker, data/preconditions, assertions,
+cleanup, evidence, exclusions, and follow-up route:
 
 - backend/API unit or local integration for isolated logic and local service boundaries;
 - backend live integration for controlled non-production service-boundary regression;
@@ -40,15 +42,19 @@ blocker, data/preconditions, assertions, cleanup, evidence, exclusions, and foll
 
 ## Backend Live Integration
 
-Use live integration only with explicit approval and only against a controlled non-production dev
-stack. Do not target production, mutate shared unsafe data, depend on uncontrolled shared state, or
-claim regression confidence from flaky/environment-dependent output.
+Use live integration only with explicit approval and only against a controlled non-production target
+stack (e.g., local, dev, staging, preview) resolved through the project's config/profile layer. Do not
+hardcode remote target bindings, target production, mutate shared unsafe data, depend on uncontrolled
+shared state, or claim regression confidence from flaky/environment-dependent output.
 
 A backend live integration plan/report must include:
 
-- preflight: dev target source without secrets, service health, credentials/approval state,
-  owned tenant/database or seed namespace, required ports/services, and command blocker status;
-- data: owned or seeded records, unique run identifiers, idempotent setup, and repeatable cleanup;
+- preflight: logical target profile/config source without secrets (missing config may default only to
+  an approved local loopback target; otherwise fail closed, and always reject production), service
+  health, credentials/approval state, parameterized/owned tenant/database or seed namespace, required
+  ports/services, and command blocker status;
+- data: dynamically seeded or config-resolved owned records, unique run identifiers, idempotent setup,
+  and repeatable cleanup;
 - assertions: stable status, response shape, persistence/side effect, emitted event, or user-visible
   invariant rather than timing-only or incidental implementation details;
 - cleanup: exact cleanup action, idempotency expectation, and cleanup status per scenario;
@@ -73,7 +79,8 @@ Each browser scenario should map delivered behavior to a user-visible journey an
 - positive, negative, boundary, and conditional cases that matter to the delivered UX;
 - required assertions for visible state, navigation, form validation, permissions, dialogs,
   persisted results, API-backed state, errors, and accessibility-relevant cues when applicable;
-- preconditions, owned data, setup/cleanup, selected artifact mode, commands/blockers, and risk;
+- preconditions, logical target/config keys (relative routes against configured base URL), owned data,
+  setup/cleanup, selected artifact mode, commands/blockers, and risk;
 - exclusions for non-essential component internals or exhaustive combinations, plus follow-up routes
   for product failures, test defects, missing tooling, or blocked environments.
 
@@ -114,6 +121,6 @@ needs and user approval exists.
 ## Output Checklist
 
 Return discovered web conventions, selected test levels, approval plan/report paths, scenario-to-test
-mapping, command provenance/blockers, data and cleanup plan/status, stack/env toggle convention,
-artifact mode, itemized evidence or missing-artifact reason, redaction handling, outcomes,
-exclusions, and follow-up routes.
+mapping, logical target profile/config keys used (sanitized), command provenance/blockers, data and
+cleanup plan/status, stack/env toggle convention, artifact mode, itemized evidence or missing-artifact
+reason, redaction handling, outcomes, exclusions, and follow-up routes.

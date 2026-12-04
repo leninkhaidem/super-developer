@@ -28,8 +28,9 @@ Use project-native names when present. Otherwise propose equivalents for these c
 
 | Purpose | Example name | Notes |
 |---|---|---|
-| Browser base URL | `E2E_BASE_URL` or `PLAYWRIGHT_BASE_URL` | Default only to a local/dev URL. Never production. |
-| API URL | `E2E_API_URL` | Optional; use for pre-browser setup/cleanup only. |
+| Target profile | `E2E_ENV` or `TEST_ENV` | Selects non-prod profile (`local`, `dev`, `staging`, `preview`). |
+| Base URL | `E2E_BASE_URL` / `PLAYWRIGHT_BASE_URL` | Resolve once in config; local or fail-closed. Never prod. |
+| API URL | `E2E_API_URL` | Optional; resolve once in config for setup/cleanup. Never hardcode in test files. |
 | Evidence mode | `E2E_MODE=human-review|regression` | Human review is artifact-heavy; regression is lighter. |
 | Video | `E2E_VIDEO=off|on|retain-on-failure|hd` | `hd` should use a readable viewport/recording size. |
 | Screenshots | `E2E_SCREENSHOTS=off|failures|checkpoints` | Checkpoints are deliberate test attachments. |
@@ -64,18 +65,33 @@ propose an equivalent checked-in test helper after approval.
 When approval includes Playwright config, map env vars once in the config and keep test files simple:
 
 ```ts
-const baseURL = process.env.E2E_BASE_URL ?? process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000"
+const allowedEnvs = new Set(["local", "dev", "staging", "preview"])
+const env = (process.env.E2E_ENV ?? process.env.TEST_ENV ?? "local").toLowerCase()
+if (!allowedEnvs.has(env)) throw new Error(`Disallowed or production E2E target profile: ${env}`)
+const profileDefaults: Record<string, string | undefined> = { local: "http://localhost:3000" }
+const baseURL = process.env.E2E_BASE_URL ?? process.env.PLAYWRIGHT_BASE_URL ?? profileDefaults[env]
+if (!baseURL) throw new Error(`Missing E2E_BASE_URL for target profile: ${env}`)
 const mode = process.env.E2E_MODE ?? "regression"
 const videoEnv = process.env.E2E_VIDEO ?? (mode === "human-review" ? "hd" : "retain-on-failure")
 const screenshotEnv = process.env.E2E_SCREENSHOTS ?? (mode === "human-review" ? "checkpoints" : "failures")
 const hd = { width: 1920, height: 1080 }
-const video = videoEnv === "hd" ? { mode: "on", size: hd } : videoEnv === "on" ? "on" : videoEnv === "off" ? "off" : "retain-on-failure"
+const video =
+  videoEnv === "hd"
+    ? { mode: "on", size: hd }
+    : videoEnv === "on"
+      ? "on"
+      : videoEnv === "off"
+        ? "off"
+        : "retain-on-failure"
 const screenshot = screenshotEnv === "failures" || screenshotEnv === "checkpoints" ? "only-on-failure" : "off"
 ```
 
 Use the mapped values in `defineConfig`: `baseURL`, `trace: "retain-on-failure"`, `video`,
 `screenshot`, a single browser project unless the plan needs more, and an Allure reporter only when
-approved. Add `webServer` only from an existing or approved `E2E_WEB_SERVER_COMMAND`.
+approved. Add `webServer` only from an existing or approved `E2E_WEB_SERVER_COMMAND`. Keep tests
+environment-agnostic: navigate with relative paths (e.g., `page.goto("/login")`) and read non-URL
+target settings (roles, tenants, feature flags) from a project-approved config helper rather than
+embedding hostnames, ports, or environment IDs in specs.
 
 ## Test Helper Shape
 
@@ -103,7 +119,8 @@ A setup plan or workflow draft should prefer canonical companions such as `docs/
 when the project accepts them, while preserving any existing curated docs through links when useful.
 Cover:
 
-- required env vars, safe defaults, and how to avoid sourcing secret-bearing env files;
+- required env vars/profiles, project-approved config-loader boundary, safe local/fail-closed
+  defaults, non-production guards, and how to avoid sourcing secret-bearing env files;
 - normal, human-review, regression, report, and codegen commands;
 - where videos, screenshots, traces, and dashboards are written;
 - how scenario names map to artifacts and report entries;
