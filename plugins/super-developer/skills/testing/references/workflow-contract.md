@@ -66,6 +66,7 @@ Classify workflow state before edits or commands:
   commands/writes, either prove routine-safe fallback, obtain task-local Testing Authorization, or
   ask the user whether to adopt, migrate, link, or initialize through `docs/testing/workflow.md`.
 - `stale/ambiguous/conflicting`: a workflow exists but its commands, paths, stack assumptions,
+  hardcoded single-environment target assumptions when multi-environment portability is needed,
   approval gates, safety stance, or acceptance/currentness conflict with repo evidence or the
   request. Use it only for unaffected portions; otherwise recommend a canonical update or require
   task-local authorization for an exact safe one-off.
@@ -87,8 +88,8 @@ Discovery is bounded, read-only, path-safe, symlink-safe, and secret-aware:
    `dist`, `build`, `coverage`, reports, snapshots, binary artifact folders, and large dumps.
 4. Do not follow symlinks outside the repository root. Treat unclear symlinks as blockers.
 5. Summarize only relevant, sanitized facts: candidate path, why it looks like testing workflow
-   material, scope/stack signals, known commands without secrets, and gaps/risks. Do not paste raw
-   secrets, env files, tokens, proprietary data, screenshots, or large logs.
+   material, scope/stack signals, env/profile config loaders, known commands without secrets, and
+   gaps/risks. Do not paste raw secrets, env files, tokens, proprietary data, screenshots, or large logs.
 6. Present candidates as source material and ask the user to choose one canonical-file outcome:
    - **adopt** an existing canonical-quality doc as the basis for `docs/testing/workflow.md`;
    - **migrate** useful content into the canonical workflow entry point;
@@ -103,8 +104,8 @@ Testing Authorization; otherwise stop. Do not treat a candidate doc as reusable 
 ## Recommendation-Led Initialization or Update
 Start with repo evidence, not a broad questionnaire. Inspect relevant project files read-only, such
 as manifests, scripts, test directories, fixtures, existing docs, app entry points, dev-server hints,
-CI/config files, known report/artifact locations, and risk-sensitive data/auth boundaries. Use the
-smallest useful evidence set; avoid large generated or secret-bearing files.
+env/profile config loaders, CI/config files, known report/artifact locations, and risk-sensitive
+data/auth boundaries. Use the smallest useful evidence set; avoid large generated or secret-bearing files.
 
 For initialize, update, adopt, migrate, link, or revise requests, apply the editorial-only exception in
 `SKILL.md` after inspecting repo evidence. A qualifying correction goes directly to the draft and approval gate
@@ -116,10 +117,10 @@ task-local Testing Authorization when adequate; insufficient authority routes to
 
 Interview one focused question at a time after the evidence summary. Start the user-facing strategy
 branch with confidence goals, using optional examples only when helpful rather than a mandatory
-visible menu. Resolve core domains or user deferrals: stack/surfaces, folders, plan policy,
-execution choices and approvals, evidence/reporting, data/setup/cleanup, legacy stance, and
-stale/conflict updates. Activate browser/web domains only when repo evidence, user scope, or selected
-strategy makes them material.
+visible menu. Resolve core domains or user deferrals: stack/surfaces, target-environment
+parameterization, folders, plan policy, execution choices and approvals, evidence/reporting,
+data/setup/cleanup, legacy stance, and stale/conflict updates. Activate browser/web domains only
+when repo evidence, user scope, or selected strategy makes them material.
 
 Then present a recommendation: name the strategy and why repo evidence supports it; list workflow
 entry and companion contents; identify approval-gated actions and side effects not performed now; ask
@@ -144,6 +145,9 @@ draft. Do not leave partial docs or candidate-only choices as accepted workflow.
 ## Minimal Workflow Entry Template
 A project workflow entry point should cover: purpose, authority, scope, and `AGENTS.md` relationship;
 confidence goals, strategy by relevant test levels, risk boundaries, and active conditional domains;
+target-environment parameterization and project-approved config/profile boundary (env vars/profiles,
+local-only default or fail-closed missing-config behavior, non-production guard, and environment-varying
+data — or explicit hermetic-only stance);
 companion docs and load conditions; safe discovery/update; folder/taxonomy and central feature test
 index or coverage-index stance for new plans, tests, evidence, and reports, plus legacy stance;
 feature/domain plan policy and plan-before-work gates; delegation rules; user-friendly execution

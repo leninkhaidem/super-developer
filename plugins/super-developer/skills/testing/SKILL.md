@@ -58,6 +58,11 @@ default to standalone broad test edits or commands.
   access, config/CI edits, or orchestration changes.
 - Redact secrets, credentials, tokens, PII, proprietary content, sensitive screenshots/videos/logs, and local
   environment details from prompts, summaries, docs, packets, and reports.
+- Keep target-dependent tests, fixtures, helpers, and durable plans environment-agnostic: store concrete
+  target bindings (URLs, hosts, ports, tenants, accounts, credentials, namespaces, paths) in the
+  project-approved config, profile, env, or CI layer, reference only logical keys in tests/plans, and
+  record only the sanitized logical target profile in reports. Synthetic in-memory fixture literals and
+  hermetic local-only suites are exempt.
 - Skipped, not-run, timed-out, flaky, inconclusive, or cleanup-uncertain work is never reported as passed.
 
 ## Do
@@ -72,19 +77,22 @@ default to standalone broad test edits or commands.
    applies, present the narrow correction and why policy is unchanged; otherwise load
    `references/strategy-interview.md`, optionally load proposal references, recommend the project-fit workflow, ask
    focused confidence-first questions, and present a draft covering the `AGENTS.md` lazy pointer,
-   `docs/testing/workflow.md`, companion docs, plan/report paths, execution choices, approval gates, evidence/reporting,
-   reliability/cleanup, redaction, stale/conflict handling, and update procedure. Both paths require the next step's
-   explicit post-draft write approval.
+   `docs/testing/workflow.md`, companion docs, target-environment parameterization, plan/report paths, execution
+   choices, approval gates, evidence/reporting, reliability/cleanup, redaction, stale/conflict handling, and update
+   procedure. Both paths require the next step's explicit post-draft write approval.
 4. After explicit approval, the main agent may create or surgically update root `AGENTS.md` and `docs/testing/*`
    in the target repo. Without approval, continue discovery or stop with the draft; leave no partial workflow docs
    as accepted.
 5. For authorized test delegation under canonical/task-local authority, load `references/delegation-packets.md`
    before building and dispatching its packet. Supply its resolved path as the
-   executor contract alongside the authority source, scope, approval gates, outcome language, and cleanup. Require
-   the executor to read the packet, contract, and authority before action and cite them in the returned report.
-6. Treat executor output as evidence, not authority. Verify authority provenance, files changed, command identity/
-   classification/bounds, readiness order, sanitized evidence, progress/termination/cleanup, rerun deltas,
-   product-failure routing, blocked approvals, skipped/not-run handling, and unresolved risks.
+   executor contract alongside the authority source, target-environment config contract, scope, approval gates,
+   outcome language, and cleanup. Require the executor to read the packet, contract, and authority before action
+   and cite them in the returned report.
+6. Treat executor output as evidence, not authority. Verify authority provenance, files changed, environment
+   portability (no newly hardcoded target literals in tests, fixtures, helpers, or plans; pre-existing legacy
+   literals logged as legacy risk rather than refactored out of scope), command identity/classification/bounds,
+   readiness order, sanitized evidence, progress/termination/cleanup, rerun deltas, product-failure routing,
+   blocked approvals, skipped/not-run handling, and unresolved risks.
 7. If optional generic, web, or browser references are useful, load them only after testing authority is resolved
    or while drafting an initialization/update proposal; never let them override approved project workflow docs.
 
@@ -123,13 +131,18 @@ default to standalone broad test edits or commands.
   that proceeding would be unsafe or misleading.
 - The next useful step needs credentials, secrets, production access, unsafe data mutation, or unredacted sensitive
   evidence.
+- Authoring target-dependent tests or plans needs real-target environment bindings (URLs, hosts, ports,
+  tenants, accounts, namespaces, or paths) not defined by the project-approved config/profile layer; update
+  the workflow or obtain task-local Testing Authorization explicitly covering config-helper edits or exact
+  one-off bindings instead of hardcoding target literals. Synthetic in-memory unit fixtures are exempt.
 - Passing tests requires production/application/runtime code changes or weakening assertions; route product failures
   with reproduction evidence.
 
 ## Output
 
 Return testing authority status, consulted paths/candidates, recommendation or adoption decision, approval status,
-docs changed or proposed, approved plan/report linkage, selected execution choices, delegation packet or executor
-receipt/report, files changed by allowed category, commands proposed/run with identity/classification/bounds/outcome,
-readiness/rerun decisions, sanitized evidence, skipped/not-run items, progress/termination/redaction/cleanup status,
-blocked approvals, product-failure routing, and risks.
+docs changed or proposed, approved plan/report linkage, selected execution choices, target-environment profile and
+portability status, delegation packet or executor receipt/report, files changed by allowed category, commands
+proposed/run with identity/classification/bounds/outcome, readiness/rerun decisions, sanitized evidence,
+skipped/not-run items, progress/termination/redaction/cleanup status, blocked approvals, product-failure routing,
+and risks.

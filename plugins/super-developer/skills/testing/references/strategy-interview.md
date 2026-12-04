@@ -10,7 +10,7 @@ writes, commands, installs, browser/live/network actions, config/CI changes, or 
 ## Entry and Ordering
 
 1. Inspect repo evidence first: stack manifests, scripts, test directories, fixtures, existing docs,
-   CI/config, app surfaces, report locations, data/auth boundaries, and stale/conflict signals.
+   CI/config, env/profile loaders, app surfaces, report locations, data/auth boundaries, and stale/conflict signals.
 2. Outside the editorial-only exception, treat absent/minimal tests, no documented strategy, and existing testing
    docs as source evidence, not a reason to skip the interview.
 3. Summarize the evidence, then ask one focused strategy question at a time. Include a
@@ -26,7 +26,13 @@ writes, commands, installs, browser/live/network actions, config/CI changes, or 
 Resolve these for initialize/update mode before accepted workflow-doc writes:
 
 - tech stack, product/test surfaces, and risk boundaries the workflow must cover;
-- folder structure for new test plans, authored tests, fixtures/helpers, evidence, reports, and whether a central feature test index or coverage-index is used or deliberately not used;
+- target-environment parameterization (or explicit not applicable for hermetic/in-memory suites):
+  how runs select local/dev/staging/preview targets (env vars, profiles, or CLI flags), the
+  project-approved config/helper boundary, missing-config behavior (approved local loopback default
+  only; otherwise fail closed) plus production guard, and how environment-varying data (users,
+  tenants, namespaces, IDs) is resolved or seeded;
+- folder structure for new test plans, authored tests, fixtures/helpers, evidence, reports, and whether
+  a central feature test index or coverage-index is used or deliberately not used;
 - feature/domain test plan policy, including when a plan gates authoring or execution;
 - user-friendly execution choices, current-task approvals, stop conditions, and command categories;
 - evidence/reporting expectations, redaction rules, and durable report locations;
@@ -52,13 +58,16 @@ Draft or revise `docs/testing/workflow.md` and linked `docs/testing/*` companion
 strategy decisions, then ask for explicit current-task approval before writing them. A separate
 checklist or decision record is optional for large or high-risk strategy updates, not the default.
 
-The workflow draft should name: confidence goals; mandatory and active conditional domains; plan,
-test, evidence, report, and central feature test index stance; execution choices and approvals;
-reliability/cleanup semantics; legacy stance; companion docs; redaction; and the update procedure.
+The workflow draft should name: confidence goals; mandatory and active conditional domains; target-
+environment parameterization; plan, test, evidence, report, and central feature test index stance;
+execution choices and approvals; reliability/cleanup semantics; legacy stance; companion docs;
+redaction; and the update procedure.
 
 ## Starter Feature or Domain Test Plan
 
-Keep plans high-level and reviewable. They are scenario/deliverable contracts, not command recipes.
+Keep plans high-level, reviewable, and environment-agnostic. They are scenario/deliverable contracts,
+not command recipes, and name required target capabilities and logical config/role keys rather than
+literal URLs, hosts, ports, tenant/account IDs, or machine paths.
 
 - Plan path/version, owner or requester, confidence goal, scope, exclusions, and risk level.
 - Scenario list with user/business intent, selected test surface, deliverables to author or execute,
@@ -71,7 +80,8 @@ Keep plans high-level and reviewable. They are scenario/deliverable contracts, n
 
 Keep reports concise and durable enough for later readers without raw log dumps.
 
-- Approved plan path/version, report date, selected execution choice(s), and current approvals used.
+- Approved plan path/version, report date, logical target environment/profile exercised (sanitized),
+  selected execution choice(s), and current approvals used.
 - Scenario-to-test/result mapping with files/artifacts, command or not-run reason, outcome, and
   sanitized evidence links or snippets.
 - Skipped/not-run items, blocked preconditions, unsafe-needs-approval items, and exclusions.
@@ -99,10 +109,12 @@ Use strict outcome language: passed, failed, blocked-precondition, unsafe-needs-
 inconclusive/flaky, and skipped/not-run or the project-approved equivalents. Flaky, timed-out,
 ambiguous, or cleanup-uncertain results are not passes.
 
-Live, integration, browser, or data-mutating tests require owned or isolated data, idempotent setup
-or equivalent isolation, unique run identifiers when useful, cleanup expectations, cleanup status,
-and explicit follow-up when cleanup fails or is uncertain. Do not default to uncontrolled shared-data
-mutation or hide cleanup failures in raw logs.
+Live, integration, browser, or data-mutating tests require parameterized non-production target config
+(missing config may default only to an approved local loopback target; otherwise fail closed as
+`blocked-precondition`, and always reject production), owned or isolated data, idempotent setup or
+equivalent isolation, unique run identifiers when useful, cleanup expectations, cleanup status, and
+explicit follow-up when cleanup fails or is uncertain. Do not default to hardcoded remote targets,
+uncontrolled shared-data mutation, or hidden cleanup failures.
 
 The workflow must define project-fit action/barrier/case/suite budgets, observable progress, awaited completion,
 owned-process termination, and cleanup after timeout or interruption. It must prohibit timeout inflation and

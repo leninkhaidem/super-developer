@@ -18,6 +18,8 @@ Before delegation, the orchestrator must establish:
   canonical workflow entry before it can govern reusable/high-risk delegated work;
 - companion/source docs: relevant `docs/testing/*`, approved source docs, or explicit none-needed;
 - allowed scope: files, test surfaces, commands, writes, evidence destinations, and cleanup ownership;
+- target-environment parameterization: the approved config/profile/env-var interface and non-production
+  target boundaries for target-dependent authoring or execution, or explicit local/hermetic-only scope;
 - approved plan path/version when the authority requires a feature/domain plan, or an explicit
   no-plan-needed reason from the authority;
 - selected execution choice(s), what each choice is intended to prove, and choices intentionally
@@ -45,6 +47,8 @@ Testing delegation packet
 - Selected execution choice(s): <focused check/feature confidence/browser review/broad regression/do not run yet/etc.>
 - Allowed scope: <test files/fixtures/helpers/docs/commands/evidence surfaces>
 - Disallowed scope: <production/runtime code, unapproved config/dependencies/CI/orchestration, etc.>
+- Target config contract: <approved env vars/profiles/config helper + logical target if running, or
+  n/a (hermetic/in-memory only); no newly hardcoded target literals in tests/fixtures/helpers/plans>
 - Current-task approvals already granted: <exact approvals or none>
 - Approval-gated actions to stop for: <commands/writes/browser/live/network/etc.>
 - Command safety: classify commands, use bounded timeouts, no unsafe/default live side effects.
@@ -75,10 +79,15 @@ cleanup, and side effects; it must not be described as project policy.
    with the missing/conflicting item and evidence returned to the parent. Do not infer permission or expand authority.
    Routine-safe fallback cannot authorize delegation; task-local approval must cover exact paths, commands, writes,
    timeout, cleanup, and side effects. Canonical-only work still requires the covering workflow and applicable
-   approvals.
-2. Perform only the packet's authorized work, following its execution order, bounds, and rerun rule. Return after
-   failure; report product failures with reproduction evidence instead of editing production/runtime code or weakening
-   assertions to obtain a pass. Send needed approval or scope decisions to the parent, not a new worker or workflow.
+   approvals. If authoring target-dependent tests or plans requires real-target environment bindings not
+   covered by the packet's Target config contract or authority, return no-action `BLOCKED` instead of
+   hardcoding target literals (synthetic in-memory unit fixtures are exempt).
+2. Perform only the packet's authorized work, following its execution order, bounds, and rerun rule. Keep
+   target-dependent tests, fixtures, helpers, and plans environment-agnostic: read real-target values
+   (URLs, hosts, ports, tenants, accounts, namespaces, paths) from the project-approved config/profile
+   layer using relative routes and run-scoped data. Return after failure; report product failures with
+   reproduction evidence instead of editing production/runtime code or weakening assertions to obtain a
+   pass. Send needed approval or scope decisions to the parent, not a new worker or workflow.
 3. On timeout, cancellation, or interruption, terminate owned processes, await exit, and verify required cleanup.
    Failed, skipped, not-run, timed-out, flaky, inconclusive, or termination/cleanup-uncertain work is never passed,
    even if a command exited zero. Report uncertainty and remaining cleanup obligations rather than hiding them.
@@ -97,6 +106,9 @@ The executor's first reportable fact should prove pre-action consultation:
 Final executor reports should include:
 
 - files changed by allowed category, or no-write explanation;
+- target-environment parameterization: config/profile keys consumed by authored tests/plans, logical
+  target profile exercised (sanitized), and confirmation that no new hardcoded target literals were
+  introduced (list pre-existing literals in touched legacy files as legacy risk, not out-of-scope edits);
 - approved plan path/version and scenario-to-test/result mapping, or authority-approved no-plan reason;
 - selected execution choice(s), current approvals used, and choices skipped/not run with reasons;
 - commands proposed/run with identity, cwd, provenance, classification, bounds, progress/termination result,
@@ -117,7 +129,9 @@ edit tests directly as a substitute for missing delegation.
 ## Orchestrator Follow-up
 
 Review executor output for authority consultation, approved plan/report linkage, selected execution
-choices, scope compliance, approval violations, evidence quality, skipped/not-run handling,
-redaction, cleanup/timeout status, non-pass treatment for flaky or inconclusive results, and
-product-failure routing. If authority appears stale or conflicting, stop and shift to workflow update
-or task-local authorization before further test work.
+choices, scope compliance, environment portability (verify changed target-dependent tests, fixtures,
+helpers, and plans consume the config/profile layer with no newly hardcoded target literals, noting any
+pre-existing legacy literals as legacy risk rather than out-of-scope refactors), approval violations,
+evidence quality, skipped/not-run handling, redaction, cleanup/timeout status, non-pass treatment for
+flaky or inconclusive results, and product-failure routing. If authority appears stale or conflicting,
+stop and shift to workflow update or task-local authorization before further test work.

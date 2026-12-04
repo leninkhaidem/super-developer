@@ -458,6 +458,37 @@ class LifecycleDesignGuidanceTests(unittest.TestCase):
                            "new strategy interview")
         self.assertIn("explicitly deferred by the user", interview)
 
+    def test_testing_environment_portability_binds_config_layer_and_hermetic_exemption(self) -> None:
+        """Static guard for environment-agnostic test/plan rules and hermetic exemption."""
+        testing = PLUGIN_ROOT / "skills/testing"
+        skill = (testing / "SKILL.md").read_text(encoding="utf-8")
+        contract = (testing / "references/delegation-packets.md").read_text(encoding="utf-8")
+        always = self.section(skill, "## Always", "## Do")
+        self.assert_groups(always, (
+            ("target-dependent tests, fixtures, helpers, and durable plans environment-agnostic",
+             "project-approved config, profile, env, or CI layer", "logical keys in tests/plans",
+             "sanitized logical target profile in reports"),
+            ("Synthetic in-memory fixture literals", "hermetic local-only suites are exempt"),
+        ), "eager portability invariant and hermetic exemption")
+        packet = self.section(contract, "## Packet Shape", "## Executor Contract")
+        self.assert_groups(packet, (
+            ("Target config contract:", "hermetic/in-memory only", "no newly hardcoded target literals"),
+        ), "packet config contract")
+        worker = self.section(contract, "## Executor Contract", "## Executor Receipt and Report")
+        self.assert_groups(worker, (
+            ("Target config contract or authority", "no-action `BLOCKED`", "hardcoding target literals",
+             "synthetic in-memory unit fixtures are exempt"),
+        ), "executor blocks on missing target bindings without blocking unit fixtures")
+        receipt = self.section(contract, "## Executor Receipt and Report", "## No-Executor Fallback")
+        self.assert_groups(receipt, (
+            ("logical target profile exercised (sanitized)", "no new hardcoded target literals",
+             "legacy risk, not out-of-scope edits"),
+        ), "receipt tracks logical profile and avoids legacy scope creep")
+        followup = contract[contract.index("## Orchestrator Follow-up"):]
+        self.assert_groups(followup, (
+            ("environment portability", "no newly hardcoded target literals", "legacy risk"),
+        ), "orchestrator portability verification")
+
     def test_review_proposal_to_orchestrator_control_transition(self) -> None:
         setup = self.section(self.local_review, "## Scope and Complete-State Setup", "## Report and Explicit Action Gate")
         exact_contract = "${SUPER_DEVELOPER_PLUGIN_ROOT}/skills/diagnose-and-fix/references/fix-implementer-contract.md"
