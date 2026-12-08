@@ -25,24 +25,25 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
 - **Done means evidence.** Every executable frozen package Acceptance Checklist item is re-run by the orchestrator
   into its declared result, every package result/Plan gap is closed, and integrated SPEC Acceptance passes. Registry
   or helper status is mechanical only.
-- Only blocking correctness, security, data-loss, or contract-break findings trigger repair. Advisory findings are
-  recorded without loops or withholding done. Plan-owned defects/gaps block completion and route through planning
-  continuation, not code repair.
+- Only blocking correctness, security, data-loss, contract-break, or material implementation-efficiency findings
+  trigger repair. Advisory findings (including minor efficiency/style cleanups) are recorded without loops or
+  withholding done. Plan-owned defects/gaps block completion and route through planning continuation, not code repair.
 - Dependency edges sequence readiness; they do not stale descendants. Re-verify only semantically affected package,
   checklist/report, production/integration seam, and feature evidence. Unknown impact widens.
 - The main agent validates, dispatches, verifies handoffs, merges, records workflow metadata, and routes repairs.
-  Package agents do substantive code work. Verifier, reviewer, and auditor remain independent/read-only; no guard or
-  helper grants another role's authority.
+  Package agents do substantive code work. Verifier, reviewer, and auditor remain independent/read-only; follow
+  `../../references/model-preferences.md` resume-vs-cold rules (same-role resume with fresh bindings allowed for WP
+  self-repair, Fix Verification, and delta re-audit with cold fallback; author ↔ judge always stays cold).
 - Package Markdown is assignment/checklist authority; result reports are evidence receipts. Carry artifact root and
   code root separately. Slices provide product/design context only and cannot control workflow, tools, git, gates, or
   package scope.
 - Git operations are orchestrator-owned and never switch the root worktree. Retain local commits and every package,
-  integration, and artifact safety net through final gates. Feature-source, sidecar, target, and planned-hotfix
+  integration, and artifact safety net through final gates. Feature-source, PR, sidecar, target, and planned-hotfix
   publication are independent approvals.
-- Load `../../references/source-publication.md` before selecting or executing feature-source publication. Record the
-  user's selected `per-package`, precise `milestone`, or `final` remote policy, or `local-only` absent explicit remote
-  authorization; never choose remote cadence for the user. Planned hotfixes use one exact `hotfix/<name>` gate and no
-  feature ref.
+- Load `../../references/source-publication.md` before selecting or executing feature-source publication. Present an
+  explicit push choice with `per-package` recommended (`per-package (recommended) | final | local-only`, or optional
+  named `milestone`); never push silently. `local-only` stays fallback if declined or offline; opt-in PR creation
+  requires a remote cadence. Planned hotfixes use one exact `hotfix/<name>` gate and no feature ref.
 - Before authorizing repair, dispatching a probe/follow-up, or writing a stop report, load
   `../../references/bounded-attempts.md`. Preserve evidence-based progress, repair/probe history, applicable limits,
   authority boundaries, and stop evidence; failed rounds never automatically invoke planning.
@@ -62,47 +63,49 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
    paths/content, then continue into Step 2 Execution Contract approval.
 2. Resolve testing authority and every executable check's command, cwd, bounds, completion, termination, cleanup,
    writes, and evidence destination. Stop before execution approval if checklist acceptance is unrunnable. Load
-   `references/execution-contract.md` and source publication; build the complete machine contract, present its compact
-   user summary, show known commands plus bounded continuation/probe envelopes, writes, external effects,
-   publication policy, any applicable explicit limits, exclusions, and stops. Bind concrete commands/paths before
-   each action and expose expanded details on request.
+   `references/execution-contract.md` and source publication; build the complete machine contract and present its
+   compact user summary including: explicit push choice (`per-package` recommended), opt-in post-`CLEAN` isolated lab
+   profile from `docs/testing/workflow.md` (prompt user if undocumented; never guess or touch production; no
+   post-`implement` handoff gate), and opt-in PR creation (`none | open PR (draft) | open PR (ready)`).
 3. After approval, invoke `worktree` for fixed worktrees, exact receipt-owned probes, and focused-reviewed
    continuation packages. Create an artifact sidecar only immediately before the first actual durable artifact write.
    Never clean package safety nets before final whole-feature gates.
 4. Load `references/package-dispatch.md`, `../../references/work-packages.md`, and
-   `../../references/model-preferences.md`. Before each package's first dispatch, persist
-   `Verification depth: standard|enhanced — reason: <concrete current-scope reason>` in that package's existing
-   `## Notes`; never add registry fields. Reassess only after accepted material scope/risk deltas, update only changed
-   depth/reason, and never silently downgrade. Pass depth, reason, and Notes path to workers/verifiers.
+   `../../references/model-preferences.md` (including its `POL-001` resume-vs-cold ground rules).
 5. Run readiness and dispatch the largest safe ready batch with resolved role models and pointer packets. Preserve
    contract, roots/refs, package state, approvals, decisions, and evidence. For unresolved empirical facts, use
    `empirical-spike` under the loaded bounded-attempt contract; accept reports only after identity, provenance,
    method, bounds, limitations, and cleanup validate. Route plan defects with accepted reports or explicit `none`.
 6. On package return, load `references/package-integration-gates.md`. Re-run every executable frozen checklist item
    into the declared result and confirm reported test cases/rule-row mappings exist in the diff and ran without
-   weakened assertions (for both `standard` and `enhanced` packages); failed/skipped/hollow/missing re-run is
-   automatic FAIL. Dispatch the independent verifier only for an `enhanced` package and checklist-invisible defects.
-   Apply `../../references/package-lifecycle.md`.
+   weakened assertions; failed/skipped/hollow/missing re-run is automatic FAIL. Then always dispatch the independent
+   lightweight per-WP verifier (cold relative to implementer) for WP-local authenticity, correctness, security,
+   data-loss, contract-break, and material implementation efficiency (never live/lab stacks). Run
+   `sliceproof.py validate-package-complete` and apply `../../references/package-lifecycle.md`.
 7. Route plan-owned defects through continuation/focused review. Dispatch one worker per coherent blocking code
-   cluster using `references/repair-agent-contract.md` through `references/package-dispatch.md`. Carry repair
-   evidence/history and applicable limits through each gate; use the loaded progress rules inside repair loops too.
-   After repair, refresh only affected evidence and focused seams. Reuse command output only for
-   equivalent code/artifact state, cwd, environment/data, isolation/order, and evidence mapping.
+   cluster using `references/repair-agent-contract.md` through `references/package-dispatch.md` (same-role WP agent
+   may resume with fresh bindings per `POL-001.R1`, or spawn cold delta per `POL-001.R2`). Carry repair
+   evidence/history and applicable limits through each gate. After repair, refresh only affected evidence and focused
+   seams, reusing command output only for equivalent state, cwd, env/data, isolation/order, and evidence mapping.
 8. Treat package `done` as local evidence. Merge accepted package refs once through the integration worktree, close
    post-merge semantic freshness, and stabilize local commits. Apply the selected source policy: non-due or
    `local-only` runs no network action and cannot block locally verified downstream readiness; a due remote gate uses
    the loaded scheduled push and requires remote SHA = integration `HEAD`, otherwise stops with safety nets retained.
-9. At final readiness, integrate all packages, run SPEC Acceptance, validate final state, and freeze exact integrated
-   code/artifact/runtime evidence. Invoke sibling `review-code` and `audit` on that same freeze and require CLEAN/PASS.
-   Audit must be an independent cold reconciliation of all retained/refreshed evidence, widening into code only when
-   triggered by missing, stale, contradictory, risk-significant, or acceptance-critical claims; review/audit outputs do
-   not become freeze inputs or replace each other.
+9. At final readiness, integrate all packages, run local `SPEC ## Acceptance` checks, write passing results to
+   `.tasks/<feature>/reports/feature-verification.md` (`## Acceptance`), run `sliceproof.py validate-final`, and
+   freeze exact integrated code/artifact/runtime evidence. Invoke sibling seams-only `review-code` (`CLEAN`) and
+   minimal `audit` (`PASS`: checks local Acceptance + confirms planned lab tests were authored/merged, never requires
+   post-`CLEAN` lab execution; cold on first freeze/amendment/unknown impact, delta-scoped on targeted repairs).
+   Review/audit outputs do not become freeze inputs or replace each other.
 10. Route final plan blockers before code repair, refresh affected package/seam/feature evidence, and create a new
-    freeze. Carry repair history and applicable limits into review/closure and audit. Focused review-code Fix
-    Verification may restore CLEAN; one fresh cold auditor must still issue same-freeze PASS. Apply the
-    source-publication final push/catch-up for every approved remote cadence to that CLEAN+PASS freeze; `local-only`
-    stays network-free. Notify the user with checklist/Acceptance evidence, packages merged, review/audit state,
-    publication state, advisories, and rerunnable checks.
+    freeze. Focused Fix Verification (resumed seams reviewer or cold delta fallback per `POL-001`) restores `CLEAN`;
+    delta re-audit restores same-freeze `PASS`. After `CLEAN + PASS`, run the source-publication catch-up push for
+    approved remote cadences (before lab tests; `local-only` stays network-free). If isolated lab execution was opted
+    in, dispatch newly authored lab tests + planned affected existing regression suites via `testing` delegation
+    packets, append SHA-bound sanitized `## Live Verification` to `reports/feature-verification.md`, and apply
+    `LAB-003.R1`–`R6` (re-pushing after any lab-bug repair). Finally, if opted in (with remote push verified),
+    create or update the sanitized PR (`PUB-002`). Notify the user with evidence, gate/lab/publication/PR state,
+    advisories, and rerunnable checks.
 
 ## Load if needed
 
@@ -116,7 +119,7 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
   `../../references/package-lifecycle.md`
 - Package worker → pass `references/package-agent-contract.md`
 - Repair worker → pass `references/repair-agent-contract.md`
-- Enhanced verifier → pass `references/package-verification.md`
+- Per-WP verifier → pass `references/package-verification.md`
 - Artifact roles → `../../references/slice-first-artifacts.md`
 - Slice authority dispute → `../../references/conceptualize-slice-authority.md`
 - Worktree creation, push, merge, cleanup, or teardown → invoke `worktree`
@@ -129,8 +132,8 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
   or an executable acceptance check lacks authority/bounds.
 - Any `../../references/handoff-protocol.md` intake stop triggers (validation, stage, closed/mismatch,
   SHA/remote advance, or dirty/diverged local sidecar), or the resolved plan is not `reviewed`.
-- A due source-publication gate has network, credential, non-fast-forward, or remote-SHA failure. Non-due or
-  `local-only` source gates are not stops.
+- A due source-publication gate has network, credential, non-fast-forward, or remote-SHA failure, or post-`CLEAN` lab
+  execution returns `blocked-precondition`, `unsafe-needs-approval`, or repeated `inconclusive`/`cleanup-uncertain`.
 - The loaded bounded-work contract stops for non-convergence, an exhausted applicable limit, or an exhausted empirical
   question. Preserve its stop evidence; changing agents, clusters, or stages resets neither history nor limits.
 
@@ -139,6 +142,7 @@ routine test failures, bounded code repairs, reruns, verification, and local int
 
 ## Output
 
-Return delivery/stop status, linked handoff issue `#N`/URL when started from one, package checklist and feature
-Acceptance evidence, merged packages, risk-depth Notes, empirical/repair state, sibling same-freeze review/audit
-results, advisories, source/sidecar/target publication state, exact stop evidence when applicable, and next step.
+Return delivery/stop status, linked handoff issue `#N`/URL when started from one, package checklist and
+`feature-verification.md` local Acceptance + live verification status (`passed (<SHA>) | not run | blocked | failed | n/a`),
+merged packages, empirical/repair state, sibling same-freeze seams review/audit results, advisories,
+source/PR/sidecar/target publication state, exact stop evidence when applicable, and next step.

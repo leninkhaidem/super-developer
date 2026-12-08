@@ -64,7 +64,8 @@ Apply to feature Acceptance and package checklists:
   IDs in `observed:`. Do **not** pre-author speculative future test function names, fragile `-k` substring filters,
   or inline AST/`git diff`/grep test-policing scripts in `WP*.md` (unless checking a literal static/file property is
   itself the requirement). Concrete test coverage, row mapping, and non-weakening are checked against the package
-  diff and re-run output during `implement` (on every package, plus `package-verifier` on `enhanced` packages).
+  diff and re-run output during `implement` via always-on lightweight per-WP verification covering WP-local
+  correctness, security, data-loss, contract-break, hollow-test checks, and material implementation efficiency).
 - For each behavioral claim, identify a plausible wrong implementation and confirm the check *strategy* would reject
   it using the existing expected-result/failure description; no extra per-item field is required. A hollow strategy
   (such as grepping source prose to claim runtime behavior) is inadequate evidence.
@@ -99,7 +100,13 @@ Use the supplied canonical registry template with these authoring rules:
 Use the supplied canonical package template and Slice-assignment shape. Write `- None.` when no Slice or dependency
 applies. The helper requires `Scope`, `Assigned Slices`, `Primary Paths`, `Verification Expectations`,
 `Package Verification Report`, and `Dependencies`; Notes is optional. Acceptance is the frozen closed package
-done-definition. Keep deferrals, verification-profile reasons, repair constraints, and sequencing rationale in Notes.
+done-definition. Keep deferrals, verification focus notes, repair constraints, and sequencing rationale in Notes.
+When `SPEC.md ## Live Verification` applies (cross-WP seams or live-app behavior; omit for pure libraries/hermetic
+work), plan a **regular numbered WP** (e.g., `WP4`, `WP5` — never `WP-last`) depending on the feature WPs to
+author the environment-agnostic integration/E2E/lab tests (using logical profile keys per `docs/testing/workflow.md`,
+never hardcoded URLs/hosts/ports/credentials) and name affected existing regression suites/tags whenever touching
+prior implementations. That test WP validates its authored test code locally (lint, typecheck, collection, or
+hermetic check) so it merges cleanly offline without requiring live lab execution during WP authoring.
 
 Retain these specialized Acceptance forms where applicable:
 
@@ -142,8 +149,9 @@ Retain these specialized Acceptance forms where applicable:
   or expectations.
 - Dependencies match the registry and represent consumed durable prerequisites, not convenience serialization.
   Put non-obvious output/contract/evidence rationale in Notes.
-- Record `standard`/`enhanced` profile seeds and evidence/risk reasons in Notes or expectations, never registry
-  schema. A seed does not authorize later ungrounded downgrade while its risk remains.
+- Every WP runs always-on lightweight per-WP verification (WP-local correctness, security, data-loss,
+  contract-break, hollow-test authenticity, and material implementation efficiency; never live/lab stacks). Record
+  package-specific risk focus in expectations or Notes—never tiered verification-depth labels or registry fields.
 
 ## Semgrep Expectations
 

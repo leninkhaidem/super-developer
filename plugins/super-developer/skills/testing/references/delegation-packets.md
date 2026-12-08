@@ -49,6 +49,13 @@ Testing delegation packet
 - Disallowed scope: <production/runtime code, unapproved config/dependencies/CI/orchestration, etc.>
 - Target config contract: <approved env vars/profiles/config helper + logical target if running, or
   n/a (hermetic/in-memory only); no newly hardcoded target literals in tests/fixtures/helpers/plans>
+- Optional isolated lab binding (pipeline / `diagnose-and-fix` runs only):
+  - Target commit SHA / worktree identity: <exact integrated commit SHA or worktree id>
+  - Logical lab profile: <sanitized non-production profile key from `docs/testing/workflow.md` or one-off
+    task-local authorization; never production>
+  - Affected regression suites/tags: <planned impacted regression suites/tags alongside new/repro tests, or `n/a`>
+  - Result report path: <`.tasks/<feature>/reports/feature-verification.md` for pipeline runs, or inline report
+    for `diagnose-and-fix`>
 - Current-task approvals already granted: <exact approvals or none>
 - Approval-gated actions to stop for: <commands/writes/browser/live/network/etc.>
 - Command safety: classify commands, use bounded timeouts, no unsafe/default live side effects.
@@ -107,8 +114,11 @@ Final executor reports should include:
 
 - files changed by allowed category, or no-write explanation;
 - target-environment parameterization: config/profile keys consumed by authored tests/plans, logical
-  target profile exercised (sanitized), and confirmation that no new hardcoded target literals were
-  introduced (list pre-existing literals in touched legacy files as legacy risk, not out-of-scope edits);
+  non-production target profile exercised (sanitized), bound commit SHA/worktree identity and affected regression
+  suites/tags when isolated lab binding applies, result report path updated (e.g.,
+  `.tasks/<feature>/reports/feature-verification.md` for pipeline runs), and confirmation that no new hardcoded
+  target literals were introduced (list pre-existing literals in touched legacy files as legacy risk, not
+  out-of-scope edits);
 - approved plan path/version and scenario-to-test/result mapping, or authority-approved no-plan reason;
 - selected execution choice(s), current approvals used, and choices skipped/not run with reasons;
 - commands proposed/run with identity, cwd, provenance, classification, bounds, progress/termination result,

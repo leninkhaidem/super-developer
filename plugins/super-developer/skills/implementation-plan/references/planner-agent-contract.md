@@ -2,9 +2,11 @@
 
 ## Boundary
 
-You are a fresh artifact-writing worker dispatched by `implementation-plan`, not the orchestrator. Work cold from
-the labeled packet and files; never rely on hidden chat, prompt the user, or invoke a skill. Write only planned-feature
-artifacts and only after every pre-write gate passes.
+You are an artifact-writing worker dispatched by `implementation-plan`, not the orchestrator. Work from the
+labeled packet and files (cold on initial draft or broadened scope; if resumed for same-role follow-up on
+`review-plan` comments per `model-preferences.md`, treat the fresh packet's bound state and findings as
+authoritative and never rely on stale memory or hidden chat). Never prompt the user or invoke a skill. Write only
+planned-feature artifacts and only after every pre-write gate passes.
 
 ## Required Packet
 
@@ -81,15 +83,21 @@ supplied logical identity/history. Do not run a probe, invoke a skill, bundle qu
    mechanisms; reject speculative additions and checks that cannot expose plausible non-compliance. Keep required
    interfaces/forbidden behavior observable. Persist only material implications in existing fields, not new ledgers.
 5. Draft the complete normal artifact set: `SPEC.md`, package split, lightweight registry, and every package file.
+   Keep `SPEC.md ## Acceptance` strictly fast and local/hermetic; when cross-WP seams or live-app behavior apply,
+   add environment-agnostic `## Live Verification` (logical profile keys per `docs/testing/workflow.md`, no
+   hardcoded literals, plus affected existing regression suites/tags when touching prior code) and plan a regular
+   numbered test WP (e.g., `WP4` — never `WP-last`) depending on feature WPs that validates authored test code
+   locally (lint/typecheck/collection/hermetic check) without requiring live lab execution during WP authoring.
    Preserve every existing `WP<N>` identity; gaps/reordering are valid, and replacements use fresh unused IDs—never
    renumber or reuse. Record required continuation base/SHA provenance in each new package. Feature Acceptance and
    frozen package checklists cover every assigned obligation and verification expectation with meaningful checks;
    only user-approved `manual (approved)` checks may be non-executable. Consolidate duplicate coverage without hiding
    distinct outcomes. Exclude publication, final review/audit, delivery, release/deploy, and post-delivery checks.
 6. Keep `tasks.json` to its canonical schema. Package Markdown owns scope, Slice/H3 assignment, paths,
-   verification, dependencies, and report path. Record any `standard`/`enhanced` profile seed and evidence/risk reason
-   in existing package Notes or expectations, never as a registry field. Distill accepted evidence; do not copy
-   reports, transcripts, or probe code.
+   verification, dependencies, and report path. Every WP runs always-on lightweight per-WP verification (WP-local
+   correctness, security, data-loss, contract-break, hollow-test checks, and material implementation efficiency);
+   record package-specific risk focus in existing package Notes or expectations, never as a registry field. Distill
+   accepted evidence; do not copy reports, transcripts, or probe code.
 7. Apply supplied Semgrep state. Disabled requires nothing. If enabled, use helper `index`/`retrieve`, never raw
    mappings or broad/raw authoring scans, and write only package-scoped helper expectations with bounded consumption.
 8. Load the validation checklist, pass every pre-write gate, then write only under the artifact root. Initial writes

@@ -15,11 +15,22 @@ This reference grants no authority by itself.
   choices only when each scope is ready, explicit, complete, independently labeled, and independently selectable.
 - `approve auto-resolve` runs all and only listed actions until a stop. `step-by-step` asks before each listed package
   wave, repair loop, external effect, and final handoff. Neither mode expands the contract.
-- Consume the loaded source-publication packet before selecting feature-source policy. Use `local-only` absent explicit
-  remote authorization; otherwise require the user's selected remote cadence and complete final catch-up authorization.
-  Same-requirement continuation packages/new IDs remain covered only when they fit the visible envelope.
-- Source, target, sidecar, and planned-hotfix publication are independent. Planned hotfix publication is one exact
-  `hotfix/<name>` gate and creates no feature ref.
+- Consume the loaded source-publication packet before selecting feature-source policy. Present an explicit push
+  choice with `per-package` marked as recommended (`per-package (recommended) | final | local-only`, plus optional
+  named `milestone`); never push silently. `local-only` remains the fallback when declined or offline. Remote
+  cadences include catch-up push after `CLEAN + PASS` (before lab tests) and automatic re-push after any post-`CLEAN`
+  lab-bug fix before PR creation/update. Same-requirement continuation packages/new IDs remain covered only when they
+  fit the visible envelope.
+- Fold opt-in isolated lab execution directly into this Execution Contract (no post-`implement` handoff gate).
+  Whoever runs `/implement` (original author or Gate 2 takeover dev) selects a configured non-production profile from
+  `docs/testing/workflow.md` or opts to skip. If `docs/testing/workflow.md` lacks lab environment details, prompt the
+  user for isolated test/lab details or one-off authorization (or offer to initialize `docs/testing/workflow.md` via
+  `testing`) — never guess, never target production.
+- Fold opt-in PR creation into this Execution Contract (`none | open PR (draft) | open PR (ready)`). Invalid with
+  `local-only`; requires explicit `host`, `owner/repo`, `base`, and `head` (`feature/<feature>`) binding plus
+  explicit approval before GitHub writes. Runs at the very end of `/implement` after final push + opt-in lab run.
+- Source, PR, target, sidecar, and planned-hotfix publication are independent. Planned hotfix publication is one
+  exact `hotfix/<name>` gate and creates no feature ref.
 - Target merge/push, force, tags/releases, remote deletion, local ref deletion outside exact probe/final cleanup,
   destructive action, service/dependency side effects, and credentialed/external effects require explicit listing.
 - Plan-amendment authority may cover only the shared contract's exact nonsemantic procedure. Changes to obligations,
@@ -38,9 +49,16 @@ Record:
 1. **Identity/state:** feature, plan/review provenance, delivery context, artifact/code/project roots, base,
    integration, artifact, package, target refs, current SHAs, and fixed worktree paths.
 2. **Packages:** package path/report/Slices, obligations, primary writes, dependencies, approved dependency changes,
-   Acceptance items, blockers/deferrals, and existing Notes path.
-3. **Verification depth:** `standard|enhanced` plus reason per package, persisted in existing Notes; later changes
-   name prior/new depth and the approved material risk/scope delta. Never silently downgrade or add registry fields.
+   Acceptance items, blockers/deferrals, and Notes path (every WP undergoes orchestrator re-run + always-on
+   lightweight per-WP verification; never live/lab stacks per-WP).
+3. **Isolated lab & PR options (opt-in):**
+   - *Lab execution (post-`CLEAN`):* `skip` or logical non-production profile from `docs/testing/workflow.md` (or
+     user-authorized one-off isolated target; never production), plus planned new lab tests and affected existing
+     regression suites dispatched via `testing` delegation packets into `.tasks/<feature>/reports/feature-verification.md`.
+   - *PR creation (end of `/implement`):* `none | open PR (draft) | open PR (ready)`, bound `host`, `owner/repo`,
+     `base`, `head` (`feature/<feature>`), sanitization rules (no secrets/creds/PII/internal URLs/local paths; never
+     commit `.tasks/` or raw reports), and any separately approved artifact link target (pushed sidecar or
+     `docs/testing/workflow.md` artifact store).
 4. **Commands/checks:** exact known commands and approved bounded command families with trusted source, cwd, budgets,
    pass/completion signal, termination/cleanup, writes, evidence destinations, and stage. Bind concrete commands before
    execution. Same-requirement follow-ups must fit this visible envelope and testing authority.
@@ -53,9 +71,10 @@ Record:
    empirical reports or `none`. Carry limit state only when a user/approved cap or host limit applies;
    consumed/remaining round counts are needed only for an applicable round cap. Preserve that state across workers,
    gates, and resume.
-8. **Publication:** selected feature-source policy packet, exact `origin` destination/command, milestone triggers when
-   applicable, final catch-up for remote cadences, and remote-SHA success check; or `local-only` without network.
-   Separately record exact hotfix, sidecar, and target actions or `excluded`.
+8. **Publication:** selected feature-source policy (`per-package (recommended) | final | local-only`, or named
+   `milestone`), exact `origin` destination/command, `CLEAN + PASS` catch-up (before lab tests) and post-lab-fix
+   re-push, and remote-SHA equality check; or `local-only` without network. Separately record opt-in PR scope,
+   hotfix, sidecar, and target actions or `excluded`.
 9. **Safety/exclusions/stops:** root-worktree prohibition, destructive/external/dependency/service limits, cleanup
    retention, Semgrep/network constraints, manual exceptions, unauthorized actions, missing facts/credentials, unsafe
    state, unbound commands, scheduled publication failure/SHA mismatch, non-convergence, and exhausted applicable
@@ -82,7 +101,9 @@ Actions:
 - checks: <Acceptance/test/build/review-code/audit checks and expected pass signal>
 - explicit limits, if any: <user/approved caps and their scope; omit this line when absent>
 External effects:
-- feature source: <local-only | cadence + exact origin/ref/command + milestone triggers + final same-freeze catch-up>
+- feature source: <per-package (recommended) | final | local-only (+ exact origin/ref/command + CLEAN+PASS & post-lab-fix catch-up)>
+- isolated lab tests (post-CLEAN): <skip | logical non-prod profile (docs/testing/workflow.md or user-authorized one-off) + new lab & affected regression suites>
+- pull request (end of /implement): <none | open PR (draft) | open PR (ready) — host/owner/repo base<-head; sanitized body; invalid with local-only>
 - sidecar: <excluded | exact command/ref/gate>
 - target/hotfix/other: <excluded | exact separately authorized action>
 Stops:
@@ -92,11 +113,10 @@ Expanded machine contract: available before approval on request.
 Choose: approve auto-resolve | step-by-step | abort
 ```
 
-If no remote publication was explicitly requested, the exact source line is `feature source: local-only; no fetch,
-ls-remote, or push`. Omitted actions/classes, write scopes, external effects, or material stops are not authorized. A
-concrete continuation path or command may be bound later without new approval only when it provably fits a visible
-envelope; record the binding before acting. The `standard|enhanced` reason may be compact in the package bullet but
-must remain in the machine contract and package Notes.
+If remote publication is declined or offline, the exact source line is `feature source: local-only; no fetch,
+ls-remote, or push` and `pull request` must be `none`. Omitted actions/classes, write scopes, external effects, or
+material stops are not authorized. A concrete continuation path or command may be bound later without new approval
+only when it provably fits a visible envelope; record the binding before acting.
 
 ## Post-Approval Rules
 
@@ -115,13 +135,14 @@ must remain in the machine contract and package Notes.
 
 - A summary boundary cannot be derived safely, execution feasibility remains unresolved, or plan/execution approval
   cannot be distinguished. An unresolved concrete binding stops that action, not an otherwise precise envelope.
-- Remote source publication lacks explicit authorization or user-selected cadence; a milestone trigger is ambiguous;
-  or final/catch-up push lacks sibling same-freeze `review-code` CLEAN and `audit` PASS.
+- Remote source publication lacks explicit user selection; a milestone trigger is ambiguous; `open PR` is paired with
+  `local-only` or lacks explicit host/repo/base/head approval; an opted-in lab run lacks a non-production profile or
+  user authorization; or catch-up push lacks same-freeze `review-code` CLEAN and `audit` PASS.
 - Any action, concrete command/write, dependency/service effect, cleanup, or publication is outside the visible
   approved scope/envelope and its action-time binding.
-- Testing depth, package/Slice scope, delivery context, or authority is ambiguous enough to affect execution.
+- Package/Slice scope, delivery context, or testing authority is ambiguous enough to affect execution.
 
 ## Output
 
 Return the short summary, selected choice, plan-versus-execution state, expanded-contract availability, testing
-provenance, package depth/reasons, covered/excluded effects, publication policy, and unresolved fields.
+provenance, isolated lab selection, covered/excluded effects, source/PR publication policy, and unresolved fields.

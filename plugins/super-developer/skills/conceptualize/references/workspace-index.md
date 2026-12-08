@@ -2,8 +2,8 @@
 
 ## Boundary
 
-Load only for a needed durable write or existing workspace resume. The parent's Durability Gate decides whether
-anything should be saved; this reference defines the optional Index, not another capture/approval gate.
+Load only for a needed durable write or existing workspace resume. The parent's Local Checkpoint Gate decides
+when to checkpoint locally; this reference defines the optional Index, not another capture/approval gate.
 Resuming is read-only recovery: read existing context before selecting the next question. It needs no new checkpoint
 and never creates files or worktrees by itself.
 
@@ -53,7 +53,7 @@ rationale, edge cases, non-goals, and verification needs without duplicating the
 
 ## Lossless Index-to-Slice Transition
 
-Apply only when a focused Slice becomes independently useful, not merely because planning is next:
+Apply when multi-requirement scope warrants focused Slices or a focused Slice becomes independently useful:
 
 1. Inventory every approved implementation-shaping Index commitment before adding the first Slice. Pure orientation
    and workspace metadata may remain in the Index.

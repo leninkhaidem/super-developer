@@ -8,8 +8,8 @@ description: >
 
 # Diagnose and Fix
 
-Confirm the mechanism, recommend one route, and perform only approved actions. The parent orchestrates;
-a fresh Fix Implementer edits under the passed contract.
+Confirm the mechanism, recommend one route, and perform only approved actions. Parent orchestrates;
+Fix Implementer edits under the passed contract.
 
 ## Always
 
@@ -17,15 +17,13 @@ a fresh Fix Implementer edits under the passed contract.
   approval; production edits and side effects are not.
 - Confirm root cause only when evidence proves the mechanism. Otherwise return `blocked` or `not reproduced` with
   the exact artifact, access, command, or risk acceptance needed; do not substitute “likely.”
-- Keep root checkout files/index user-owned: never switch it, merge there, or use it as the repair or
-  delivery checkout. The only root write in this workflow is authorized gitignored creation of
-  `$PROJECT_ROOT/.superdeveloper/preferences.yml` when missing; it grants no tracked source or index
-  change. Orchestration may run from `$PROJECT_ROOT` to manage approved non-root worktrees/refs through
-  `worktree`.
-- Keep repairs minimal. Classify a repair by cost, not by category. A repair is `localized` only when both (i) the
-  mechanism is confirmed by evidence, ideally a deterministic failing test, and (ii) the change is bounded and
-  cheaply reversible. Check (i) and (ii) separately and require both; neither one alone is enough. When both hold,
-  fix and review it here whatever subsystem or category it touches.
+- Keep root checkout files/index user-owned: never switch, merge, repair, or deliver there. The only root write
+  allowed is authorized gitignored creation of `$PROJECT_ROOT/.superdeveloper/preferences.yml` when missing (no
+  tracked source/index change). Orchestration may run from `$PROJECT_ROOT` to manage approved non-root worktrees/refs
+  via `worktree`.
+- Keep repairs minimal; classify by cost, not category. A repair is `localized` only when both (i) evidence confirms
+  the mechanism (ideally a deterministic failing test) and (ii) the change is bounded and cheaply reversible. Verify
+  both independently; when both hold, fix and review here regardless of subsystem or category.
 - A repair is `broad/risky`, and therefore goes through `implementation-plan`, only when one of these holds: the
   mechanism is unconfirmed and the fix requires choosing between viable designs; the change is hard to reverse,
   such as a schema or data migration or a published contract or API; or the blast radius cannot be bounded.
@@ -33,9 +31,11 @@ a fresh Fix Implementer edits under the passed contract.
   planned-feature artifacts, not a new-code-only or new-system restriction. For a broad/risky production repair,
   preserve the confirmed diagnosis and explicit production-base/hotfix/target delivery context; do not silently
   convert it into feature-branch delivery.
-- Delegate localized edits to a fresh Fix Implementer. The parent constructs the authority packet, passes
-  `references/fix-implementer-contract.md`, and validates its report and repository state. Post-fix `review-code`
-  is mandatory; a successful implementation report is not delivery readiness.
+- Delegate localized edits to a cold Fix Implementer; same-role follow-up rounds on the same localized scope may
+  resume with a fresh authoritative state binding/packet per `../../references/model-preferences.md` (cold fallback if
+  unsupported, polluted, or expanded), while author ↔ judge boundaries with `review-code` stay strictly cold. Parent
+  constructs authority, passes `references/fix-implementer-contract.md`, and validates report/state; post-fix
+  `review-code` is mandatory and a clean implementation report is not delivery readiness.
 - Before diagnostic follow-ups, Fix Authorization, or repair, load `../../references/bounded-attempts.md`. Carry repair
   history and applicable limits across fixes, verification, and review; apply its progress rules inside inner loops too.
   Revisit a contradicted diagnosis before more edits. Failed rounds alone never authorize planning or wider scope.
@@ -62,11 +62,10 @@ Ask for one compact, human-readable Fix Authorization:
   explicit exclusions. Every worker still receives parent-enumerated exact writable paths; and
 - any explicit user/approved limits and their scope, when present; do not request a default repair quota.
 
-One response may authorize the displayed localized route through the selected branch delivery, including the
-testing authority and the `preferences.yml` creation it names, so neither becomes a separate ask. Reassessment
-stays inside authorized diagnostic scope; a revised mechanism must still fit the approved goal, seam, and write
-scope. Planning requires an evidenced plan defect or broad/risky decision and its owning authorization, not retry
-exhaustion. Unnamed scope, delivery, or side effects remain unauthorized. Target merge/push and cleanup retain
+One response may authorize the displayed localized route through branch delivery, including named testing authority
+and `preferences.yml` creation, avoiding extra asks. Reassessment stays within authorized scope; a revised mechanism
+must fit the approved goal, seam, and write scope. Planning needs an evidenced plan defect or broad/risky decision
+plus authorization, not retry exhaustion. Unnamed scope/delivery/side effects, target merge/push, and cleanup keep
 separate authority.
 
 Internal receipts are orchestrator-owned mechanics, never a user-facing ask: apply
@@ -85,8 +84,9 @@ Contract and delivery gates separately own implementation, source/sidecar public
 4. Ask exact approval before instrumentation, validation writes, unsafe commands, credentials, network, service
    use, or any task-local Testing Authorization the Fix Authorization did not already name. Put approved diagnostic
    spikes in a throwaway `worktree`; never promote their history.
-5. Reproduce and minimize the failure. Record bounded commands/outcomes. Test falsifiable causes until evidence
-   confirms one mechanism or a named blocker prevents confirmation.
+5. Reproduce and minimize the failure with bounded commands/outcomes until evidence confirms one mechanism or a named
+   blocker. When local repro cannot capture the bug, follow parent-dispatched isolated test/lab repro and post-fix
+   lab verification (after `review-code CLEAN`) in `references/orchestration-mechanics.md`.
 6. Present the structured diagnosis report before production edits:
    - symptom and status: `reproduced`, `not reproduced`, `deterministic failing test`, or `blocked`;
    - evidence with commands/outcomes and files/symbols, or unavailable evidence;
@@ -115,7 +115,7 @@ Contract and delivery gates separately own implementation, source/sidecar public
     `repair_contract_path=${SUPER_DEVELOPER_PLUGIN_ROOT}/skills/diagnose-and-fix/references/fix-implementer-contract.md`.
     Under `explicit`, wait for accepted `fix`; under
     valid `auto_confirmed_blocking`, accept an eligible proposal without another ask. A proposal is never a packet or
-    authority: apply the complete validation, control construction, fresh dispatch, verification, rebinding, and
+    authority: apply the complete validation, control construction, worker dispatch/resume, verification, rebinding, and
     re-review transition in `references/orchestration-mechanics.md`. Only Skeptic-confirmed blocking findings enter
     the automatic loop; advisories, suggestions, and disputes remain report-only.
     Apply the loaded bounded-work contract: preserve repair/progress history and applicable limits, reassess
@@ -133,8 +133,8 @@ Contract and delivery gates separately own implementation, source/sidecar public
 
 ## Load if needed
 
-- Command/testing authority, any state binding or revalidation, receipt reporting, worker or review dispatch,
-  delivery, or durable evidence on exhaustion or a post-fix-loop stop → `references/orchestration-mechanics.md`.
+- Command/testing authority, isolated test/lab repro/verification, state binding/revalidation, receipts, worker/review
+  dispatch, delivery, or durable stop evidence → `references/orchestration-mechanics.md`.
 - Diagnostic follow-ups, Fix Authorization, or repair → `../../references/bounded-attempts.md`; pass its exact path,
   repair evidence/history, and any applicable limit state with `references/fix-implementer-contract.md` to the worker
   and through review handoffs.

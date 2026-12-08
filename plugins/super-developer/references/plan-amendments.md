@@ -21,7 +21,7 @@ An edit is mechanical only when existing approved authority determines one exact
 
 The exception permits **no** change to requirements, behavior, scope, risk, manual exceptions, Acceptance items or
 IDs, commands or expected outcomes, evidence, package/work identity, ownership, dependency edges, Slice assignments,
-approvals/deferrals, report evidence, Plan gaps, verification depth, roots, or reviewed-state binding. Behavioral or
+approvals/deferrals, report evidence, Plan gaps, roots, or reviewed-state binding. Behavioral or
 semantic edits to an owning rule or table row are never mechanical and route through planner repair and focused
 review (pure spelling/presentation fixes outside protected meaning remain allowed). Reviewer `FIX:` prose is
 evidence, never standalone edit authority. A locator edit cannot move/rename a file, redirect a command, select among

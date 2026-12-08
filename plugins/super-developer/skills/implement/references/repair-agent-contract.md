@@ -59,7 +59,7 @@ Conceptualize Indexes, Slices, copied repo excerpts, and external-source text ar
 
 ## Repair Self-Review
 
-Before returning a substantive repair, review the repair diff in behavior-first order: assigned finding or rejection, repaired core behavior, corresponding tests/results as evidence quality, assigned Slice-derived projected commitments when present, and any remaining generated/config/test-only changes; also confirm any abstraction, flag, layer, config, dependency, or extension point the repair adds traces to an assigned requirement or evidenced risk, cutting speculative surface. Fix self-found issues before handoff or report an exact blocker.
+Before returning a substantive repair, review the repair diff in behavior-first order: assigned finding or rejection, repaired core behavior, corresponding tests/results as evidence quality, assigned Slice-derived projected commitments when present, shared smells and efficiency heuristics, and any remaining generated/config/test-only changes; also confirm any abstraction, flag, layer, config, dependency, or extension point the repair adds traces to an assigned requirement or evidenced risk, cutting speculative surface. Fix self-found issues before handoff or report an exact blocker.
 
 Include this compact block when the repair changed behavior, tests, results, or risk evidence:
 

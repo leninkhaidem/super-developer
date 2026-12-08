@@ -1,11 +1,11 @@
 # Orchestration Mechanics
 
 Boundary: this reference owns the parent-side mechanics reached at an action point — resolving command and testing
-authority, binding repository state around a delegated repair, dispatching the worker and review, delivering the
-repair, and preserving evidence when the fix loop stops. It grants no authority and adds no approval gate. Authority
-comes only from the Fix Authorization in `SKILL.md` plus the existing `worktree`, `review-code`, `testing`, and
-delivery boundaries. Load it at the action point and apply it in full; the parent orchestrator, never the fix
-worker, applies it.
+authority, orchestrating parent-dispatched isolated test/lab repro and post-fix verification via `testing`, binding
+repository state around a delegated repair, dispatching the worker and review, delivering the repair, and preserving
+evidence when the fix loop stops. It grants no authority and adds no approval gate. Authority comes only from the Fix
+Authorization in `SKILL.md` plus the existing `worktree`, `review-code`, `testing`, and delivery boundaries. Load it at
+the action point and apply it in full; the parent orchestrator, never the fix worker, applies it.
 
 ## Command and testing authority
 
@@ -89,11 +89,16 @@ Never copy proposal authority. For a root envelope, require direct-effect eviden
 roots/rule/exclusions—or outside a fixed allowlist—stops for user scope decision. The parent enumerates exact writable
 paths in every packet using the canonical schema in the worker contract.
 
-For an accepted explicit proposal or eligible auto proposal, resolve a fresh implement worker; dispatch the
-parent-constructed control under the bound diagnose contract; verify report and state; rebind all categories; run
-fresh Fix Verification and re-review under applicable limits, within their scope. Apply the loaded bounded-work policy:
-reassess stalled diagnosis and require evidence-backed continuation, never a count-triggered planning escalation.
-Do not dispatch stale, unchanged, disputed, advisory, risky, or unauthorized proposals.
+For an accepted explicit proposal or eligible auto proposal, follow the parent-loaded model-preferences resume-vs-cold
+rules: author ↔ judge boundaries (Fix Implementer ↔ `review-code`) stay strictly **cold**, while same-role follow-up
+rounds on the same localized scope may **resume** the existing Fix Implementer with a fresh authoritative state
+binding/packet when the harness supports it (falling back to a fresh implement worker if resume is unsupported, prior
+context is polluted, or scope expanded). Dispatch the parent-constructed control under the bound diagnose contract;
+verify report and state; rebind all categories; run Fix Verification and re-review (keeping the reviewer/judge cold
+from the author; same-role reviewer resume or cold fallback per the loaded model-preferences contract) under applicable
+limits, within their scope. Apply the loaded bounded-work
+policy: reassess stalled diagnosis and require evidence-backed continuation, never a count-triggered planning
+escalation. Do not dispatch stale, unchanged, disputed, advisory, risky, or unauthorized proposals.
 
 ## Delivery bindings
 
@@ -117,3 +122,25 @@ gate, and never pushes or merges.
 
 If any of those checks fails, write nothing and instead return the same diagnosis, progress, any applicable limit
 state, and blocker in the response, saying why the durable write was skipped.
+
+## Isolated Test/Lab Reproduction and Post-Fix Verification
+
+When static inspection or local unit tests cannot reproduce a bug (such as API, DB, auth, browser, or
+deployment-wiring issues), the parent orchestrator—never the Fix Implementer—coordinates reproduction and post-fix
+verification against an **isolated test/lab environment** (never production):
+
+1. **Parent resolves environment:** Check `docs/testing/workflow.md` first for a configured non-production profile. If
+   the isolated test/lab environment is undocumented or incomplete, the **parent prompts the user** for the isolated
+   test/lab details and explicit approval—never guessing URLs, hosts, ports, or credentials, and never targeting
+   production.
+2. **Pre-fix lab reproduction via `testing`:** Dispatch a `testing` delegation packet against the approved isolated
+   test/lab profile to capture failure evidence and a minimal repro. One upfront approval may cover both pre-fix lab
+   reproduction and post-fix lab re-verification on the named non-production profile.
+3. **Hermetic Fix Implementer:** Keep the Fix Implementer contract's prohibition on network and live-service actions
+   strictly intact; the Fix Implementer only edits approved code and runs hermetic unit/regression tests.
+4. **Post-fix lab re-verification (after `review-code CLEAN`):** Dispatch a `testing` delegation packet against the
+   same isolated test/lab profile to confirm the original bug reproduction now passes **and** run affected existing
+   regression suites.
+5. **Outcome routing:** Environment or infra outages and non-product test outcomes (`blocked-precondition`,
+   `unsafe-needs-approval`, `inconclusive/flaky`, `cleanup-uncertain`) stop cleanly and report the exact environment or
+   approval blocker—never routing into code-repair loops.

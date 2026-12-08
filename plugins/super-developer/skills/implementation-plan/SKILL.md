@@ -23,8 +23,11 @@ accepted empirical reports or explicit `none`.
 - Prefer static evidence. Before any empirical or repair attempt, load `../../references/bounded-attempts.md` and
   preserve its stable identity/history. A spike supplies evidence only: it cannot choose workflow, write plan
   artifacts, approve semantics/risk, or invoke planning. This orchestrator validates each result and resumes itself.
-- Delegate substantive artifact writing to a fresh planner using `references/planner-agent-contract.md`. Only a
-  proven mechanical edit under `../../references/plan-amendments.md` may be applied inline.
+- Delegate substantive artifact writing to a planner using `references/planner-agent-contract.md` and
+  `../../references/model-preferences.md` (cold on initial draft or new/broadened scope; same-role follow-up on
+  `review-plan` comments may resume with fresh state/review findings when the harness supports it, with cold
+  delta-packet fallback otherwise; planner ↔ plan-reviewer always stays cold). Only a proven mechanical edit under
+  `../../references/plan-amendments.md` may be applied inline.
 - Initial mode retains planning, overwrite, risk, and user-decision gates. Continuation autonomously repairs only
   within supplied requirements and contract; return changes to semantics, scope, visible behavior, risk, or manual
   exceptions to `implement`.
@@ -63,8 +66,10 @@ accepted empirical reports or explicit `none`.
    current workflow, a routine-safe bounded local fallback, or exact task-local authorization. If none is sufficient,
    initial mode may invoke `testing`; continuation returns the gap to `implement` for contract-owned repair or a
    protected stop. Continuation same-root repair needs no repeated overwrite prompt but cannot exceed its contract.
-   Initial mode applies the `../../references/trust-context.md` ask-once gate for Deployment surface and Lifespan,
-   then proposes exclusions for user approval.
+   Initial mode applies the `../../references/trust-context.md` ask-once gate in plain English (asking who/where
+   it runs for, how long-lived it is, and optional skips only when relevant—never exposing raw internal jargon
+   `Deployment surface`, `Lifespan`, or `Out-of-boundary dimensions` in user-facing prompts—and mapping answers
+   silently into canonical `SPEC.md ## Trust Context` fields).
    Apply `references/design-preflight.md` only for consequential unresolved design decisions before drafting;
    ordinary settled work proceeds to drafting and independent `review-plan`. When triggered, reuse it only for
    identical scope/evidence with complete requirements and overengineering coverage. Resolve all `COVERAGE_GAPS`,
@@ -78,7 +83,9 @@ accepted empirical reports or explicit `none`.
 4. Resolve Semgrep state. Continuation requires the supplied state. Initial mode loads
    `../../references/model-preferences.md` and, only when applicable, `../../references/semgrep.md`; name setup
    effects and continue disabled if declined. Never run a broad/raw authoring scan.
-5. Dispatch a fresh planner with a cold, labeled packet: mode; roots/ref/slug and migration data; delivery context;
+5. Dispatch a planner per `../../references/model-preferences.md` (cold on initial draft or broadened scope;
+   same-role follow-up on `review-plan` comments may resume with fresh state/findings when supported, else cold
+   delta packet) with a labeled packet: mode; roots/ref/slug and migration data; delivery context;
    approved source; overwrite/continuation authority; stage/defect, attempt history, and reports or `none`; testing
    provenance; and Semgrep state. For any repair include stable identity, evidence/history, an evidence-backed next
    strategy, and applicable limit state only when a limit exists; no default quota or counter is required.
@@ -96,7 +103,8 @@ accepted empirical reports or explicit `none`.
    Stop on malformed/bundled, unchanged, exhausted, unbounded, or continually emerging questions.
 7. On success, re-open `SPEC.md`, `tasks.json`, and every package file under the artifact root. From the code root run:
    `python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-plan --artifact-root <artifact-root>
-   --code-root <code-root> .tasks/<feature>/tasks.json`. Route semantic repair through a fresh planner. Before an
+   --code-root <code-root> .tasks/<feature>/tasks.json`. Route semantic repair through the planner per
+   `../../references/model-preferences.md` (resumed with fresh state/findings when supported, else cold). Before an
    exact mechanical edit, load and apply `../../references/plan-amendments.md`.
 8. Report roots/ref/slug, delivery context, artifact paths, packages/dependencies and closure rationale, empirical
    report status/provenance or static resolution, testing authority, Slice inventory, deferrals, assumptions,

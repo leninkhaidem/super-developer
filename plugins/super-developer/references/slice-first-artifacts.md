@@ -15,10 +15,11 @@ Planned-feature state is file-based and Slice-first. Paths below are artifact-ro
 current-root artifact store is explicitly selected; code, plugin, and test paths resolve under the code root.
 
 - `.planning/<concept-slug>/slices/*.md` — authoritative product/design Slices when present.
-- `.tasks/<feature>/SPEC.md` — accepted requirements, constraints, non-goals, Slice inventory, and the executable feature-level `## Acceptance` gate.
+- `.tasks/<feature>/SPEC.md` — accepted requirements, constraints, non-goals, Trust Context, Slice inventory, executable local `## Acceptance` gate, and optional environment-agnostic `## Live Verification`.
 - `.tasks/<feature>/tasks.json` — lightweight registry only.
 - `.tasks/<feature>/packages/<WP-ID>.md` — package assignment, including the frozen `## Acceptance Checklist`.
 - `.tasks/<feature>/reports/<WP-ID>.package-verification.md` — independent package result; shape owned by `package-verification-report.md`.
+- `.tasks/<feature>/reports/feature-verification.md` — shared feature-level local `## Acceptance` and optional post-`CLEAN` `## Live Verification` result (artifact-root-relative, no symlinks).
 - `.tasks/<feature>/semgrep/<WP-ID>.semgrep.json` and `.semgrep-summary.json` — optional local Semgrep evidence when enabled or contracted.
 
 ## Lightweight Registry
@@ -65,8 +66,7 @@ Rules:
 Package Markdown owns assignment and must be self-sufficient for a package agent reading files cold, citing owned
 `SPEC.md` and Slice rule IDs rather than paraphrasing them.
 
-Assignment template (the orchestrator resolves the Notes verification depth before dispatch; it is not a new
-registry field or a retroactive structural-validation requirement):
+Assignment template (every package undergoes orchestrator re-run and always-on lightweight per-WP verification):
 
 ```md
 # Work Package: WP1 — <title>
@@ -98,7 +98,7 @@ Context only:
 - None.
 
 ## Notes
-- Verification depth: <standard|enhanced> — reason: <current scope/risk evidence; resolve before dispatch>
+- None.
 ```
 
 `Must satisfy` Slice IDs map onto Acceptance Checklist items. `Context only` IDs must be read and respected but do not create result rows unless another package owns them. `## Acceptance Checklist` is the frozen closed definition of the package verdict (see `package-lifecycle.md`, which also requires every plan gap closed before the package is done). Every package needs at least one independently confirmable executable check.
@@ -112,3 +112,17 @@ any consuming skill.
 
 PASS requires every checklist item `pass` with authentic observed evidence, no open blocking finding, and no
 unapproved gap. Mechanical helper output is structural only; it does not establish semantic completion.
+
+## Feature Verification Report
+
+Path: `.tasks/<feature>/reports/feature-verification.md` (artifact-root-relative, no symlinks; never committed to
+`feature/<feature>`).
+
+- **`## Acceptance` (required before `validate-final`):** Markdown table `| Item | Result | Evidence |` (e.g.,
+  ``| `AC-1` | PASS | pointer: `<cmd or test id>` — observed: exit 0; <output> |``) or bullets
+  `- AC-1: PASS — pointer: <cmd or test id> — observed: exit 0; <output>`. Every local `SPEC ## Acceptance` ID must
+  record `PASS` with non-placeholder evidence before `sliceproof.py validate-final`.
+- **`## Live Verification` (optional, post-`CLEAN`):** Records
+  `Status: passed (<SHA>) | not run | blocked | failed | n/a`, sanitized logical profile, suites/counts (newly
+  authored lab tests + affected existing regressions), and sanitized evidence (no secrets, credentials, PII, internal
+  URLs, or local paths). Never blocks `validate-final` or `audit PASS`.

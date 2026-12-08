@@ -8,13 +8,15 @@ description: >
 # Review Code
 
 Review one bound state, report actionable findings, and route allowed actions by mode. The main agent orchestrates;
-fresh sub-agents perform semantic review. Do not mutate until the active mode authorizes it.
+independent sub-agents perform semantic review. Do not mutate until the active mode authorizes it.
 
 ## Always
 
 - Select PR, local, or pipeline mode; ordinary PR/local work does not inherit planned-feature artifacts or audit.
-- Pipeline review is integration-first production-defect discovery, including standard-package production changes
-  without independent verification. It is not whole-feature completeness; that belongs to audit.
+- Pipeline review is seams-only integration defect discovery: cross-WP seams and shared/public contracts, merge
+  conflict resolutions and integration-only edits, and whole-feature cross-cutting invariants (auth, transactions,
+  lifecycle, shared state) invisible to any single WP. Do not re-review WP-local internals untouched by merge/seams
+  unless a concrete widening trigger fires; whole-feature obligation completeness belongs to minimal audit.
 - `CLEAN` means no open blocking finding for the reviewed state, not audit PASS or merge permission. Pipeline
   delivery needs independent same-freeze CLEAN + PASS; generated gate reports are not freeze inputs.
 - Revalidate the bound state before posting, fixing, committing, refreshing evidence, or handing off audit context.
@@ -28,7 +30,7 @@ fresh sub-agents perform semantic review. Do not mutate until the active mode au
 1. PR URL, `owner/repo#N`, or `#N` in repository context → load `references/pr-workflow.md`; code is review-only.
 2. No PR identifier or pipeline context → load `references/local-workflow.md`.
 3. Feature artifacts plus integrated code state → load `references/pipeline-report.md` for required inputs,
-   production coverage, bounded evidence widening, and pipeline handback.
+   seams-only coverage, bounded evidence widening, and pipeline handback.
 4. Capture immutable refs/SHAs, worktree/PR identity, diff checksum or saved diff, changed files/status, roots, and
    mode artifact context before dispatch. Ambiguity that changes authority stops selection.
 
@@ -41,7 +43,7 @@ fresh sub-agents perform semantic review. Do not mutate until the active mode au
 - Run one Code Reviewer per batch. Add at most one specialist for triggered security/privacy/safety, data/change
   safety, performance/concurrency, or public-contract/integration risk. Add Skeptic for serious candidates,
   risky-clean coverage, serious cross-batch conflicts, or required mode gates. Caps including Skeptic: normal 2,
-  risky 3. Resolve models through `../../references/model-preferences.md` when local policy applies; pass
+  risky 3. Resolve models and resume-vs-cold lifecycle rules through `../../references/model-preferences.md`; pass
   `../../references/clean-code-rules.md` to reviewers without loading it into the orchestrator.
 - Preserve state metadata and stable dedupe keys across batches; consolidate findings once. Do one global pass
   for conflicting recommendations, cross-batch risks, and seams; reopen fanout only for a concrete coverage gap.
@@ -99,22 +101,29 @@ Otherwise delegate an unambiguous fix when the mode permits it.
 ## Fix Verification Gate
 
 For review-owned local/pipeline repair, read `references/fix-implementer-contract.md` before constructing its packet
-or validating its return. Pass that contract to a fresh Fix Implementer; PR mode has no fix path. For caller-owned
-local repair, review-code returns only an untrusted repair proposal—and, in explicit mode, its accepted-fix
-receipt—to the owner; the owner validates it and constructs
-bound-contract authoritative control. Review-code/Main never builds a caller packet or edits caller-owned repair.
-Only for review-owned repair may Main apply a trivial behavior-preserving mechanical edit, with rationale.
+or validating its return. Pass that contract to an independent Fix Implementer (cold from the reviewer; same-role
+follow-ups follow `../../references/model-preferences.md`); PR mode has no fix path. For caller-owned local repair,
+review-code returns only an untrusted repair proposal—and, in explicit mode, its accepted-fix receipt—to the owner;
+the owner validates it and constructs bound-contract authoritative control. Review-code/Main never builds a caller
+packet or edits caller-owned repair. Only for review-owned repair may Main apply a trivial behavior-preserving
+mechanical edit, with rationale.
 
 Cluster only shared root cause, writable scope, and verification envelope; preserve repair identity/evidence/history
 and any applicable limits. Apply the loaded progress policy within and between rounds; planning requires an actual
-plan defect.
-Cross-package repair requires every affected package/path/finding explicitly within one coherent seam envelope;
-otherwise split or stop. Fresh Fix Verification checks closure, not second discovery, returning per finding
-`verdict: closed|not_closed|reopened`, evidence, and `next_action: none|same_scope_fix|authority_boundary`.
+plan defect. Cross-package repair requires every affected package/path/finding explicitly within one coherent seam
+envelope; otherwise split or stop.
 
-Refresh only affected package evidence/seams plus feature Acceptance. Reuse unaffected evidence; pipeline CLEAN
-for a new freeze still needs a separate fresh cold auditor's complete same-freeze PASS. Keep implementer,
-package verifier, Fix Verification, and auditor separate.
+Fix Verification checks closure, not second discovery, returning per finding `verdict: closed|not_closed|reopened`,
+evidence, and `next_action: none|same_scope_fix|authority_boundary`. Per `../../references/model-preferences.md`,
+when the harness supports session resume, resume the same reviewer with a fresh authoritative state binding (updated
+SHA, fix diff, fresh verification output) to close its findings without moving goalposts; fall back to a cold delta
+Fix Verification reviewer if resume is unsupported or context is bloated. Author ↔ judge boundaries stay strictly
+cold.
+
+Refresh only affected package evidence/seams plus local feature Acceptance. Reuse unaffected evidence; pipeline CLEAN
+for a new freeze still needs independent same-freeze `audit` PASS (delta re-audit on targeted repair, or cold full
+reconciliation on plan amendment/unbounded impact). Keep implementer, package verifier, reviewer/Fix Verification,
+and auditor separate.
 
 ## Stop if
 

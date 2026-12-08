@@ -40,16 +40,26 @@ rules, cite the Slice H3 ID without restating.
 - REQ-1: When <trigger>, <system> shall <observable outcome>.
 
 ## Acceptance
-Feature-level definition of success: the end-to-end checks that prove the whole feature actually works.
+Fast, local/hermetic feature-level checks proving the integrated feature works before `review-code CLEAN +
+minimal audit PASS` (recorded in `.tasks/<feature>/reports/feature-verification.md`).
 Select distinct integrated outcomes rather than mechanically copying package items or individual test cases.
 Reuse a package check when it proves the integrated outcome; supporting cases stay in referenced tests/scenarios.
 Retain every required feature-level behavior and risk.
-This is the final delivery gate — the feature is delivered only when every check here passes on the integrated
-code. **Executable-by-default:** each item is a runnable check (command, test id, or observable output). An item
+**Executable-by-default:** each item is a runnable local check (command, test id, or observable output). An item
 that genuinely cannot be automated is allowed only as an explicit human-approved manual-verification exception,
 marked `manual (approved)`, and is surfaced for approval at plan review.
 - AC-1: <what success looks like> — check: `<command or existing test id>` — expected: <observable pass condition>
 - AC-2: <outcome that cannot be automated> — check: manual (approved) — verify: <exact manual step and expected result>
+
+## Live Verification
+Optional isolated test/lab verification criteria (never production), used whenever the feature has cross-WP seams
+or live-app behavior; omit this section or write `n/a` for pure libraries/hermetic changes. Executed post-`CLEAN`
+if opted in during `implement` and recorded in `.tasks/<feature>/reports/feature-verification.md`.
+Keep criteria environment-agnostic: reference logical profile keys per `docs/testing/workflow.md` (never hardcoded
+URLs, hosts, ports, or credentials). Include both net-new feature lab checks and affected existing regression test
+suites/tags whenever modifying or interacting with prior implementations.
+- LV-1: <integrated live/lab behavior> — profile: `<logical-profile-key>` — check: `<env-agnostic test suite/cmd>` — expected: <observable pass condition>
+- REG-1: <affected existing area> — profile: `<logical-profile-key>` — suite/tag: `<existing regression suite or tag>` — expected: <no regressions>
 
 ## Constraints
 Non-negotiable user-stated constraints, approved scope limits, compatibility/security/performance policy, or Slice-derived constraints that apply feature-wide.
@@ -73,7 +83,8 @@ User-approved exclusions, deferred items, or boundaries. Include approval proven
   table row IDs (`<OWNER-ID>.R<n>`), and reference existing OpenAPI/JSON Schema files by path (for a new schema not
   yet created, name its planned path and key contract fields instead of inlining a full fenced schema block).
 - Do not invent product behavior, architecture, performance targets, security rules, compatibility constraints, or success criteria to make the spec feel complete.
-- Every `## Acceptance` item is an executable check unless it carries an explicit human-approved `manual (approved)` exception; never leave a feature-level outcome unverifiable and silent.
+- Every `## Acceptance` item is a fast, local/hermetic executable check unless it carries an explicit human-approved `manual (approved)` exception; never leave a feature-level outcome unverifiable and silent.
+- `## Live Verification` is optional (omitted or `n/a` for pure libraries/hermetic changes). When applicable, it must reference logical profile keys per `docs/testing/workflow.md` (never hardcoded URLs, hosts, ports, or credentials) and include affected existing regression suites/tags whenever touching prior implementations.
 - `## Trust Context` is required and follows `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/trust-context.md` for
   exclusion effect, the Assurance floor, capture (ask once, never infer), the strictest default, and
   lowering/raising.
@@ -92,7 +103,8 @@ User-approved exclusions, deferred items, or boundaries. Include approval proven
 
 - Raw Slice text, source excerpts, transcripts, debate, implementation sequencing, result rows, review findings, line numbers, code snippets, or diffs are copied into `SPEC.md`.
 - Feature-level requirements omit user-stated or safely projected commitments.
-- `## Acceptance` is missing, empty, or contains an item that is neither an executable check nor a human-approved `manual (approved)` exception.
+- `## Acceptance` is missing, empty, conflates post-`CLEAN` live/lab runs into local checks, or contains an item that is neither an executable check nor a human-approved `manual (approved)` exception.
+- `## Live Verification` (when applicable) hardcodes URLs, hosts, ports, or credentials, or omits affected existing regression suites/tags when modifying or interacting with prior implementations.
 - `## Trust Context` is missing or lacks Lifespan or a user-chosen Out-of-boundary list; or it excludes an Assurance
   floor item or a dimension a requirement, constraint, or Slice commitment relies on.
 - An approved deferral/exclusion lacks provenance and scope.

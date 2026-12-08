@@ -61,6 +61,8 @@ with exact state, side effects, artifact-sidecar handling, and cleanup candidate
    - version sources when publishing, and latest `vX.Y.Z` tag for changelog/source-range context;
    - feature branch merge status and candidate cleanup refs/worktrees, including default
      delete/remove disposition or hard blocker for any `artifacts/<feature>` sidecar;
+   - live-test status from `.tasks/<feature>/reports/feature-verification.md` when present
+     (surfaced in the Release Contract so the human confirms it with no extra release gate);
    - `CHANGELOG.md` presence, most recent release format, and whether the proposed lightweight format needs user choice;
    - GitHub CLI auth/repo/release state when publishing.
 4. Load `references/release-git-safety.md` before relying on remote refs, existing tags/releases, feature merge, publish, sidecar state, or cleanup.

@@ -9,28 +9,35 @@ cadence rules elsewhere.
 
 ## Cadence Contract
 
-Record exactly one policy for `feature/<feature>`. The user selects any remote cadence; never choose one for them. A
-generic publish request without a cadence needs a focused choice before execution approval.
+Record exactly one policy for `feature/<feature>` in the Execution Contract. Present an explicit push choice with
+`per-package` marked as recommended (`per-package (recommended) | final | local-only`, plus optional `milestone` with
+named triggers); never push remotely without explicit user selection. A generic publish request without a cadence
+needs a focused choice before execution approval.
 
-- `local-only` — default unless the user explicitly authorized remote source publication. Perform no fetch,
-  `ls-remote`, or push. Local commits, retained refs/worktrees, verification, and downstream readiness continue.
-- `per-package` — publish after each accepted package is merged and post-merge freshness closes.
-- `milestone` — before execution, list precise named triggers, such as integration of specified stable package IDs.
-  Triggers need not partition or cover every package. Each checkpoint is due once its trigger is satisfied and prior
-  scheduled gates have closed. The push publishes the whole approved integration state then, including
-  same-requirement focused-reviewed continuation packages, not a cherry-picked subset. New package IDs alone do not
-  change authorization; changed feature scope, destination, or checkpoint timing does.
-- `final` — publish only from the exact final freeze with sibling `review-code` `CLEAN` and `audit` `PASS`.
+- `per-package` *(recommended)* — publish after each accepted package is merged into the `merge/` integration
+  worktree and post-merge freshness closes, plus automatic catch-up pushes below.
+- `milestone` — optional; before execution, list precise named triggers (such as integration of specified stable
+  package IDs). Triggers need not cover every package. Each checkpoint pushes the whole approved integration state
+  once its trigger and prior gates close, including same-requirement focused-reviewed continuation packages.
+- `final` — publish only from the exact final freeze with sibling `review-code` `CLEAN` and `audit` `PASS` (plus
+  re-push after any post-`CLEAN` lab-bug repair).
+- `local-only` — fallback when remote publication is declined or offline. Perform no fetch, `ls-remote`, or push.
+  Local commits, retained refs/worktrees, verification, and downstream readiness continue. Opt-in PR creation is
+  invalid with `local-only`.
 
 A remote policy is valid only when the user's approval names remote `origin`, destination
 `refs/heads/feature/<feature>`, the exact command below, the selected cadence, milestone triggers when applicable,
-and the final catch-up below. Plan approval does not approve execution or publication. Execution approval includes
+and the catch-up pushes below. Plan approval does not approve execution or publication. Execution approval includes
 publication only when this complete remote scope is visible in the approval request. Never infer publication from a
 feature ref, package merge, prior checkpoint, target delivery, or sidecar policy.
 
-For every remote cadence, visibly include final catch-up authorization: after same-freeze `CLEAN` + `PASS`, push the
-accepted final state only if its SHA differs from the last successful source checkpoint. This covers integrated
-repairs and work after the last milestone without ad hoc repair pushes. `final` performs its normal single final push;
+For every remote cadence, visibly include catch-up push authorization:
+1. After same-freeze `CLEAN` + `PASS` (and **before** post-`CLEAN` opt-in lab tests so branch-deployed lab
+   environments have the verified SHA), push the accepted state if its SHA differs from the last successful source
+   checkpoint (`final` performs its normal final push here).
+2. If a post-`CLEAN` lab-bug fix advances integration `HEAD`, automatically re-push after the new freeze's focused
+   Fix Verification (`CLEAN`) + delta `audit` (`PASS`), before lab re-run and before opening/updating any PR.
+
 `local-only` never gains a network action. Preserve the last successful checkpoint in existing status, not a new
 ledger; recover uncertain history before any scheduled action. Do not infer new permission at final time.
 
@@ -62,6 +69,8 @@ execution status/report output; do not create another ledger or receipt.
 ## Independent Boundaries
 
 - Package branches remain local safety nets; publication pushes only `feature/<feature>`.
+- Opt-in PR creation/update requires an approved remote push cadence plus separate explicit host/repo/base/head
+  approval in the Execution Contract; it never commits `.tasks/` or raw test reports to `feature/<feature>`.
 - Target merge/push requires separate exact approval and is never implied by feature-source publication.
 - `artifacts/<feature>` is a separate sidecar action/ref with separate approval.
 - Planned production hotfixes create no feature ref and use only the separately approved non-force `hotfix/<name>`

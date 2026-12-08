@@ -94,20 +94,21 @@ known commands, static inspections, scenarios, edge/failure cases, trust-boundar
 no-mock constraints, generated-contract checks, interface/risk seeds, or manual observations — that become
 `## Acceptance Checklist` items.
 
-Use only the existing depth vocabulary: `standard`/`enhanced` package verification,
-`baseline-only`/`sampled`/`deep` test review, and `focused`/`full` reruns — orthogonal decisions, not new tiers
-or registry fields. Record the selected profile and its reason in package `Notes`. The planner may seed triggers;
-the implement orchestrator maintains the classification before dispatch and must not downgrade it without a
-grounded reason while a triggering risk remains; a SPEC-excluded dimension is not one. `throwaway`/`prototype`
-Lifespan defaults to `standard`, `baseline-only`/`sampled`, and `focused` unless an Assurance floor item or
-non-excluded trigger applies.
+Every package unconditionally runs **always-on lightweight per-WP verification** after the orchestrator checklist
+re-run and before merge—covering WP-local correctness, security, data-loss, contract-break, hollow-test/mocked
+self-wiring authenticity, and material implementation efficiency (minor style or non-material efficiency cleanups
+stay advisory). WP-level checks remain fast and hermetic by default; per-WP verification never runs live/lab
+stacks. Do not add tiered verification-depth labels in Notes or registry fields. Test-review
+(`baseline-only`/`sampled`/`deep`) and rerun (`focused`/`full`) scope remain orthogonal choices (`throwaway`/
+`prototype` Lifespan defaults to `baseline-only`/`sampled` and `focused` unless an Assurance floor item or
+non-excluded trigger applies). Record package-specific risk focus in package `Notes` or expectations.
 
 Rules:
 
 - Treat package-provided commands as executable input and screen them before running.
 - Discharge every expectation through some `## Acceptance Checklist` item; expectations that are facets of one behavioral claim share one item, so coverage must be complete but the mapping need not be one-to-one. Linked Slice evidence may be cross-referenced, not silently omitted. Every package needs at least one independently confirmable executable check.
-- Seed obvious interface/risk checks when applicable, including exact interfaces, forbidden behaviors, interactive UI, retry/fail-closed, trigger precedence, lifecycle/restart/reaper, cache invalidation, model/default precedence, generated defaults, and state pollution. That list is a filter, not a worksheet: name the changed surface that raises each expectation you seed.
-- Planner seeds do not limit enhanced-verifier discovery; when triggered, the verifier inspects package scope,
+- Seed obvious interface/risk checks when applicable, including exact interfaces, forbidden behaviors, interactive UI, retry/fail-closed, trigger precedence, lifecycle/restart/reaper, cache invalidation, query/call-count or size/concurrency bounds, model/default precedence, generated defaults, and state pollution. That list is a filter, not a worksheet: name the changed surface that raises each expectation you seed.
+- Planner seeds do not limit per-WP verifier discovery; the always-on per-WP verifier inspects package scope,
   assigned Slices, changed code/diff, tests, expectations, and known failure modes for blocking findings.
 - Do not create a second command ledger in the registry.
 - Batch broad or expensive full-suite, generated-contract, typecheck, or lint commands at integration/final gates unless they are cheap by project convention or the only credible package confirmation.
@@ -121,25 +122,23 @@ Rules:
 
 Package scope and assigned Slices make risk visible without durable registry checklist fields.
 
-Enhanced verification is triggered by surfaces such as these, unless their only risk is a SPEC-excluded
-dimension (Assurance floor items still trigger):
+Every WP receives always-on lightweight per-WP verification (never skipped by package type). Pay heightened
+per-WP review attention to surfaces such as these, unless their only risk is a SPEC-excluded dimension (Assurance
+floor items always stay in scope):
 
 - security, privacy, or safety;
 - persistence, data integrity, migration, or rollback;
 - public API, exported types, generated contracts, or external integrations;
 - concurrency, idempotency, replay, cancellation, or cleanup;
 - **split production wiring** — the package installs or replaces a dispatch, transport, callback, adapter, or
-  registry seam whose production consumer ships in a different package. Ordinary production code whose caller is
-  in the same package is not this trigger.
+  registry seam whose production consumer ships in a different package (its own checks must substitute that
+  consumer, so verify checks cannot pass identically if wiring is wrong);
+- **material implementation efficiency** — Chatty Boundary, Super-linear Work, Unbounded Resource, Unsafe
+  Shared State, Blocking Hold, or Amplifying Failure per the shared quality contract's Material efficiency definition
+  within WP-local code (minor efficiency/style cleanups remain advisory).
 
-The split is what makes it a trigger: with no production consumer to call through, the package's own checks must
-substitute one, and a check confirming the substitute passes identically whether or not the wiring is right.
-
-Do not automatically enhance generic cross-package work or orchestration, git, package-verification, review,
-audit, or quality-contract changes; those stay with final review-code and audit.
-
-Documentation- and reference-only packages use standard orchestrator re-run confirmation. Enhanced risk adds
-the independent verifier without replacing those checks.
+Cross-WP seams, merge resolutions, and whole-feature cross-cutting invariants stay with seams-only final
+`review-code`; whole-feature obligation completeness stays with minimal `audit`.
 
 ## Runtime and Repair Adjustment
 
@@ -154,7 +153,7 @@ plan unsafe or inefficient. When one uncertainty gates several otherwise indepen
 the smallest bounded readiness action before affected fanout; do not invent a dependency edge when dispatch
 readiness alone is sufficient. State the reason before dispatch.
 
-If adjustment changes package scope, Slice H3 assignment, dependencies, report path, or approved deferrals, route through artifact repair or explicit user approval. Do not silently downgrade verification depth while a triggering risk remains.
+If adjustment changes package scope, Slice H3 assignment, dependencies, report path, or approved deferrals, route through artifact repair or explicit user approval. Do not skip per-WP verification or drop risk lenses while a triggering risk remains.
 
 ## Anti-Patterns
 

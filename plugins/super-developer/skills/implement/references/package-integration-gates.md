@@ -12,9 +12,9 @@ For each returned package:
 1. Validate package-agent report, `SELF_REVIEW`, evidence, disclosures, and plan-defect assessment. Route plan-owned
    defects through continuation before code repair or acceptance.
 2. Re-run every executable frozen Acceptance Checklist item into the declared result file, recording exit/status and
-   bounded output. For both `standard` and `enhanced` packages, confirm reported test cases and any
-   `<OWNER-ID>.R<n>→<test_id>` mappings exist in the package diff and ran in the observed output without skipped or
-   weakened assertions. Failed, skipped, hollow, or missing orchestrator re-run is automatic FAIL with no LLM retry.
+   bounded output. Confirm reported test cases and any `<OWNER-ID>.R<n>→<test_id>` mappings exist in the package diff
+   and ran in the observed output without skipped or weakened assertions. Failed, skipped, hollow, or missing
+   orchestrator re-run is automatic FAIL with no LLM retry.
 3. Reject if executable evidence is missing/stale/placeholder, Verdict is FAIL, an item is non-pass, or a blocker
    remains.
 4. Run safe package verification expectations from the package or stable integration worktree and record output. Semgrep
@@ -23,12 +23,14 @@ For each returned package:
    review/verifier marks material risk.
 5. Commit package source/test/reference changes before final result binding so the report names an exact recovery
    commit/ref; for no-delta packages, bind/retain the clean unchanged tip. Never commit ignored `.tasks` artifacts.
-6. Read persisted `Verification depth` and reason from `## Notes`. After re-run, dispatch independent verifier only for
-   `enhanced`; `standard` skips. Missing, stale, downgraded, or registry-only metadata blocks acceptance.
+6. After re-run, always dispatch the lightweight independent per-WP verifier (cold relative to implementer per
+   `plugins/super-developer/references/model-preferences.md` `POL-001.R3`) to check checklist authenticity,
+   correctness, security, data-loss, contract-break, and material implementation efficiency (never live/lab stacks;
+   minor efficiency/style advisories stay non-blocking).
 7. Write or refresh the single declared result report in the shape owned by
-   `plugins/super-developer/references/package-verification-report.md`, adding enhanced verifier findings when
-   applicable. Open `## Plan gaps` route below and block `done`/dependent unlock until closed in place; never delete one
-   to clear the gate.
+   `plugins/super-developer/references/package-verification-report.md`, recording orchestrator re-run evidence and
+   per-WP verifier findings. Open `## Plan gaps` route below and block `done`/dependent unlock until closed in place;
+   never delete one to clear the gate.
 8. Run the pre-done helper after the result exists and before accepting/merging, marking `done`, unlocking dependents,
    or final readiness:
 
@@ -38,8 +40,8 @@ For each returned package:
      ".tasks/<feature>/tasks.json" --package <WP-ID>
    ```
 
-9. Helper success is mechanical. Semantic truth remains with orchestrator re-run, enhanced verifier when applicable,
-   and final audit. `context_only_slice_drift` is reviewer judgement, default non-blocking unless review escalates.
+9. Helper success is mechanical. Semantic truth remains with orchestrator re-run, independent per-WP verifier, and
+   final seams review/audit. `context_only_slice_drift` is reviewer judgement, default non-blocking unless escalated.
 10. Confirm package branches did not force-add/commit ignored `.tasks`; if they did, preserve artifacts in artifact
     root, repair the branch to code/doc changes only, and keep the package incomplete.
 11. Merge each accepted branch at most once through integration via `worktree`. Retain feature safety nets until
@@ -79,16 +81,17 @@ Unknown impact widens; unaffected results remain reusable. `context_only_slice_d
 
 ## Rejection and Repair
 
-Only blocking correctness, security, data-loss, or contract-break findings reject a package; plan-owned findings route
-above. Keep a package incomplete while result FAIL, blocker, continuation, or repair remains open. Dependency, failure,
-commit, or ancestry alone does not stale unaffected work.
+Only blocking correctness, security, data-loss, contract-break, or material implementation-efficiency findings reject
+a package; plan-owned findings route above. Keep a package incomplete while result FAIL, blocker, continuation, or
+repair remains open. Dependency, failure, commit, or ancestry alone does not stale unaffected work.
 
 Before repair, record identity, prior outcome, unresolved state, affected packages/paths/checklists/reports/seams, and
-screened commands. One worker owns a cluster sharing cause, scope, and verification envelope. Use the loaded
+screened commands. One worker owns a cluster sharing cause, scope, and verification envelope (same-role resume with
+fresh bindings or cold delta fallback per `plugins/super-developer/references/model-preferences.md`). Use the loaded
 bounded-work contract for observed progress, repair history/reassessment, applicable limits, context recovery, and
-stop reporting. Reopen planning only for an evidenced plan defect, never a failed-round count. Stop on non-convergence,
-a limit blocking the next action, uncertain cleanup/readiness, unrecoverable essential context, missing authority/facts,
-or scope/safety/risk change; absence of a default counter is not missing context.
+stop reporting. Reopen planning only for an evidenced plan defect, never a failed-round count. Stop on
+non-convergence, a limit blocking the next action, uncertain cleanup/readiness, unrecoverable essential context,
+missing authority/facts, or scope/safety/risk change.
 
 ## Conflict Handling
 
@@ -98,20 +101,16 @@ Do not dispatch dependents until conflicts/freshness close.
 
 ## Final Readiness Handoff
 
-Before final `review-code` and `audit`, every package must have re-run PASS for every executable frozen AC item,
-required evidence, fresh PASS with no blocker, clean `validate-package-complete`, no unresolved Slice defect, clean
-integration, branches merged once and retained, and every due feature-source gate completed with remote SHA equal to
-its scheduled integration `HEAD`. `local-only` or not-yet-due publication is not a readiness blocker.
+Before final `review-code` and `audit`, every package must have re-run PASS, per-WP verifier PASS, clean
+`validate-package-complete`, no unresolved Slice/plan defect, clean integration, branches merged once and retained,
+and every due feature-source gate closed with remote SHA equal to scheduled integration `HEAD`. `local-only` or
+not-yet-due publication is not a readiness blocker. For stacked features, name the top code state and every included
+task/Slice set; stop if sets are unknown/out of scope.
 
-For bounded stacked-feature readiness, name the top code state and each relevant task/Slice artifact set, all with
-clean package completion and `validate-final` prerequisites. Do not audit only a follow-up set when top includes base
-deliverables; stop when sets are unknown/out of scope.
-
-Run affected focused/integrated checks. If final Semgrep is enabled, keep package scans primary and run one integrated
-helper scan only for named cross-package/shared risk. Do not widen/fix/rescan without a newly named surface.
-
-Finalize runtime evidence, termination, and cleanup; refresh affected result-file state. Then run from the code root
-for every included artifact root/task set:
+Run local `SPEC ## Acceptance` checks (plus optional integrated Semgrep scan only for named cross-WP risk), finalize
+runtime cleanup, and record every local `SPEC ## Acceptance` ID as `PASS` with non-placeholder evidence in
+`.tasks/<feature>/reports/feature-verification.md` (`## Acceptance`, Markdown table `| Item | Result | Evidence |` or
+`- AC-<id>: PASS — pointer: ... — observed: ...`). Then run from the code root:
 
 ```bash
 python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-final \
@@ -119,29 +118,57 @@ python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-final \
   ".tasks/<feature>/tasks.json"
 ```
 
-Freeze exact integrated code, artifacts, and runtime evidence. Run independent sibling checks on that same freeze;
-neither output is a freeze input, substitute, or cross-role authority:
+Freeze exact integrated code, artifacts, and runtime evidence. Run independent sibling gates on that same freeze
+(neither output is a freeze input or substitutes for the other):
 
-- `review-code` requires `CLEAN` for cross-package seams/integration deltas and every `standard` package production
-  delta that lacked an independent verifier.
-- `audit` requires a fresh cold same-freeze `PASS` reconciling all retained/refreshed package and SPEC Acceptance
-  evidence, with code inspection triggered by missing, stale, contradictory, risk-significant, or acceptance-critical
-  claims.
+- **Seams-only `review-code` (`CLEAN`)**: cross-WP seams, shared contracts, merge resolutions/integration edits, and
+  whole-feature cross-cutting invariants (relies on per-WP verification for untouched WP-local bodies).
+- **Minimal `audit` (`PASS`)**: tight semantic backstop confirming SPEC/Slice obligations, local `SPEC ## Acceptance`,
+  and that planned lab tests were authored/merged (never requires post-`CLEAN` lab execution for `PASS`). Cold on
+  first freeze, plan amendments, or unknown impact; delta-scoped on targeted repairs (resumed or cold delta per
+  `plugins/super-developer/references/model-preferences.md` `POL-001.R1`–`R2`).
 
-Route either gate's plan blockers before code repair. Each repair/continuation creates a new freeze after affected
-checks and feature Acceptance. Pass repair history and any applicable limit state to review/closure and audit;
-checks blocked by a limit are incomplete, never waived. A round-start cap does not bar authorized current-round checks.
-Focused Fix Verification may restore `CLEAN`; a fresh cold auditor still must issue same-freeze `PASS`.
+Route plan blockers before code repair. Each repair creates a new freeze after refreshing affected checks and local
+`SPEC ## Acceptance`. Focused Fix Verification (resumed seams reviewer or cold delta fallback per `POL-001.R1`–`R2`)
+restores `CLEAN`; delta re-audit restores same-freeze `PASS` (cold on amendment/unknown impact).
 
-After same-freeze CLEAN+PASS, apply source-publication final push/catch-up for approved remote cadences only if SHA
-differs as specified; use `worktree` and require post-push remote SHA equality. `local-only` stays network-free.
-Sidecar, target, and hotfix gates run only when separately authorized. Report publication state and retain safety nets.
-Publication never changes evidence truth; scheduled failure blocks only at that due gate.
+After same-freeze `CLEAN + PASS`, run the `feature/<feature>` catch-up push for approved remote cadences via
+`worktree` **before** post-`CLEAN` lab tests (so branch-deployed lab environments have the verified SHA) and verify
+remote SHA equality. `local-only` stays network-free.
 
-Declare readiness only when package evidence, production/integration review-code CLEAN, and audit PASS bind the same
-integrated state, plus any due publication gate has succeeded.
+## Post-CLEAN Isolated Lab Execution (Opt-In)
+
+Runs after `CLEAN + PASS` (and catch-up push) when selected in the Execution Contract (no post-`implement` handoff).
+Resolve the non-production profile from `docs/testing/workflow.md`, or prompt the user for isolated lab details /
+one-off approval (never guess, never touch production). Dispatch newly authored lab tests **and** planned affected
+existing regression suites via `testing` delegation packets, and append SHA-bound sanitized results under
+`## Live Verification` in `.tasks/<feature>/reports/feature-verification.md`
+(`Status: passed (<SHA>) | not run | blocked | failed | n/a`, logical profile, suites/counts, sanitized evidence):
+
+- `passed` (`LAB-003.R1`): `CLEAN + PASS` stays valid; proceed to PR/release.
+- `failed` (product/wiring bug, `R2`): fix in integration worktree → new freeze → focused Fix Verification (resumed
+  seams reviewer per `POL-001`) + delta `audit` + source catch-up re-push (if remote cadence) → rerun failed lab test
+  **and** planned affected regression suites.
+- `failed` (wrong test / plan gap, `R3`): route to plan-defect continuation (never weaken assertions).
+- `blocked-precondition` / `unsafe-needs-approval` (`R4`): stop cleanly and report blocker (never code-repair).
+- `inconclusive/flaky` / `cleanup-uncertain` (`R5`): at most 1 rerun with named strategy/cleanup check; if still
+  non-passing, stop without code repair.
+- `skipped/not-run` (`R6`): record `Status: not run` in `reports/feature-verification.md`; surface in PR body and
+  Release Contract.
+
+## Opt-In PR Creation / Update
+
+Runs at the very end of `/implement` only when Execution Contract approved `open PR (draft)` or `open PR (ready)`
+(invalid with `local-only`), after final `feature/<feature>` push/re-push and opt-in lab execution. Use explicit
+`host`/`owner/repo`/`base`/`head` with multi-host-safe `gh --repo` / `gh api --hostname`
+(`plugins/super-developer/references/handoff-protocol.md`); update an existing open PR for `feature/<feature>` →
+`<base>` instead of duplicating. Render a strictly sanitized body (zero secrets, credentials, tokens, PII, internal
+URLs, or local paths): SPEC summary, WP list, `CLEAN + PASS` bound to verified SHA, and
+`reports/feature-verification.md` summary (logical profile, outcome, suites/counts, sanitized evidence). Never commit
+`.tasks/` or raw test reports to `feature/<feature>`; link rich/binary artifacts only to a separately approved pushed
+`artifacts/<feature>` sidecar or `docs/testing/workflow.md` artifact store.
 
 ## Status Output
 
-Include package ID/title, result path, checklist result, `validate-package-complete`, branch/worktree, integration
-state, plan-defect, repair/follow-up, next gate, and blockers.
+Include package ID/title, result path, checklist + verifier result, `validate-package-complete`, branch/worktree,
+integration state, `feature-verification.md` local/live status, PR state, repair/plan-defect state, and blockers.

@@ -83,6 +83,31 @@ generated, or local shapes with evidence. A label alone never authorizes specula
 - **Refused Bequest:** an inheritor or implementer ignores most inherited behavior; prefer composition or a smaller
   Interface when inheritance imposes irrelevant obligations.
 
+## Efficiency, Load, and Concurrency Heuristics
+
+When an efficient shape is as simple as the naive one, choosing it is required craft, not premature optimization;
+caches, queues, sharding, custom structures, and micro-tuning still need a requirement, evidenced load, or measurement.
+On changed paths, name the cost model: which inputs grow, which steps cross a costly boundary (network, store, disk,
+process, serialization, lock, render/DOM), and how often. Apply the same evidence calibration as smells:
+
+- **Chatty Boundary:** per-item calls, queries, requests, or renders in a loop or serial waterfall (N+1); batch,
+  join, prefetch, parallelize independent calls, or push filter/sort/aggregate/projection to the owning store.
+- **Super-linear Work:** nested scans, linear lookups, repeated parse/serialize/recompute, or whole copies over
+  growable input; use indexes, maps/sets, single passes, or derived-once values.
+- **Unbounded Resource:** query, payload, memory, buffer, cache, queue, fanout, retry, or wait without a limit;
+  paginate/stream, cap concurrency, set deadlines, propagate cancellation. On untrusted input this is security.
+- **Unsafe Shared State:** check-then-act, read-modify-write, non-idempotent retried writes, or process-local state
+  that breaks across instances; use atomic/conditional updates, constraints, idempotency keys, or the owning store.
+- **Blocking Hold:** a lock, transaction, event loop, or UI/request thread held across I/O or heavy CPU, including
+  long-locking migrations on live data.
+- **Amplifying Failure:** retries without backoff, jitter, or budget; synchronized expiry/reconnect stampedes;
+  per-call clients instead of pooled reuse; leaked handles, tasks, listeners, or temp files.
+
+**Material efficiency** means one of these on an unbounded or production-scale input or hot path, or a measured
+regression; cold-path constant factors stay advisory. An approved performance/scalability exclusion
+(`trust-context.md`) waives load targets, scaling infrastructure, and blocking severity, not the equally simple
+efficient shape or Assurance floor. Performance claims need a measurement or count check, not intuition.
+
 ## Required Outcomes and Operational Gates
 
 Every material change MUST provide truthful success/failure/partial/invalid/default/skipped outcomes; preserve
@@ -98,13 +123,14 @@ Simplicity MUST NOT remove correctness, boundary validation, safety, failure han
 floor items (`trust-context.md`), or required verification.
 
 1. **Discover/Design:** inspect requirements, conventions, outcomes, callers, boundaries, likely change paths, and
-   risks; state owner, caller contract, failure strategy, dependency direction, Locality, and verification approach.
+   risks; state owner, caller contract, failure strategy, dependency direction, Locality, cost model, and verification
+   approach.
 2. **Implement:** make the smallest complete change for the behavior/risk class; preserve contracts and avoid stale,
    speculative, or unrelated work.
 3. **Verify:** exercise real behavior where practical, including material failure, invalid/default input, contracts,
    and data/security/privacy/concurrency/lifecycle/network/subprocess/performance/resource risks in scope per the
    approved Trust Context or direct-task contract (absent: strictest; excluded dimensions only when a requirement
-   names them). Bound and clean up timeouts/retries/fanout/queues. Disclose mocks, skips, manual/static checks;
+   names them). Disclose mocks, skips, manual/static checks;
    mocks MUST NOT hide an otherwise unverified external, library, runtime, or API contract.
 4. **Review/audit:** establish correctness and truthful evidence before polish. Every serious finding identifies an
    affected caller, future change, verification claim, or material risk.
@@ -131,7 +157,7 @@ Material implementation/repair reports MUST use the existing result-report surfa
 Quality Contract Evidence:
 - Inspection: <contracts, conventions, defects, and unknowns>
 - Design: <owner, caller contract, trust boundary, errors, and locality>
-- Risks: <material success, failure, edge, safety, data, maintainability, or resource cases>
+- Risks: <material success, failure, edge, safety, data, maintainability, or resource/cost-model cases>
 - Affected artifacts: <code, callsites, tests, docs, schemas, and generated artifacts>
 - Verification: <checks and disclosed limits>
 - Rule exceptions: <MUST/ground-rule exception and justification, or none>

@@ -23,13 +23,14 @@ Later evidence changes may stale completion through the existing freshness rules
 ## Result file
 Each package has one artifact-root result file declared as registry `report_path`:
 `.tasks/<feature>/reports/<WP-ID>.package-verification.md`. The package agent drafts it, the orchestrator records
-its re-run evidence and any enhanced-verifier findings, and the helper remains read-only.
+its re-run evidence and independent per-WP verifier findings, and the helper remains read-only.
 
 ## Verification
 When a package agent returns, the implement orchestrator re-runs every executable frozen Acceptance Checklist
-item into that same result file. A failed re-run is automatic FAIL with no LLM. An independent verifier runs only
-for enhanced-risk packages and only for defects the check cannot show. Mechanical helpers are advisory support,
-never the semantic gate.
+item into that same result file. A failed re-run is automatic FAIL with no LLM. Every package then runs an
+always-on lightweight independent per-WP verifier (cold relative to the implementer) checking checklist
+authenticity, correctness, security, data-loss, contract-break, and material implementation efficiency; per-WP
+verifiers never run live/lab stacks. Mechanical helpers are structural support, never the semantic gate.
 
 ## Completion gate
 A package becomes `done` only when:
@@ -37,7 +38,7 @@ A package becomes `done` only when:
 2. the result file records every item pass with observed output, no open blocking finding, and Gaps `none` or
    approved metadata;
 3. `validate-package-complete` succeeds as a read-only structural check;
-4. the enhanced-risk verifier closed, when one was applicable;
+4. the independent per-WP verifier closed with PASS;
 5. any blocking-finding repairs are closed;
 6. every `## Plan gaps` entry is closed on one of two routes — routed through planning continuation and
    re-verified (record `closed:` naming it in plain words), or durably approved as out of scope (record approval,
@@ -54,9 +55,10 @@ Dependent packages stay blocked until their source packages are `done`. A regist
 success alone never proves completion.
 
 ## Severity bar
-Only **blocking** findings — correctness, security, data-loss, contract-break — fail a package and trigger
-repair. Everything else is **advisory**: recorded in the report, never looped, never a reason to withhold done.
-Do not manufacture blockers from style, taste, or speculative completeness.
+Only **blocking** findings — correctness, security, data-loss, contract-break, or material implementation
+efficiency (algorithmic/I/O blowup or concrete performance regression) — fail a package and trigger repair.
+Everything else is **advisory** (including minor efficiency/style cleanups): recorded in the report, never
+looped, never a reason to withhold done. Do not manufacture blockers from style, taste, or speculative completeness.
 
 Every blocking finding carries a warrant naming the authority it acts under: `warrant: AC-<id>` for a violated
 frozen item, `warrant: regression:<ref>` for broken existing behavior, or `warrant: override:<class>` for a severe
@@ -98,12 +100,15 @@ mechanical artifact corrections may use `plan-amendments.md` after the owner loa
 changes never use that exception.
 
 ## Final readiness
-Before final `review-code` and `audit`, every package is `done`, the integrated code is assembled, and the
-feature-level `## Acceptance` (SPEC) checks pass against the integrated state with captured output. Freeze that
-state; run `sliceproof.py validate-final` per artifact root as advisory diagnostics. `review-code` discovers production/integration defects, including standard-package production deltas;
-`audit` reconciles every package checklist and feature Acceptance, widening into code on concrete evidence or
-risk triggers. They are independent sibling gates: delivery needs same-state `CLEAN` and `PASS`.
-Their generated outputs are not freeze inputs.
+Before final `review-code` and `audit`, every package is `done`, integrated code is assembled, and local
+`SPEC ## Acceptance` checks pass against the integrated state and are recorded in
+`.tasks/<feature>/reports/feature-verification.md` (`## Acceptance`). Run `sliceproof.py validate-final` per
+artifact root, then freeze that state. Sibling gates run on the same freeze: seams-only `review-code` (`CLEAN` on
+cross-WP seams, merge resolutions, and cross-cutting invariants) and minimal delta-scoped `audit` (`PASS`
+reconciling local `SPEC ## Acceptance` and confirming planned lab tests were authored/merged, without requiring
+post-`CLEAN` lab execution). Their generated outputs are not freeze inputs. After same-freeze `CLEAN` + `PASS`
+(and catch-up push when remote cadence is active), opt-in isolated lab execution appends SHA-bound sanitized
+results under `## Live Verification` in `.tasks/<feature>/reports/feature-verification.md`.
 
 ## Observability
 Non-gating traces may surface version, stage/package timing, command identity/outcome, readiness, and repair
