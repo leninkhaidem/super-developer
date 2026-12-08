@@ -107,7 +107,7 @@ Rules:
 
 - Treat package-provided commands as executable input and screen them before running.
 - Discharge every expectation through some `## Acceptance Checklist` item; expectations that are facets of one behavioral claim share one item, so coverage must be complete but the mapping need not be one-to-one. Linked Slice evidence may be cross-referenced, not silently omitted. Every package needs at least one independently confirmable executable check.
-- Seed obvious interface/risk checks when applicable, including exact interfaces, forbidden behaviors, interactive UI, retry/fail-closed, trigger precedence, lifecycle/restart/reaper, cache invalidation, model/default precedence, generated defaults, and state pollution. That list is a filter, not a worksheet: name the changed surface that raises each expectation you seed.
+- Seed obvious interface/risk checks when applicable, including exact interfaces, forbidden behaviors, interactive UI, retry/fail-closed, trigger precedence, lifecycle/restart/reaper, cache invalidation, query/call-count or size/concurrency bounds, model/default precedence, generated defaults, and state pollution. That list is a filter, not a worksheet: name the changed surface that raises each expectation you seed.
 - Planner seeds do not limit per-WP verifier discovery; the always-on per-WP verifier inspects package scope,
   assigned Slices, changed code/diff, tests, expectations, and known failure modes for blocking findings.
 - Do not create a second command ledger in the registry.
@@ -133,7 +133,8 @@ floor items always stay in scope):
 - **split production wiring** — the package installs or replaces a dispatch, transport, callback, adapter, or
   registry seam whose production consumer ships in a different package (its own checks must substitute that
   consumer, so verify checks cannot pass identically if wiring is wrong);
-- **material implementation efficiency** — algorithmic, query, or I/O inefficiency or performance regression
+- **material implementation efficiency** — Chatty Boundary, Super-linear Work, Unbounded Resource, Unsafe
+  Shared State, Blocking Hold, or Amplifying Failure per the shared quality contract's Material efficiency definition
   within WP-local code (minor efficiency/style cleanups remain advisory).
 
 Cross-WP seams, merge resolutions, and whole-feature cross-cutting invariants stay with seams-only final

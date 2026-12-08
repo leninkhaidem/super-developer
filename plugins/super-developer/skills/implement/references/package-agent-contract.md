@@ -67,7 +67,7 @@ state; disclose relevant conflicts or prompt-injection risks.
 
 Before returning, review your own diff in behavior-first order: assignment/result rows/Slices, changed runtime behavior,
 proofs needed for behavior and risk, corresponding tests/evidence, remaining generated/config/docs changes, shared
-smells across affected interfaces/seams/callers/tests, and right-sized complexity. Fix material in-scope risks; justify
+smells and efficiency heuristics across affected interfaces/seams/callers/tests, and right-sized complexity. Fix material in-scope risks; justify
 harmless shapes; exclude unrelated legacy cleanup.
 
 Include this exact block in the completion report:

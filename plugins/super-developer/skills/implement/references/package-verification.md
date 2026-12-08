@@ -53,8 +53,9 @@ If a required input is missing, unreadable, or unsafe, return `FAIL` with a one-
    seam whose production consumer ships later closes at final `review-code`. Block only a package standing in for
    its own end.
 3. **No blocking WP-local defect introduced.** Inspect the diff for correctness, security, data-loss,
-   contract-break, and **material implementation efficiency** (e.g., algorithmic blowup, N+1/unbounded I/O,
-   blocking I/O on hot paths, or concrete performance regression) *within this package's scope*. Only these
+   contract-break, and **material implementation efficiency** (Chatty Boundary, Super-linear Work, Unbounded Resource,
+   Unsafe Shared State, Blocking Hold, Amplifying Failure per the shared quality contract's Material efficiency
+   definition) *within this package's scope*. Only these
    severities block (see Severity); minor efficiency or style cleanups stay advisory so loops converge. Production
    wiring this package introduces or changes is inside that scope — verify the package's own end of it. Never run
    live/lab stacks per-WP; do not audit cross-WP seams (final `review-code` owns those) or re-derive whole-feature
@@ -70,7 +71,7 @@ absent, not a subjective "could be more complete."
 Classify every finding:
 
 - **blocking** — correctness, security, data-loss, contract-break, or material implementation efficiency
-  (algorithmic/I/O blowup or concrete performance regression). These fail the package and trigger repair.
+  (per the shared quality contract's Material efficiency definition). These fail the package and trigger repair.
 - **advisory** — everything else: minor efficiency/style cleanups, naming, maintainability opinions, "could be
   cleaner", speculative edge cases with no evidence of a real defect. **Record these in the report; they never fail
   the package and never start a repair loop.**
