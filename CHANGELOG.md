@@ -6,6 +6,54 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.11.0] - 2026-12-08
+
+### Added
+- Added universal **Efficiency, Load, and Concurrency Heuristics** (`Chatty Boundary`, `Super-linear Work`,
+  `Unbounded Resource`, `Unsafe Shared State`, `Blocking Hold`, and `Amplifying Failure`) plus a single canonical
+  **Material efficiency** definition to `clean-code-rules.md`, wired into `Discover/Design` cost models,
+  package/repair `SELF_REVIEW`, per-WP verification, and verification-expectation seeds so implementers write
+  efficient, bounded, concurrency-safe code up front rather than waiting for post-hoc rejection.
+- Added opt-in **isolated test/lab and regression verification** across `implementation-plan`, `review-plan`,
+  `implement`, `testing`, and `release`. `SPEC.md` now cleanly separates fast local `## Acceptance` from optional
+  environment-agnostic `## Live Verification` (authored in regular numbered work packages that validate offline and
+  explicitly cover affected existing regression suites). Execution folds into `/implement`'s Execution Contract after
+  `review-code CLEAN` + minimal `audit PASS`, writes SHA-bound outcomes to `.tasks/<feature>/reports/feature-verification.md`,
+  routes all six `testing` outcomes cleanly without looping environment outages into code repair, and surfaces live-test
+  status in the Release Contract.
+- Added parent-dispatched isolated test/lab bug reproduction and post-fix lab + regression verification via `testing`
+  in `diagnose-and-fix`, prompting the user when a lab environment is undocumented while keeping the Fix Implementer
+  worker strictly hermetic.
+- Added opt-in end-of-`/implement` **PR creation/update** (`none | open PR (draft) | open PR (ready)`) with sanitized
+  verification and test summaries (never committing `.tasks/` onto code branches) and **dual inclusion proof** (git
+  ancestry or verified merged-PR proof) in `release` and `worktree` cleanup so squash-, rebase-, and merge-commit PRs
+  clean up cleanly while keeping `--no-ff` in `release`.
+- Added shared **subagent reuse (resume) vs. cold subagent** ground rules in `model-preferences.md` (resuming the same
+  role with fresh state bindings for Fix Verification, WP self-repair, planner rework, and delta re-audits when supported,
+  while keeping author-versus-judge boundaries strictly cold).
+- Added plain-English user-facing prompt rules in `trust-context.md` (hiding raw internal schema jargon while keeping
+  canonical `SPEC.md ## Trust Context` fields unchanged).
+
+### Changed
+- Replaced the `standard`/`enhanced` work-package verification split with always-on lightweight per-WP verification
+  covering WP-local correctness, security, data-loss, contract-break, hollow-test authenticity, and material
+  implementation efficiency.
+- Narrowed pipeline-mode `review-code` strictly to cross-WP seams, merge/integration edits, and cross-cutting
+  invariants so final review stays bounded regardless of work-package count.
+- Slimmed `audit` into a minimal read-only semantic backstop with lazy reference loading, delta-scoped re-audits on
+  targeted repair rounds, and non-blocking handling of post-`CLEAN` `## Live Verification`.
+- Extended pure-filesystem `sliceproof.py` with `must_satisfy`-to-checklist coverage (allowing cross-package sharing),
+  required `SPEC ## Trust Context`, and local `reports/feature-verification.md` Acceptance validation.
+- Updated `/implement`'s Execution Contract and `source-publication.md` to present `per-package` feature-branch
+  pushing as the explicit recommended choice alongside `final` and `local-only`.
+- Replaced `conceptualize`'s subjective Durability Gate with concrete **Local Checkpoint Gate** local-commit triggers
+  on `artifacts/<slug>` while keeping invocation write-free and remote pushes explicitly user-approved.
+
+### Removed
+- Removed the three brittle Markdown prose-regex test files (`test_lifecycle_design_guidance.py`,
+  `test_conceptualize_capture_policy.py`, and `test_repair_progress_policy.py`) and the legacy prose-assertion test
+  inside `test_sliceproof.py`, retaining all functional Python/git suites and content-agnostic `test_skill_prompts.py`.
+
 ## [v2.10.0] - 2026-12-04
 
 ### Added
