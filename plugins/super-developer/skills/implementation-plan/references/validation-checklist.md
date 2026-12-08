@@ -59,10 +59,15 @@ Confirm that it:
   (Slice-owned rules cited by ID without paraphrasing, multi-condition/stateful SPEC rules in compact ≤5-col
   qualified row-ID tables `<OWNER-ID>.R<n>` + `<OWNER-ID>.INV-<n>`, row IDs never renumbered or reused, external schemas
   path-referenced rather than inlined);
-- has non-empty `## Acceptance` covering distinct integrated outcomes without mechanically copying all package
-  cases. Reused package checks actually prove those integrated outcomes. Checks satisfy Acceptance Design and reject
-  plausible wrong behavior, rather than merely execute successfully. Non-executable items are explicitly approved
-  `manual (approved)` exceptions surfaced at plan review;
+- has non-empty `## Acceptance` covering fast, local/hermetic integrated outcomes verified before `review-code
+  CLEAN + minimal audit PASS` (recorded in `.tasks/<feature>/reports/feature-verification.md`) without mechanically
+  copying all package cases. Reused package checks actually prove those integrated outcomes. Checks satisfy
+  Acceptance Design and reject plausible wrong behavior, rather than merely execute successfully. Non-executable
+  items are explicitly approved `manual (approved)` exceptions surfaced at plan review;
+- includes optional `## Live Verification` whenever cross-WP seams or live-app behavior apply (omitted or `n/a`
+  for pure libraries/hermetic changes), referencing environment-agnostic logical profile keys per
+  `docs/testing/workflow.md` (no hardcoded URLs, hosts, ports, or credentials) and explicitly listing affected
+  existing regression suites/tags whenever touching prior implementations;
 - has factual approved `## Trust Context` covering actors, trust boundary, data sensitivity, deployment surface,
   Lifespan, and a user-chosen Out-of-boundary list (explicit `None.` is a choice); no excluded dimension is an
   Assurance floor item or relied on by a requirement or Slice;
@@ -104,7 +109,13 @@ For every package, confirm:
 - exactly one report path is declared; dependencies match the registry and represent durable prerequisites;
 - existing package IDs remain stable across prior/current artifacts: gaps/reordering are valid, but renumbering or
   reuse after split/merge/deferral/retirement fails. New continuation package Notes contain required base/SHA data;
-- any `standard`/`enhanced` profile seed and evidence/risk reason is in Notes or expectations, never registry schema.
+- when `SPEC.md ## Live Verification` applies, a regular numbered test WP (e.g., `WP4` — never `WP-last`)
+  depending on the feature WPs authors the environment-agnostic integration/E2E/lab tests, includes affected
+  existing regression suites/tags on shared-code changes, and validates authored test code locally
+  (lint/typecheck/collection/hermetic check) so it merges cleanly offline without requiring live lab execution;
+- verification expectations focus always-on lightweight per-WP verification on WP-local correctness, security,
+  data-loss, contract-break, hollow-test checks, and material implementation efficiency (no tiered
+  verification-depth labels in Notes or registry schema).
 
 ## Registry
 

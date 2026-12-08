@@ -95,10 +95,10 @@ kept only so the JSON shape stays stable. Read `errors`; there is no advisory ch
 - lightweight registry shape and allowed package keys;
 - stable `WP<N>` shape, duplicate IDs, dependency references and cycles; gaps/reordered arrays are valid;
 - safe repo-relative SPEC, Slice, package, and report paths;
-- non-empty `## Acceptance Checklist` per package with at least one executable item, and non-empty SPEC `## Acceptance`;
+- non-empty `## Acceptance Checklist` per package with at least one executable item, non-empty SPEC `## Acceptance`, and non-empty SPEC `## Trust Context`;
 - package Markdown required sections;
 - package Markdown report/dependency references;
-- assigned Slice H3 IDs under `## Shared Understanding`.
+- assigned Slice H3 IDs under `## Shared Understanding` and package `Must satisfy` H3 ID → checklist coverage (allowing cross-package sharing).
 
 `render-report` uses the same plan/package parser, emits all checklist rows as pending with explicit missing
 evidence, includes required Plan-gaps/Reviewed-state headings, and produces no semantic completion signal.
@@ -111,7 +111,7 @@ Legacy-shaped packages cannot pass new-shape validation. The helper does not run
 Helper ok is not
 done; done is orchestrator re-run recorded PASS plus helper ok.
 
-`validate-final` runs plan and result checks for every package and requires every package to be `done`.
+`validate-final` runs plan and result checks for every package, requires every package to be `done`, and checks `.tasks/<feature>/reports/feature-verification.md` records `PASS` for every local SPEC `## Acceptance` item (never failing on post-`CLEAN` `## Live Verification`).
 
 The helper does not run tests, inspect implementation semantics, judge evidence
 truthfulness/sufficiency, mutate registry status, write the result file, or replace review/audit.

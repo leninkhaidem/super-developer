@@ -1,7 +1,8 @@
 # Implement Package Dispatch
 
-Load after plan validation and artifact inspection. Owns package selection, persisted verification depth, readiness,
-safe batching, and pointer-based package/repair/verifier dispatch. Worker contracts define worker behavior. Before
+Load after plan validation and artifact inspection. Owns package selection, readiness, safe batching, and
+pointer-based package/repair/verifier dispatch. Worker contracts define worker behavior. Apply
+`plugins/super-developer/references/model-preferences.md` resume-vs-cold rules across all dispatches. Before
 empirical or repair dispatch, consume the bounded-attempt contract included by `implement`.
 
 ## Context Boundary
@@ -30,8 +31,6 @@ Before dispatch, confirm:
 - `sliceproof.py validate-plan` passed and package/report paths agree under the artifact root;
 - required package sections are non-empty, assigned Slice paths/H3 IDs are safe and valid, and each package has at
   least one executable Acceptance Checklist item;
-- existing package `## Notes` contains `Verification depth: standard|enhanced — reason: <concrete current-scope reason>`
-  before first dispatch; no registry field duplicates it;
 - continuation-created packages carry focused-reviewed `BASE_KIND`, `BASE_REF`, `REVIEWED_BASE_SHA`, and prerequisite
   refs/SHAs. Independent packages require the approved original base; dependent packages require that the ref and
   integration HEAD still equal the reviewed SHA with prerequisites as ancestors. Never accept a moved base.
@@ -64,10 +63,16 @@ Choose the largest safe useful batch after readiness:
 
 State the batch rationale. The orchestrator may reorder work within reviewed artifacts. Any plan-owned correction to
 scope, Slice, dependency, result-file, deferral, split/merge, obligation, command/evidence, or risk uses
-continuation/focused review; prompt only for changed semantics/scope/visible behavior/risk/manual exception. Reassess
-verification depth only after accepted material scope/risk deltas; update the existing Notes only when depth or reason
-changes. Never silently downgrade. Every package needs `SELF_REVIEW` and orchestrator re-run; only `enhanced`
-needs verifier.
+continuation/focused review; prompt only for changed semantics/scope/visible behavior/risk/manual exception. Every
+package requires `SELF_REVIEW`, orchestrator checklist re-run, and the always-on lightweight per-WP verifier (never
+live/lab stacks).
+
+Follow `plugins/super-developer/references/model-preferences.md` (`POL-001.R1`–`R4`) for subagent lifecycle:
+- Same-role follow-up on the same WP/findings (e.g., WP agent fixing its own failed check/review feedback): **resume**
+  with fresh authoritative SHA/diff/output bindings (`POL-001.R1`), or spawn **cold** with a compact delta packet if
+  resume is unsupported or context is bloated (`POL-001.R2`).
+- Author ↔ judge boundary (implementer/repair author → per-WP verifier/reviewer/auditor): **always cold** (`POL-001.R3`).
+- New WP or major scope/architecture shift: **always cold** (`POL-001.R4`).
 
 ## Dispatch Packet Kernel
 
@@ -77,9 +82,9 @@ Every package, repair, or verifier packet is compact and pointer-based. Include:
 - approved dependencies/commands, triggered testing-authority provenance, and project instructions;
 - each executable command's identity, cwd, provenance, scope, timeout, progress/completion signal, termination,
   cleanup, expected writes, and readiness/targeted/broad/final role;
-- triggered readiness result/blockers when applicable; package Notes path plus persisted depth/reason; for repair,
-  bounded-work contract path, logical ID, repair history, observed progress, next falsifiable strategy, and permitted
-  action; include limit state only when a limit applies; pass the contract and that state to repair verifiers;
+- triggered readiness result/blockers when applicable; for repair, bounded-work contract path, logical ID, repair
+  history, observed progress, next falsifiable strategy, and permitted action; include limit state only when a limit
+  applies; pass the contract and that state to repair verifiers;
 - resolved Semgrep state; when enabled, require only the helper command
   `python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/semgrep_rules.py" scan ...`, bounded consumption, expected
   `.tasks/<feature>/semgrep/` paths/digests, and advisory findings; forbid raw direct `semgrep` scans or JSON dumps;
@@ -119,32 +124,34 @@ Do not create worktrees/branches/merges or force-add ignored result artifacts.
 
 ## Repair Agent Packet
 
-Dispatch only a blocking code defect; plan-owned defects complete planning continuation/focused review first. Classify
-semantic impact from the diff, not descendants: owners/consumers, observable contracts, generated/config/migration,
-dynamic consumers, shared harnesses/oracles, global risk invariants, merge resolutions, and evidence invalidation.
-Include artifact paths, affected packages/Slices/results/checklists/seams, findings, failed observations, screened
-commands, and package Notes depth/reason. Cluster only shared cause, writable scope, and verification envelope. Use the
-bounded-work contract for progress, reassessment, applicable limits, and stops. Pass its exact path and current
-repair context. Recover missing context from authorized evidence before dispatch; if safe continuation or a binding
-limit's state cannot be established, stop. No quota or counter is required absent an applicable count limit. Required
-verification/review follows the limit's scope, including already-authorized checks in the current round.
+Dispatch only a blocking code defect (correctness, security, data-loss, contract-break, or material efficiency);
+plan-owned defects complete planning continuation/focused review first. Same-role WP agent fixing its own failed
+check or verifier/review comments may be resumed with fresh SHA/diff/output bindings (`POL-001.R1`), with cold delta
+fallback (`POL-001.R2`). Classify semantic impact from the diff, not descendants: owners/consumers, observable
+contracts, generated/config/migration, dynamic consumers, shared harnesses/oracles, global risk invariants, merge
+resolutions, and evidence invalidation. Include artifact paths, affected packages/Slices/results/checklists/seams,
+findings, failed observations, and screened commands. Cluster only shared cause, writable scope, and verification
+envelope. Use the bounded-work contract for progress, reassessment, applicable limits, and stops. Pass its exact path
+and current repair context. Recover missing context from authorized evidence before dispatch; if safe continuation or
+a binding limit's state cannot be established, stop. No quota or counter is required absent an applicable count limit.
+Required verification/review follows the limit's scope, including already-authorized checks in the current round.
 
 ## Package Verifier Packet
 
-Dispatch only after orchestrator re-run for a package whose Notes records `enhanced`. Require first reads of
-`plugins/super-developer/skills/implement/references/package-verification.md` and
-`plugins/super-developer/references/package-verification-report.md`. Include Notes path, depth/reason,
-artifact/package/result/Slice paths, reviewed code/ref, `SELF_REVIEW`, orchestrator-observed output, SPEC Trust
-Context, and optional Semgrep bindings. The verifier checks checklist-invisible blocking risk from scope, Slices,
-diff, tests, expectations, and known failure modes; planner seeds do not limit discovery. It returns PASS/FAIL plus
-blocking/advisory findings. The orchestrator records them in the same result report; the verifier creates no artifact
-and never replaces observed output.
+Dispatch after orchestrator re-run for **every** package, always cold relative to the implementer (`POL-001.R3`).
+Require first reads of `plugins/super-developer/skills/implement/references/package-verification.md` and
+`plugins/super-developer/references/package-verification-report.md`. Include artifact/package/result/Slice paths,
+reviewed code/ref, `SELF_REVIEW`, orchestrator-observed output, SPEC Trust Context, and optional Semgrep bindings.
+The verifier owns full WP-local quality: checklist authenticity (no hollow mocks or self-wiring stand-ins),
+correctness, security, data-loss, contract-break, and material implementation efficiency (minor efficiency/style
+advisories stay non-blocking). Never run live/lab stacks per-WP. It returns PASS/FAIL plus blocking/advisory
+findings. The orchestrator records them in the same result report; the verifier creates no artifact and never
+replaces observed output.
 
 ## Orchestrator Edit Boundary
 
-The orchestrator does not implement code behavior or plan-owned repairs inline. It may update verification-depth
-workflow metadata in existing package Notes under the Execution Contract; that record cannot change risk authority.
-Before any other plan-artifact amendment, consume the plan-amendments contract and apply only its exact nonsemantic
-rule. Actual obligations, commands/evidence, risk, scope, dependency, acceptance, or finding closure uses planning
-continuation and focused review. Other direct edits stay limited to handoff/validation bookkeeping, mechanical
-integration state, and status transitions.
+The orchestrator does not implement code behavior or plan-owned repairs inline. Before any plan-artifact amendment,
+consume the plan-amendments contract and apply only its exact nonsemantic rule. Actual obligations,
+commands/evidence, risk, scope, dependency, acceptance, or finding closure uses planning continuation and focused
+review. Other direct edits stay limited to handoff/validation bookkeeping, mechanical integration state, and status
+transitions.

@@ -14,7 +14,7 @@ issue or comment.
 ## Eligible Outbound Gates
 
 - `conceptualized` — Gate 1 at `conceptualize` exit, offered inline alongside continuing locally. If the session is
-  still chat-only when handoff is selected, handoff satisfies the Durability Gate so minimal
+  still chat-only when handoff is selected, handoff satisfies the Local Checkpoint Gate so minimal
   `.planning/<slug>/index.md` (and/or authoritative Slices) is written to `.worktrees/<slug>/artifacts` first.
 - `plan-approved` — Gate 2 at `review-plan` initial plan approval, eligible only after semantic review passes, the
   user approves the plan, and `.tasks/<feature>/tasks.json` is marked `reviewed`.

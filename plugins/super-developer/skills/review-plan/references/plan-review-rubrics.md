@@ -67,7 +67,14 @@ include unfinished required QA in the next cold packet. Deferral is not complete
 
 Check whether:
 
-- `SPEC.md` records requirements, constraints, non-goals, Slice inventory, accepted deferrals, and acceptance summary without burying package assignment;
+- `SPEC.md` records requirements, constraints, non-goals, Slice inventory, accepted deferrals, and fast,
+  local/hermetic `## Acceptance` without burying package assignment or conflating post-`CLEAN` live/lab runs;
+- when cross-WP seams or live-app behavior apply, `SPEC.md` includes optional `## Live Verification` (omitted or
+  `n/a` for pure libraries/hermetic work) using environment-agnostic logical profile keys per
+  `docs/testing/workflow.md` (no hardcoded URLs, hosts, ports, or credentials), explicitly includes affected
+  existing regression suites/tags whenever modifying or interacting with prior implementations, and pairs with a
+  regular numbered test WP (e.g., `WP4` — never `WP-last`) depending on feature WPs that validates authored test
+  code locally (lint/typecheck/collection/hermetic check) without requiring live lab execution during WP authoring;
 - `SPEC.md` has a `## Trust Context` stating actors, trust boundary, data sensitivity, deployment surface, Lifespan,
   and a user-approved Out-of-boundary list; no exclusion is an Assurance floor item (including security below
   the declared surface) or relied on by a requirement, constraint, or Slice; a raised Lifespan or surface requires
@@ -84,7 +91,8 @@ Check whether:
   or qualified rule row/invariant IDs (`<OWNER-ID>.R<n>`, `<OWNER-ID>.INV-<n>`, never renumbered/reused) whose
   strategy would reject a plausible wrong implementation. Do not demand speculative test names, fragile `-k`
   filters, or inline AST/`git diff`/grep scripts—concrete test coverage and non-weakening are checked on the diff
-  and re-run during `implement` (every package, plus `package-verifier` on `enhanced`). Still reject hollow
+  and re-run during `implement` via always-on lightweight per-WP verification (WP-local correctness, security,
+  data-loss, contract-break, hollow-test checks, and material implementation efficiency). Still reject hollow
   strategies (e.g. grepping prose to prove runtime behavior);
 - Slice `Forbidden behaviors` items additionally state `rejects:` naming the counterfeit their check fails against;
   require this field only for those clauses;
@@ -100,10 +108,10 @@ Check whether:
   invented test framework to hide the gap);
 - package Markdown report paths match the registry and are usable by `sliceproof.py`;
 - package dependencies and parallel assumptions are safe, with ID-only dependency edges limited to durable prerequisites and non-obvious consumed output, contract, or evidence rationale recorded in package `Notes`;
-- verification expectations are observable and tied to Slice/package obligations and changed behavior;
-- declared verification depth matches the packet-labeled work-package contract; in
-  particular a package installing or replacing a seam whose production consumer ships in another package is
-  enhanced, since its own checks must substitute that consumer;
+- verification expectations are observable, tied to Slice/package obligations and changed behavior, and focus
+  always-on lightweight per-WP verification on WP-local correctness, security, data-loss, contract-break,
+  hollow-test authenticity (especially split production wiring where checks substitute a consumer), and material
+  implementation efficiency (no tiered verification-depth labels);
 - package Acceptance Checklists do not depend on source/sidecar publication, final review/audit, target delivery,
   release/deployment, or post-delivery validation;
 - triggered execution-feasibility profiles are file-backed, executable under the resolved testing authority,

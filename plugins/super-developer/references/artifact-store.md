@@ -10,8 +10,9 @@ review/audit, publication, and cleanup stay with the workflow that performs that
 - **Artifact root:** the selected store for one feature, normally `.worktrees/<feature>/artifacts`.
 - **Artifact ref:** orphan artifacts-only branch `artifacts/<feature>` checked out at the artifact root.
 - **Sidecar setup:** create the orphan worktree immediately before the first actual durable artifact write. Invocation,
-  discussion, slug resolution, or a chat-only result creates nothing. Local setup performs no push. `git worktree add`
-  refuses a non-empty path; `--orphan` needs git >= 2.42, otherwise stop and report.
+  discussion, slug resolution, or a chat-only result creates nothing. Local setup and local checkpoint commits on
+  `artifacts/<feature>` perform no push. `git worktree add` refuses a non-empty path; `--orphan` needs git >= 2.42,
+  otherwise stop and report.
 - **Code root/worktree:** the source checkout used for production, reference, test, generated, and validation code. It
   may be the root checkout, a package worktree, the integration/top worktree, or an audit worktree.
 - Artifact paths resolve under the artifact root: `.planning/<concept-slug>/`, `.tasks/<feature>/`, package reports,
@@ -75,7 +76,8 @@ python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-final \
 ## Lifecycle Vocabulary
 
 - **Sidecar checkpoint:** artifact-root commit/push to `origin artifacts/<feature>` at an accepted lifecycle gate, run
-  from `.worktrees/<feature>/artifacts`.
+  from `.worktrees/<feature>/artifacts`. Local-only checkpoint commits on `artifacts/<feature>` (such as Conceptualize
+  decision-boundary saves) perform no push and require no remote publication authorization.
 - Source, target, and sidecar publication are separately authorized. One approval may list multiple exact actions;
   absent sidecar authorization, local artifacts remain usable but are reported unpublished.
 - Checkpoint-eligible gates: after Conceptualize actually writes durable artifacts and before planning; after accepted

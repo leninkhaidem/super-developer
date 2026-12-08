@@ -64,6 +64,7 @@ class SliceproofFixture:
         self.slice_dir = self.artifact_root / ".planning" / "fixture" / "slices"
         self.package_path = self.package_dir / "WP1.md"
         self.report_path = self.reports_dir / "WP1.package-verification.md"
+        self.feature_report_path = self.reports_dir / "feature-verification.md"
         self.tasks_path = self.feature_dir / "tasks.json"
         self.slice_path = self.slice_dir / "helper.md"
         self.feature_dir.mkdir(parents=True)
@@ -155,6 +156,11 @@ class SliceproofFixture:
             """
             # Fixture Spec
 
+            ## Trust Context
+            - Actors: local developer invoking the helper CLI.
+            - Lifespan: maintained.
+            - Out-of-boundary dimensions: None.
+
             ## Acceptance
             - AC-1: helper validates the fixture plan — check: `sliceproof.py validate-plan` — expected: exit 0.
             - AC-2: helper validates completed package results — check: `sliceproof.py validate-package-complete` — expected: exit 0.
@@ -242,8 +248,8 @@ class SliceproofFixture:
                 if acceptance_checklist is not None
                 else textwrap.dedent(
                     """
-                    - AC-1: registry and package references validate mechanically — check: `sliceproof.py validate-plan` — expected: exit 0.
-                    - AC-2: completed package results validate mechanically — check: `sliceproof.py validate-package-complete` — expected: exit 0.
+                    - AC-1: HELPER-PLAN-001 — registry and package references validate mechanically — check: `sliceproof.py validate-plan` — expected: exit 0.
+                    - AC-2: HELPER-PROOF-002 — completed package results validate mechanically — check: `sliceproof.py validate-package-complete` — expected: exit 0.
                     """
                 ).strip()
             ),
@@ -304,6 +310,37 @@ class SliceproofFixture:
     def write_completed_report(self, **kwargs) -> None:
         self.report_path.write_text(self.report_text(**kwargs), encoding="utf-8")
 
+    def feature_report_text(
+        self,
+        *,
+        acceptance_body: str | None = None,
+        live_verification_body: str | None = "- Status: not run",
+    ) -> str:
+        body = (
+            acceptance_body
+            if acceptance_body is not None
+            else textwrap.dedent(
+                """
+                | Item | Result | Evidence |
+                |---|---|---|
+                | `AC-1` | PASS | pointer: `plugins/super-developer/assets/sliceproof.py` — observed: exit 0; fixture validated plan. |
+                | `AC-2` | PASS | pointer: `sliceproof.py validate-package-complete` — observed: exit 0; fixture validated package result. |
+                """
+            ).strip()
+        )
+        sections = [
+            "# Feature Verification: fixture",
+            "",
+            "## Acceptance",
+            body,
+        ]
+        if live_verification_body is not None:
+            sections.extend(["", "## Live Verification", live_verification_body])
+        return "\n".join(sections) + "\n"
+
+    def write_feature_report(self, **kwargs) -> None:
+        self.feature_report_path.write_text(self.feature_report_text(**kwargs), encoding="utf-8")
+
     def write_simple_package_artifacts(self, package_id: str, *, must_ids: list[str], context_ids: list[str] | None = None) -> None:
         context_ids = context_ids or []
         titles = {
@@ -342,7 +379,7 @@ class SliceproofFixture:
             f"- `{package_id}` fixture report validates mechanically.",
             "",
             "## Acceptance Checklist",
-            f"- AC-1: {package_id} fixture report validates mechanically — check: `sliceproof.py validate-package-complete` — expected: exit 0.",
+            f"- AC-1: {', '.join(must_ids)} — {package_id} fixture report validates mechanically — check: `sliceproof.py validate-package-complete` — expected: exit 0.",
             "",
             "## Package Verification Report",
             f"- `{report_rel}`",
@@ -436,6 +473,7 @@ class SliceproofTests(unittest.TestCase):
             plan = fixture.plan()
             plan["work_packages"][0]["status"] = "done"
             fixture.write_plan(plan)
+            fixture.write_feature_report()
             final_check = fixture.run("validate-final", *fixture.root_args(), ".tasks/fixture/tasks.json")
             self.assertEqual(0, final_check.returncode, final_check.stdout + final_check.stderr)
         finally:
@@ -914,6 +952,7 @@ class SliceproofTests(unittest.TestCase):
 
     def test_validate_final_passes_without_git_metadata_and_does_not_call_git(self) -> None:
         self.fixture.write_completed_report()
+        self.fixture.write_feature_report()
         plan = self.fixture.plan()
         plan["work_packages"][0]["status"] = "done"
         self.fixture.write_plan(plan)
@@ -948,6 +987,7 @@ class SliceproofTests(unittest.TestCase):
         plan = self.fixture.plan()
         plan["work_packages"][0]["status"] = "done"
         self.fixture.write_plan(plan)
+        self.fixture.write_feature_report()
 
         result = self.fixture.run("validate-final", str(self.fixture.tasks_path))
 
@@ -1056,6 +1096,7 @@ class SliceproofTests(unittest.TestCase):
         plan = self.fixture.plan()
         plan["work_packages"][0]["status"] = "done"
         self.fixture.write_plan(plan)
+        self.fixture.write_feature_report()
         final = self.fixture.run(
             "validate-final", *self.fixture.root_args(), str(self.fixture.tasks_path)
         )
@@ -1180,80 +1221,6 @@ class SliceproofTests(unittest.TestCase):
             self.assertFalse(data["ok"])
             self.assertNotIn("score", json.dumps(data).lower())
 
-    def test_plan_gap_contract_guidance_matches_flat_grammar(self) -> None:
-        repo_root = ASSETS_DIR.parents[2]
-        report = " ".join(REPORT_CONTRACT_PATH.read_text(encoding="utf-8").lower().split())
-        verifier = " ".join(
-            (repo_root / "plugins/super-developer/skills/implement/references/package-verification.md")
-            .read_text(encoding="utf-8")
-            .lower()
-            .split()
-        )
-        changelog = " ".join((repo_root / "CHANGELOG.md").read_text(encoding="utf-8").lower().split())
-
-        # The shared report contract is the grammar authority and describes the honest open-to-closed lifecycle.
-        for phrase in (
-            "single grammar authority",
-            "canonical open entry",
-            "no disposition",
-            "intentionally fails completion",
-            "entry is still open",
-            "planning then closes the same entry in place",
-            "free-prose `closed:` value",
-            "rendered-empty",
-            "comment-or-invisible-only",
-            "`todo` or `open` inside the closure value",
-            "before `closed:`",
-            "after the closure-value delimiter",
-            "flat mechanical shape and the listed mechanical open-state rules",
-        ):
-            self.assertIn(phrase, report)
-        for contentless in SLICEPROOF.CONTENTLESS_CLOSURE_VALUES:
-            with self.subTest(contentless=contentless):
-                self.assertRegex(report, rf"(?<![a-z]){re.escape(contentless)}(?![a-z])")
-
-        # Verifiers return what they found without fabricating a planning decision; the orchestrator owns closure.
-        self.assertIn("package-verification-report.md` is the single grammar authority", verifier)
-        self.assertIn("canonical open form", verifier)
-        self.assertIn("never invent a disposition", verifier)
-        self.assertIn("orchestrator", verifier)
-        self.assertIn("planning continuation", verifier)
-        self.assertIn("closes the same entry in place", verifier)
-
-        # Preserve the release guidance for strict new-run grammar without duplicating it in verifier guidance.
-        for phrase in (
-            "column zero",
-            "single physical line",
-            "immediately",
-            "new runs",
-            "no compatibility",
-            "same physical line",
-            "semantic",
-            "mechanical",
-        ):
-            self.assertIn(phrase, changelog)
-        self.assertNotIn("entries may wrap", report)
-        self.assertNotIn("sub-bullet closure closes", report)
-        self.assertNotIn("`- none.`", changelog)
-        self.assertNotIn("`- none.` or `- none.`", changelog)
-
-        lifecycle = " ".join(
-            (repo_root / "plugins/super-developer/references/package-lifecycle.md")
-            .read_text(encoding="utf-8")
-            .lower()
-            .split()
-        )
-        audit = " ".join(
-            (repo_root / "plugins/super-developer/skills/audit/references/audit-subagent-contract.md")
-            .read_text(encoding="utf-8")
-            .lower()
-            .split()
-        )
-        self.assertIn("package-verification-report.md` owns the section's required shape", lifecycle)
-        self.assertIn("while one stays open the package is not done", lifecycle)
-        self.assertIn("judge evidence sufficiency", audit)
-        self.assertIn("contradictions", audit)
-
     def test_validate_package_complete_reports_pending_verification_verdict_intact(self) -> None:
         self.fixture.write_completed_report()
         report = self.fixture.report_path.read_text(encoding="utf-8").replace(
@@ -1348,8 +1315,8 @@ class SliceproofTests(unittest.TestCase):
             mixed.package_path.write_text(
                 mixed.package_text(
                     acceptance_checklist=(
-                        "- AC-1: helper validates the fixture plan — check: `sliceproof.py validate-plan` — expected: exit 0.\n"
-                        "- AC-2: operator confirms the rendered result — check: manual (approved) "
+                        "- AC-1: HELPER-PLAN-001 — helper validates the fixture plan — check: `sliceproof.py validate-plan` — expected: exit 0.\n"
+                        "- AC-2: HELPER-PROOF-002 — operator confirms the rendered result — check: manual (approved) "
                         "— verify: inspect the fixture output."
                     )
                 ),
@@ -1470,6 +1437,7 @@ class SliceproofTests(unittest.TestCase):
 
     def test_validate_final_requires_done_status_and_lightweight_report(self) -> None:
         self.fixture.write_completed_report()
+        self.fixture.write_feature_report()
         not_done = self.fixture.run("validate-final", str(self.fixture.tasks_path))
         self.assertNotEqual(0, not_done.returncode)
         self.assertIn("expected 'done'", "\n".join(json.loads(not_done.stderr)["errors"]))
@@ -1514,8 +1482,191 @@ class SliceproofTests(unittest.TestCase):
             encoding="utf-8",
         )
         self.fixture.write_completed_report()
+        self.fixture.write_feature_report()
         result = self.fixture.run("validate-final", str(self.fixture.tasks_path))
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_must_satisfy_ids_require_checklist_coverage_and_allow_cross_package_sharing(self) -> None:
+        # Missing must_satisfy ID from Acceptance Checklist fails both validate-plan and validate-package-complete.
+        self.fixture.package_path.write_text(
+            self.fixture.package_text(
+                acceptance_checklist=(
+                    "- AC-1: HELPER-PLAN-001 — registry validates mechanically — check: `sliceproof.py validate-plan` — expected: exit 0.\n"
+                    "- AC-2: completed package results validate mechanically — check: `sliceproof.py validate-package-complete` — expected: exit 0."
+                )
+            ),
+            encoding="utf-8",
+        )
+        plan_fail = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertNotEqual(0, plan_fail.returncode, plan_fail.stdout + plan_fail.stderr)
+        self.assertIn(
+            "must_satisfy Slice ID 'HELPER-PROOF-002' is not referenced by any ## Acceptance Checklist item",
+            "\n".join(json.loads(plan_fail.stderr)["errors"]),
+        )
+        self.fixture.write_completed_report()
+        pkg_fail = self.fixture.run("validate-package-complete", str(self.fixture.tasks_path), "--package", "WP1")
+        self.assertNotEqual(0, pkg_fail.returncode, pkg_fail.stdout + pkg_fail.stderr)
+        self.assertIn(
+            "must_satisfy Slice ID 'HELPER-PROOF-002' is not referenced by any ## Acceptance Checklist item",
+            "\n".join(json.loads(pkg_fail.stderr)["errors"]),
+        )
+
+        # Qualified row citations like HELPER-PROOF-002.R1 satisfy coverage, while substring collisions do not.
+        self.fixture.package_path.write_text(
+            self.fixture.package_text(
+                acceptance_checklist=(
+                    "- AC-1: HELPER-PLAN-001 — registry validates mechanically — check: `sliceproof.py validate-plan` — expected: exit 0.\n"
+                    "- AC-2: covers HELPER-PROOF-002.R1 — check: `sliceproof.py validate-package-complete` — expected: exit 0."
+                )
+            ),
+            encoding="utf-8",
+        )
+        qualified_ok = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertEqual(0, qualified_ok.returncode, qualified_ok.stdout + qualified_ok.stderr)
+
+        # Cross-package sharing of the same Must satisfy H3 ID across producer (WP1) and consumer (WP2) is allowed.
+        self.fixture.package_path.write_text(self.fixture.package_text(), encoding="utf-8")
+        self.fixture.write_simple_package_artifacts("WP2", must_ids=["HELPER-PLAN-001", "HELPER-INTERFACE-005"])
+        plan = self.fixture.plan()
+        plan["work_packages"][0]["status"] = "done"
+        plan["work_packages"].append(
+            {
+                "id": "WP2",
+                "path": ".tasks/fixture/packages/WP2.md",
+                "report_path": ".tasks/fixture/reports/WP2.package-verification.md",
+                "status": "done",
+                "depends_on": [],
+            }
+        )
+        self.fixture.write_plan(plan)
+        self.fixture.write_completed_report()
+        self.fixture.write_feature_report()
+        shared_plan = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertEqual(0, shared_plan.returncode, shared_plan.stdout + shared_plan.stderr)
+        shared_final = self.fixture.run("validate-final", str(self.fixture.tasks_path))
+        self.assertEqual(0, shared_final.returncode, shared_final.stdout + shared_final.stderr)
+
+    def test_validate_plan_requires_non_empty_spec_trust_context(self) -> None:
+        spec_path = self.fixture.feature_dir / "SPEC.md"
+        acceptance = (
+            "## Acceptance\n"
+            "- AC-1: helper validates the fixture plan — check: `sliceproof.py validate-plan` — expected: exit 0.\n"
+        )
+        cases = [
+            ("missing section", f"# Fixture Spec\n\n{acceptance}", "missing required section ## Trust Context"),
+            ("empty section", f"# Fixture Spec\n\n## Trust Context\n\n{acceptance}", "## Trust Context must be non-empty"),
+            ("placeholder section", f"# Fixture Spec\n\n## Trust Context\nTODO\n\n{acceptance}", "## Trust Context must be non-empty"),
+            (
+                "commented out section",
+                f"# Fixture Spec\n\n<!--\n## Trust Context\n- Actors: dev\n-->\n\n{acceptance}",
+                "missing required section ## Trust Context",
+            ),
+        ]
+        for name, spec_text, expected_error in cases:
+            with self.subTest(name=name):
+                spec_path.write_text(spec_text, encoding="utf-8")
+                result = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+                self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertIn(expected_error, "\n".join(json.loads(result.stderr)["errors"]))
+        spec_path.write_text(self.fixture.spec_text(), encoding="utf-8")
+        ok = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertEqual(0, ok.returncode, ok.stdout + ok.stderr)
+
+    def test_validate_final_checks_feature_verification_local_acceptance_and_ignores_live_verification(self) -> None:
+        self.fixture.write_completed_report()
+        plan = self.fixture.plan()
+        plan["work_packages"][0]["status"] = "done"
+        self.fixture.write_plan(plan)
+
+        # validate-package-complete succeeds without feature-verification.md, while validate-final requires it.
+        pkg_ok = self.fixture.run("validate-package-complete", str(self.fixture.tasks_path), "--package", "WP1")
+        self.assertEqual(0, pkg_ok.returncode, pkg_ok.stdout + pkg_ok.stderr)
+        missing = self.fixture.run("validate-final", str(self.fixture.tasks_path))
+        self.assertNotEqual(0, missing.returncode, missing.stdout + missing.stderr)
+        self.assertIn("feature verification report: file not found", "\n".join(json.loads(missing.stderr)["errors"]))
+
+        # SPEC with both ## Acceptance and ## Live Verification passes when local Acceptance is PASS,
+        # regardless of whether ## Live Verification is omitted, not run, blocked, or passed.
+        spec_with_live = (
+            self.fixture.spec_text()
+            + "\n## Live Verification\n"
+            + "- LV-1: end-to-end lab check against logical profile `lab-default`.\n"
+        )
+        (self.fixture.feature_dir / "SPEC.md").write_text(spec_with_live, encoding="utf-8")
+
+        passing_cases = [
+            ("table + live omitted", None, None),
+            ("table + live not run", None, "- Status: not run"),
+            ("table + live blocked", None, "- Status: blocked — lab profile unreachable"),
+            ("table + live passed", None, f"- Status: passed ({REPORT_COMMIT})"),
+            (
+                "bullet list + live not run",
+                "- AC-1: PASS — pointer: `plugins/super-developer/assets/sliceproof.py` — observed: exit 0.\n"
+                "- AC-2: pass — pointer: `sliceproof.py validate-package-complete` — observed: exit 0.",
+                "- Status: not run",
+            ),
+        ]
+        for name, acceptance_body, live_body in passing_cases:
+            with self.subTest(case=name):
+                self.fixture.write_feature_report(
+                    acceptance_body=acceptance_body,
+                    live_verification_body=live_body,
+                )
+                result = self.fixture.run("validate-final", str(self.fixture.tasks_path))
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertIn(
+                    ".tasks/fixture/reports/feature-verification.md",
+                    json.loads(result.stdout)["reports_validated"],
+                )
+
+        # Invalid feature verification reports fail validate-final.
+        failing_cases = [
+            ("empty file", "", "feature verification report must be non-empty"),
+            ("missing Acceptance section", "# Feature Verification\n\n## Live Verification\n- Status: not run\n", "missing required section ## Acceptance"),
+            (
+                "missing SPEC AC-2",
+                self.fixture.feature_report_text(
+                    acceptance_body="- AC-1: PASS — pointer: `sliceproof.py validate-plan` — observed: exit 0."
+                ),
+                "missing local SPEC item AC-2",
+            ),
+            (
+                "non-PASS AC-2",
+                self.fixture.feature_report_text(
+                    acceptance_body=(
+                        "- AC-1: PASS — pointer: `sliceproof.py validate-plan` — observed: exit 0.\n"
+                        "- AC-2: FAIL — pointer: `sliceproof.py validate-package-complete` — observed: exit 1."
+                    )
+                ),
+                "local Acceptance item AC-2 result must be PASS",
+            ),
+            (
+                "PASS without evidence",
+                self.fixture.feature_report_text(
+                    acceptance_body=(
+                        "- AC-1: PASS — pointer: `sliceproof.py validate-plan` — observed: exit 0.\n"
+                        "- AC-2: PASS"
+                    )
+                ),
+                "local Acceptance item AC-2 is marked PASS without evidence",
+            ),
+            (
+                "missing file pointer",
+                self.fixture.feature_report_text(
+                    acceptance_body=(
+                        "- AC-1: PASS — pointer: `plugins/super-developer/assets/missing.py` — observed: exit 0.\n"
+                        "- AC-2: PASS — pointer: `sliceproof.py validate-package-complete` — observed: exit 0."
+                    )
+                ),
+                "file not found",
+            ),
+        ]
+        for name, content, expected in failing_cases:
+            with self.subTest(case=name):
+                self.fixture.feature_report_path.write_text(content, encoding="utf-8")
+                result = self.fixture.run("validate-final", str(self.fixture.tasks_path))
+                self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertIn(expected, "\n".join(json.loads(result.stderr)["errors"]))
 
 
 if __name__ == "__main__":

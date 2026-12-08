@@ -140,12 +140,14 @@ and report it. No package cleanup occurs before final gates.
   prompt. Only after verified remote merge may the exact base advance FF-only in its existing safe checkout, or by
   direct-ref CAS when unoccupied. No switching, reset/stash/clean/force, source deletion, or independent target push.
   Preserve local edits/commits and unrelated worktrees; unsafe sync reports remote merge success separately.
-- Cleanup binds path/HEAD/index/state, direct ref/SHA, landing/base ancestry when required, ownership, and action.
-  Probe cleanup records `remote_action=none`; normal delivery cleanup retains separate remote-state bindings.
+- Cleanup binds path/HEAD/index/state, direct ref/SHA, landing/base inclusion (git ancestry or verified merged-PR
+  proof) when required, ownership, and action. Probe cleanup records `remote_action=none`; normal delivery cleanup
+  retains separate remote-state bindings.
 - Remote branch deletion is never implied by local cleanup, target merge, feature push, or sidecar push. Release may
   delete only exact remote refs named in its approved Release Contract.
 - Probe cleanup never forces. Force deletion/removal is limited to separately approved exact sidecar ref deletion after
-  final target delivery or another independently proven redundant branch.
+  final target delivery, `git branch -D` on an exact feature branch ONLY after verified merged-PR proof, or another
+  independently proven redundant branch.
 
 ## Stop if
 

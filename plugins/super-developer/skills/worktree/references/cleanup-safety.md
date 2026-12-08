@@ -108,27 +108,41 @@ Bare force, unqualified lease, or missing ancestry proof is forbidden. Push fail
 
 ## Feature Cleanup
 
-Use only for delivery context `feature`. Recapture current delivery landing state before removing feature worktree/ref;
-stale approved SHA is insufficient:
+Use only for delivery context `feature`. Require clean listed worktrees, package branches proven ancestors of
+`feature/<feature>`, and inclusion proof by **either**:
+
+1. **Git ancestry proof** (direct `--no-ff`, FF, or merge-commit PR): recapture clean feature and landing
+   state (or freshly fetched `origin/<base>`) and prove `git merge-base --is-ancestor <feature-sha> <landing-or-origin/base>`.
+2. **Verified merged-PR proof** (squash/rebase/merge PR on GitHub/GHE): fresh `git fetch --prune origin`, then
+   fresh `gh pr view <PR_NUMBER> --repo "<HOST>/<OWNER>/<REPO>" --json state,baseRefName,headRefOid,mergeCommit`
+   proving `state == "MERGED"`, `baseRefName == <base>`, `headRefOid == <exact local feature/<feature> HEAD SHA>`,
+   and non-empty `mergeCommit.oid` is an ancestor of `origin/<base>`.
 
 ```bash
 set -euo pipefail
-FEATURE_WT="$PROJECT_ROOT/.worktrees/<feature>/merge"
-LANDING="$PROJECT_ROOT/.worktrees/<feature>/target-merge"
-test "$(git -C "$FEATURE_WT" rev-parse HEAD)" = "<approved-worktree-head>"
+FEATURE_WT="$PROJECT_ROOT/.worktrees/<feature>/merge"; FEATURE_SHA="$(git -C "$FEATURE_WT" rev-parse HEAD)"
+test "$FEATURE_SHA" = "<approved-local-ref-sha>"; test -z "$(git -C "$FEATURE_WT" status --porcelain)"
 test "$RECAPTURED_WORKTREE_STATE_CHECKSUM" = "<approved-worktree-state-checksum>"
-LANDING_HEAD="$(git -C "$LANDING" rev-parse HEAD)"
-test "$LANDING_HEAD" = "<approved-delivery-result-sha>"
-test "$RECAPTURED_LANDING_STATE_CHECKSUM" = "<approved-delivery-state-checksum>"
-git -C "$LANDING" merge-base --is-ancestor <approved-local-ref-sha> "$LANDING_HEAD"
+git -C "$PROJECT_ROOT" fetch --prune origin
+# Proof 1 (git ancestry) OR Proof 2 (verified merged-PR):
+if git -C "$PROJECT_ROOT" merge-base --is-ancestor "$FEATURE_SHA" "origin/<base>"; then
+  DEL_FLAG="-d"
+else
+  PR_JSON="$(gh pr view <PR_NUMBER> --repo "<HOST>/<OWNER>/<REPO>" --json state,baseRefName,headRefOid,mergeCommit)"
+  MERGE_OID="$(printf '%s' "$PR_JSON" | jq -er --arg b "<base>" --arg h "$FEATURE_SHA" \
+    'select(.state=="MERGED" and .baseRefName==$b and .headRefOid==$h) | .mergeCommit.oid | select(length>0)')"
+  git -C "$PROJECT_ROOT" merge-base --is-ancestor "$MERGE_OID" "origin/<base>"
+  DEL_FLAG="-D"  # ONLY after exact merged-PR proof succeeds (-d refuses squash-merged branches)
+fi
 cd "$PROJECT_ROOT"; git worktree remove "$FEATURE_WT"
-REF=refs/heads/feature/<feature>
-if git symbolic-ref -q "$REF"; then exit 1; fi
-git update-ref --no-deref -d "$REF" <approved-local-ref-sha>
-git worktree remove "$LANDING"
+git branch "$DEL_FLAG" "feature/<feature>"  # or CAS: git update-ref --no-deref -d refs/heads/feature/<feature> "$FEATURE_SHA"
 ```
 
-Temporary integration refs need their own direct-ref SHA/state binding. Remote deletion is separately approved.
+STOP if local `feature/<feature>` HEAD differs from `headRefOid` (unpushed commits), `origin/<base>` was not
+freshly fetched, any worktree is dirty, or a ref/worktree is unnamed. Remove temporary integration worktrees/refs
+with their own direct-ref SHA/state binding. Under the same approved exact contract listing, remote feature deletion
+skips if already deleted on merge (otherwise proves ancestry or `origin/feature/<feature> == headRefOid`), and
+`artifacts/<feature>` sidecar worktree/ref is eligible for safe removal below.
 
 ## Sidecar and Bugfix/Hotfix Cleanup
 

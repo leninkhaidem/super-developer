@@ -2,7 +2,7 @@
 
 ## Boundary
 
-Use only after the parent's Durability Gate selects an independently useful Slice. The parent supplies the
+Use only after the parent's Local Checkpoint Gate selects an independently useful Slice. The parent supplies the
 Slice-authority contract for paths, H3 IDs, interface contracts, approval, and control-plane rejection. This
 reference owns the capture shape; it does not require Slices for simple conversation.
 

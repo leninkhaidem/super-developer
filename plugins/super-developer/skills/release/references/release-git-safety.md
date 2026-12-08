@@ -138,48 +138,44 @@ normally only after every contracted action and other cleanup succeeds.
 
 ## Cleanup Safety
 
-Cleanup can run only for exact candidates named in the approved Release Contract.
-The contract should delete/remove eligible feature code and artifact sidecar candidates by default; keep only with a named blocker or explicit user request.
-Local feature branch/worktree cleanup requires the feature branch to be included in the target/base ref and the required target/base push to be complete.
-Artifact sidecar cleanup requires final target/base push sync, exact contract listing, and no active package/integration/review/audit work needing the sidecar.
-Keep a target/base worktree available until local branch deletion finishes.
+Cleanup runs only for exact candidates named in the approved Release Contract after target/base push sync
+(default delete/remove; keep only for a named blocker or explicit user request). Require clean candidate
+worktrees, package branches proven ancestors of `feature/<feature>`, and feature inclusion via **either**:
 
-For local cleanup:
+1. **Git ancestry proof** (`release --no-ff`, FF, or merge-commit PR): fresh `git fetch --prune origin`, then
+   `git merge-base --is-ancestor <feature-sha> origin/<base>` (delete local branch with `git branch -d`).
+2. **Verified merged-PR proof** (squash/rebase/merge PR on GitHub/GHE): fresh `git fetch --prune origin`, then
+   fresh `gh pr view <PR_NUMBER> --repo "<HOST>/<OWNER>/<REPO>" --json state,baseRefName,headRefOid,mergeCommit`
+   proves `state == "MERGED"`, `baseRefName == <base>`, `headRefOid == <exact local feature/<feature> HEAD SHA>`,
+   and non-empty `mergeCommit.oid` satisfies `git merge-base --is-ancestor <mergeCommit.oid> origin/<base>`.
+
+STOP if local `feature/<feature>` HEAD differs from `headRefOid` (unpushed commits), `origin/<base>` fetch
+was skipped, a worktree is dirty, a checked-out branch lacks a removable worktree, or a ref is unnamed.
+Use `git branch -D <feature-branch>` ONLY after the exact merged-PR proof above succeeds (since `-d` refuses
+squash-merged branches). Keep a target/base worktree available until local branch deletion finishes.
 
 ```bash
-git merge-base --is-ancestor <feature-branch> <base-branch-or-origin/base>
-git worktree list --porcelain
-git status --short  # in each candidate worktree
+# After inclusion proof (1 or 2) and clean `git status --short` in each listed worktree:
 git worktree remove <exact-worktree-path>
-git branch -d <feature-branch>
-git worktree remove <exact-temporary-target-worktree>
+git branch -d <feature-branch>  # git ancestry proof (use `git branch -D` ONLY after merged-PR proof)
+git worktree remove <exact-temporary-target-worktree>  # when applicable
 git update-ref --no-deref -d refs/heads/integrate/release-<name> <verified-result-sha>
 ```
 
-Stop on dirty worktrees, checked-out branches without removable worktrees, failed ancestry, or branch deletion refusal. Do not force-remove by default.
-Never delete unrelated branches/worktrees or sweep by namespace.
+Remote feature deletion (only when exact `origin/<feature-branch>` is named in the contract): after fresh
+fetch, skip if already deleted on merge; otherwise prove (1) `git merge-base --is-ancestor origin/<feature-branch> origin/<base>`
+or (2) verified merged-PR proof with `origin/<feature-branch> == headRefOid`, then run
+`git push origin --delete <feature-branch>`. If verification fails, keep it and report manual follow-up.
 
-For contracted artifact sidecar cleanup, run only the contract-listed subset:
+Contracted artifact sidecar cleanup (eligible after either inclusion proof + final base sync, exact contract
+listing, clean worktree, and no active work needing the sidecar; never merge `artifacts/<feature>` into `<base>`):
 
 ```bash
 git status --short  # in .worktrees/<feature>/artifacts before local removal
 git worktree remove .worktrees/<feature>/artifacts
 git branch -D artifacts/<feature>
-git push origin --delete artifacts/<feature>
+git push origin --delete artifacts/<feature>  # only if exact remote ref listed and present
 ```
 
-`artifacts/<feature>` is an orphan branch, so local `-D` is allowed only when that exact sidecar ref
-was listed in the approved Release Contract after final target/base push. Remote sidecar deletion is not
-ancestry-based; prove fresh remote state and exact contract listing instead. Never merge `artifacts/<feature>` into the base branch.
-
-Remote feature branch deletion is the default for feature releases, but allowed only when the exact
-`origin/<feature-branch>` ref is named in the contract.
-After base push and fresh fetch, prove inclusion before deleting:
-
-```bash
-git merge-base --is-ancestor origin/<feature-branch> origin/<base-branch>
-git push origin --delete <feature-branch>
-```
-
-If remote feature deletion verification fails, keep the remote branch and report it as remaining manual follow-up.
-If approved sidecar deletion fails, keep the remaining sidecar ref/worktree and report the blocker.
+If approved sidecar deletion fails, keep remaining sidecar refs/worktrees and report the blocker.
+Never force-remove dirty worktrees, delete unrelated refs, or sweep by namespace.

@@ -138,7 +138,7 @@ rejected, narrowed, contradicted, or left unimplemented. Unresolved conflicts ar
 conflict resolution to implementation agents.
 
 During Conceptualize authoring, Slice creates and H3 updates are normal capture checkpoints only after the
-Durability Gate selects Slice-backed capture and the update is faithful, additive, and non-narrowing. The agent owns
+Local Checkpoint Gate selects Slice-backed capture and the update is faithful, additive, and non-narrowing. The agent owns
 Slice completeness; the user owns product decisions. Pause for user input when ambiguity, risk acceptance,
 narrowing/removal/deferral, contradiction, or promotion of an unaccepted recommendation is required. Mechanical
 typo cleanup and formatting do not need user input.

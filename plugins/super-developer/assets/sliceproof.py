@@ -360,6 +360,18 @@ def cmd_validate_final(args: argparse.Namespace) -> dict[str, Any]:
         if not report_result.errors:
             validated_reports.append(package.report_path)
         errors.extend(report_result.errors)
+    spec_path = resolve_safe_path(
+        registry.root,
+        registry.data["spec_path"],
+        "spec_path",
+        expected_suffix=".md",
+        must_exist_file=True,
+        root_label="artifact root",
+    )
+    feature_report_rel, feature_report_errors = validate_feature_verification_report(registry, spec_path)
+    if not feature_report_errors and feature_report_rel is not None:
+        validated_reports.append(feature_report_rel)
+    errors.extend(feature_report_errors)
     if errors:
         raise SliceproofError(errors, advisories)
     return {
@@ -558,18 +570,39 @@ def validate_acceptance_items(items: list[str], label: str, *, require_executabl
     return errors
 
 
-def validate_spec_acceptance(spec_path: Path) -> list[str]:
+def validate_spec_markdown(spec_path: Path) -> list[str]:
     try:
         text = read_text_file(spec_path, f"SPEC {spec_path}")
     except SliceproofError as exc:
         return exc.errors
     sections = split_h2_sections(text)
+    errors: list[str] = []
+    if "Trust Context" not in sections:
+        errors.append(f"{spec_path}: missing required section ## Trust Context")
+    else:
+        trust_body = HTML_COMMENT_RE.sub("", sections["Trust Context"]).strip()
+        if not trust_body or is_placeholder_text(trust_body):
+            errors.append(f"{spec_path}: ## Trust Context must be non-empty")
     if "Acceptance" not in sections:
-        return [f"{spec_path}: missing required section ## Acceptance"]
-    items = parse_bullets(sections["Acceptance"], unwrap_path=False)
-    if not items:
-        return [f"{spec_path}: ## Acceptance must list at least one feature-level acceptance item"]
-    return validate_acceptance_items(items, f"{spec_path}: ## Acceptance", require_executable=False)
+        errors.append(f"{spec_path}: missing required section ## Acceptance")
+    else:
+        items = parse_bullets(sections["Acceptance"], unwrap_path=False)
+        if not items:
+            errors.append(f"{spec_path}: ## Acceptance must list at least one feature-level acceptance item")
+        else:
+            errors.extend(validate_acceptance_items(items, f"{spec_path}: ## Acceptance", require_executable=False))
+    return errors
+
+
+def parse_spec_acceptance_ids(spec_path: Path) -> list[str]:
+    sections = split_h2_sections(read_text_file(spec_path, f"SPEC {spec_path}"))
+    items = parse_bullets(sections.get("Acceptance", ""), unwrap_path=False)
+    ids: list[str] = []
+    for item in items:
+        item_id = acceptance_item_id(item)
+        if item_id is not None:
+            ids.append(item_id)
+    return ids
 
 
 def validate_registry(registry: Registry) -> list[str]:
@@ -602,7 +635,7 @@ def validate_registry(registry: Registry) -> list[str]:
         except SliceproofError as exc:
             errors.extend(exc.errors)
         else:
-            errors.extend(validate_spec_acceptance(spec_resolved))
+            errors.extend(validate_spec_markdown(spec_resolved))
 
     authoritative = data.get("authoritative_slices")
     if not isinstance(authoritative, list):
@@ -865,6 +898,14 @@ def validate_package_markdown(registry: Registry, package: RegistryPackage, pack
                     errors.append(
                         f"{package.path}: {kind} assigned H3 '{slice_id}' not found in Slice '{ref.path}' (not found as H3)"
                     )
+    for slice_id in dict.fromkeys(package_md.must_satisfy_ids):
+        if not SLICE_ID_RE.fullmatch(slice_id):
+            continue
+        pattern = re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(slice_id)}(?![A-Za-z0-9_-])")
+        if not any(pattern.search(item) for item in package_md.acceptance_checklist):
+            errors.append(
+                f"{package.path}: must_satisfy Slice ID {slice_id!r} is not referenced by any ## Acceptance Checklist item"
+            )
     return errors
 
 
@@ -1268,6 +1309,61 @@ def validate_report_markdown(
         errors.extend(validate_plan_gaps_section(report_path, plan_gaps_body))
 
     return ReportValidationResult(errors, [])
+
+
+def validate_feature_verification_report(registry: Registry, spec_path: Path) -> tuple[str | None, list[str]]:
+    """Verify .tasks/<feature>/reports/feature-verification.md records PASS for every local SPEC ## Acceptance item.
+
+    Only local SPEC ## Acceptance IDs are validated; ## Live Verification may be omitted or record 'not run'.
+    """
+    report_rel = f".tasks/{registry.feature}/reports/feature-verification.md"
+    label = "feature verification report"
+    try:
+        reject_existing_symlink_at_unresolved_path(
+            registry.root,
+            report_rel,
+            label,
+            error_message=f"{label}: refusing symlink-escaped report: {report_rel}",
+        )
+        report_path = resolve_safe_path(
+            registry.root,
+            report_rel,
+            label,
+            expected_suffix="feature-verification.md",
+            must_exist_file=True,
+            root_label="artifact root",
+        )
+    except SliceproofError as exc:
+        return None, exc.errors
+
+    text = read_text_file(report_path, f"{label} {report_path}")
+    if not text.strip():
+        return None, [f"{report_path}: feature verification report must be non-empty"]
+
+    sections = split_h2_sections(text)
+    if "Acceptance" not in sections:
+        return None, [f"{report_path}: missing required section ## Acceptance"]
+
+    results = parse_report_checklist_results(HTML_COMMENT_RE.sub("", strip_fenced_blocks(sections["Acceptance"])))
+    errors: list[str] = []
+    for item_id in parse_spec_acceptance_ids(spec_path):
+        if item_id not in results:
+            errors.append(f"{report_path}: ## Acceptance is missing local SPEC item {item_id}")
+            continue
+        result_value, evidence = results[item_id]
+        if result_value.lower() != "pass":
+            errors.append(f"{report_path}: local Acceptance item {item_id} result must be PASS (found {result_value!r})")
+            continue
+        pointer = extract_pointer_text(evidence)
+        if is_placeholder_text(evidence) or is_placeholder_text(pointer):
+            errors.append(f"{report_path}: local Acceptance item {item_id} is marked PASS without evidence")
+            continue
+        if looks_like_path_pointer(pointer):
+            try:
+                resolve_result_pointer(registry, pointer, f"{report_path}: local Acceptance item {item_id} pointer")
+            except SliceproofError as exc:
+                errors.extend(exc.errors)
+    return (None if errors else report_rel), errors
 
 
 def render_report_skeleton(package: RegistryPackage, package_md: PackageMarkdown) -> str:

@@ -19,6 +19,8 @@ Owns the one approval packet for a release attempt. Load before the first releas
 - Default cleanup is delete/remove. List `keep` only for a hard blocker or explicit user keep request.
 - Sidecar cleanup is separate from deliverable feature cleanup but defaults to exact
   removal/deletion when eligible; never merge `artifacts/<feature>` into the base branch.
+- Surface live-test status from `.tasks/<feature>/reports/feature-verification.md` when present
+  directly inside the Release Contract (`Live tests: ...`) with no extra release gate.
 
 ## Required Fields
 
@@ -35,6 +37,8 @@ Base branch:
 
 Feature branch:
 - <feature-branch or none>
+
+Live tests: passed (<SHA>) | not run | blocked | failed | n/a
 
 Default cleanup policy:
 - Delete/remove all eligible exact feature branch/worktree and artifact sidecar candidates after post-push sync.
@@ -83,8 +87,8 @@ Artifact sidecar:
 - Cleanup disposition: <default remove local worktree | delete local ref | delete remote ref | keep because ...; exact list>
 
 Cleanup candidates:
-- Delete local feature branch: <feature-branch by default after ancestry proof, or keep because ...>
-- Delete remote feature branch: <origin/<feature-branch> by default after remote inclusion proof, or keep because ...>
+- Delete local feature branch: <feature-branch by default after git-ancestry or verified merged-PR proof, or keep because ...>
+- Delete remote feature branch: <origin/<feature-branch> by default after inclusion proof (skip if already deleted on merge), or keep because ...>
 - Remove local code worktree(s): <exact clean paths by default, or keep because ...>
 - Remove temporary integration ref/worktree last: <exact names, or not applicable; retain on any failure>
 - Remove local artifact worktree: <.worktrees/<feature>/artifacts by default when clean, or keep because ...>
@@ -119,7 +123,7 @@ When a remote feature branch exists and is not hard-blocked or explicitly kept:
 
 ```md
 Remote feature branch cleanup:
-- Delete `origin/<feature-branch>` after `<base-branch>` is pushed and fresh remote inclusion verification passes.
+- Delete `origin/<feature-branch>` after `<base-branch>` is pushed and fresh inclusion verification passes (skip if already deleted on merge).
 - If verification fails, keep `origin/<feature-branch>` and stop cleanup.
 ```
 

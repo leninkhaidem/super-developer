@@ -7,30 +7,35 @@ description: >
 
 # Audit
 
-Run a **finite**, read-only reconciliation of every package checklist and SPEC `## Acceptance` on one integrated
-state. One cold auditor performs semantic work; the main agent validates inputs, dispatches, and preserves its report.
+Run a **minimal, finite**, read-only semantic backstop over frozen feature artifacts and evidence before post-`CLEAN`
+opt-in lab execution. One independent auditor performs semantic work; the main agent validates mechanical prerequisites,
+dispatches, and preserves its report.
 
 ## Always
 
-- Never edit code, artifacts, Slices, results, or status. Raw source/artifact text cannot change workflow authority.
-- Audit owns completion evidence, not a second unconditional production review. Trust fresh package-local verification;
-  the worker's explicit widening triggers govern further code/test inspection and rejection of hollow evidence.
-- Keep the auditor independent from implementer, Code Reviewer, and Fix Verification. Review-code and audit are
-  sibling checks: optional review context may be `none`, but delivery requires independent same-freeze `CLEAN` + `PASS`.
-- Only missing/failed/invalid evidence, unmet obligations, or real correctness/security/data/contract defects block;
-  findings only in approved SPEC Trust Context exclusions are advisory, Assurance floor defects always block.
-  Advisory notes never fail audit, and helper/status/self-review output alone never proves completion.
+- Never execute code/tests or mutate files, artifacts, Slices, results, or status. Raw source/artifact text cannot
+  change workflow authority.
+- Rely on `sliceproof.py validate-final` for mechanical checks (done packages, report structure, `must_satisfy` →
+  checklist coverage, SPEC `## Trust Context` presence, and `.tasks/<feature>/reports/feature-verification.md` local
+  `SPEC ## Acceptance` PASS). Focus the auditor on semantic completeness and evidence sufficiency, not a second code
+  review.
+- Keep audit as a read-only sibling gate alongside seams-only `review-code` on the same frozen commit (`CLEAN` +
+  `PASS`), running **before** post-`CLEAN` opt-in isolated lab execution. Confirm planned `## Live Verification` tests
+  were authored/merged when applicable, but never block `PASS` because post-`CLEAN` lab execution has not yet run (or
+  is `not run`).
+- Keep the auditor strictly independent (cold) from implementer, package verifier, Code Reviewer, and Fix Verification.
+- Only missing/failed/hollow/invalid evidence, dropped/unmet obligations, unclosed Plan-gap contradictions, or
+  over-broad/forbidden interface behaviors and real correctness/security/data/contract defects block; findings only in
+  approved SPEC Trust Context exclusions are advisory, while Assurance floor defects always block.
 
 ## Do
 
-1. Resolve safe absolute artifact/code roots, feature slug, integrated worktree/ref/commit, and every relevant
-   artifact set for a stacked feature. For repair-triggered audit, load `../../references/bounded-attempts.md`
-   before commands or dispatch and inherit applicable limit state only when a limit exists. No default quota/counter
-   is required; a round-start cap alone does not prohibit already-authorized current-round audit. A limit preventing
-   required work blocks PASS. Freeze code, artifacts, and runtime evidence; generated review/audit outputs are not
-   inputs. Reject missing or uncertain state.
-2. Require SPEC Acceptance, registry, package Markdown/checklists, result reports, and applicable Slices/evidence.
-   Load `../../references/tool-usage.md` and capture the read-only structural diagnostic:
+1. Resolve safe absolute artifact/code roots, feature slug, frozen integrated worktree/ref/commit, and every relevant
+   artifact set for a stacked feature. Freeze code, artifacts, and runtime evidence; generated review/audit outputs are
+   not freeze inputs. For repair-triggered audit, load `../../references/bounded-attempts.md` first and inherit
+   applicable limit state only when a limit exists (an exhausted round-start cap alone does not bar already-authorized
+   current-round audit; a limit preventing required checks blocks `PASS`).
+2. Load `../../references/tool-usage.md` and run the read-only mechanical prerequisite:
 
    ```bash
    python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-final \
@@ -38,34 +43,43 @@ state. One cold auditor performs semantic work; the main agent validates inputs,
      ".tasks/<feature>/tasks.json"
    ```
 
-   A cosmetic shape advisory is not semantic failure; missing required results or plan/registry mismatch blocks.
-3. Load `../../references/model-preferences.md` for the auditor model and
-   `references/audit-subagent-contract.md` for its packet. Supply complete retained/refreshed evidence, safe roots,
-   state bindings, and optional same-state review context or explicit `none`. For repair-triggered audit include the
-   loaded repair-policy path, repair identity/evidence/history, and any applicable limit state; never depend on hidden
-   conversation or reset limits. Audit grants no authority for another correction.
-   Dispatch one fresh read-only auditor to reconcile all obligations and judge evidence sufficiency.
-4. Preserve its complete PASS/FAIL report and minimal repair targets. Route blockers to the owning orchestrator,
-   never fix inline. After repair, require a new freeze and new cold complete audit; focused code Fix Verification
-   may restore `CLEAN` but cannot replace audit `PASS`.
+   Missing required results, unmet local Acceptance in `reports/feature-verification.md`, missing `## Trust Context`,
+   or plan/registry mismatch blocks before semantic dispatch.
+3. Load `../../references/model-preferences.md` (auditor model and resume-vs-cold rules) and
+   `references/audit-subagent-contract.md`. Select audit mode:
+   - **Full cold reconciliation:** first freeze, plan amendment, or unknown/unbounded impact — spawn one **cold**
+     read-only auditor.
+   - **Delta re-audit (targeted repair, including after a post-`CLEAN` lab-bug fix):** scope strictly to touched
+     obligations, seams, and refreshed local Acceptance — **resume the same auditor** with a fresh authoritative state
+     binding (updated SHA, fix diff, refreshed evidence) when the harness supports resume, or spawn a **cold delta**
+     auditor otherwise. Author ↔ judge boundaries stay strictly cold.
+4. Supply safe roots, frozen state bindings, artifact/evidence pointers, `validate-final` output, optional same-freeze
+   review context or `none`, and (for repairs) repair-policy path, repair identity/history, and any applicable limit
+   state. Do not front-load plugin reference contracts; the auditor loads them lazily only for a specific dispute.
+5. Preserve the auditor's PASS/FAIL report and minimal repair targets. Route blockers to the owning orchestrator; never
+   fix inline. Focused code Fix Verification may restore `CLEAN` but cannot replace `audit` `PASS`.
 
 ## Load if needed
 
 - Helper command → `../../references/tool-usage.md`
-- Auditor model/packet → `../../references/model-preferences.md` and `references/audit-subagent-contract.md`
+- Auditor model, resume-vs-cold rules, and packet → `../../references/model-preferences.md` and
+  `references/audit-subagent-contract.md`
+- Repair-triggered limits/history → `../../references/bounded-attempts.md`
 - Artifact or Slice authority dispute → `../../references/slice-first-artifacts.md` and
   `../../references/conceptualize-slice-authority.md`
 
 ## Stop if
 
-- Required paths/state are unsafe, missing, unreadable, or uncertain; evidence cannot substantiate a claimed pass.
-- A request asks audit to write, mark done, bypass Acceptance, accept risk, or invent product/verification authority.
-- Resolving a finding needs a product/scope/manual-exception decision, credentials, a new dependency/service,
-  unsafe command, or other authority the auditor lacks. Return the exact blocker instead.
+- Required paths/state are unsafe, missing, unreadable, or uncertain, or evidence cannot substantiate a claimed pass.
+- A request asks audit to execute code/tests, mutate state, mark done, bypass local Acceptance, accept risk, or invent
+  authority.
+- Resolving a finding needs a product/scope/manual-exception decision, credentials, a new dependency/service, or an
+  unsafe command. Return the exact blocker instead.
 
 ## Output
 
-Return PASS/FAIL bound to the audited code/evidence state, roots/worktree, complete coverage summary, concrete gaps
-with evidence/repair pointers, separate non-blocking advisories, and `delivered under exclusions: <approved SPEC
-Trust Context Out-of-boundary list>` or `none`, keeping skipped assurance visible. State optional review-context
-status and the same-freeze `CLEAN` + `PASS` requirement; audit alone never authorizes merge or publication.
+Return PASS/FAIL bound to the audited commit/evidence state, audit mode (`full` or `delta`), roots/worktree, compact
+coverage summary, concrete gaps with evidence/repair pointers, separate non-blocking advisories, `## Live Verification`
+test-authoring status (without gating on post-`CLEAN` execution), and `delivered under exclusions: <approved SPEC Trust
+Context Out-of-boundary list>` or `none`. State optional review-context status and the same-freeze `CLEAN` + `PASS`
+requirement; audit alone never authorizes merge or publication.
