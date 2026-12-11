@@ -6,6 +6,20 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.12.1] - 2026-12-11
+
+### Changed
+- Made `work-packages.md` the single canonical rule for targeted per-WP checks across both `## Acceptance Checklist`
+  and `## Verification Expectations`: planners now batch broad or full-suite local checks (full regression suites,
+  repo-wide typecheck, lint, and generated-contract runs) once in `SPEC.md ## Acceptance` (run mandatorily at final
+  integration before `review-code` and `audit`) rather than placing them in individual work packages, unless package
+  `Notes` or cited testing/reference docs document that the command is cheap by convention or is the only credible
+  package confirmation.
+- Wired `review-plan` to flag any unjustified broad or full-suite command in any work package's Acceptance Checklist
+  or Verification Expectations as **`CRITICAL`** (with avoidable material wall-clock gate cost explicitly recognized
+  under `CRITICAL` severity), and aligned `SPEC.md ## Acceptance` guidance across planning and review templates to
+  allow batched broad/full-suite local checks run once at final integration.
+
 ## [v2.12.0] - 2026-12-11
 
 ### Added
