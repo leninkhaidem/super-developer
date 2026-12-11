@@ -49,7 +49,8 @@ Check whether:
 - packages with materially unresolved execution feasibility identify repo-backed command/harness/contract/fixture
   sources, environment/data preconditions, isolation and cleanup, cost class, the smallest credible bounded
   probe or broad-only justification, broad-check placement, testing-authority provenance, and an
-  empirical-evidence/replan trigger; cost or breadth alone does not trigger a profile;
+  empirical-evidence/replan trigger; cost or breadth alone does not trigger a profile (per-WP broad-check placement
+  is checked in Pass 2);
 - unresolved static feasibility is a plan finding; material behavior still unobserved after repository/official
   evidence requires an `empirical_evidence_needed` finding for orchestrator-owned conditional routing, never
   implementation-time guessing or reviewer dispatch;
@@ -67,8 +68,9 @@ include unfinished required QA in the next cold packet. Deferral is not complete
 
 Check whether:
 
-- `SPEC.md` records requirements, constraints, non-goals, Slice inventory, accepted deferrals, and fast,
-  local/hermetic `## Acceptance` without burying package assignment or conflating post-`CLEAN` live/lab runs;
+- `SPEC.md` records requirements, constraints, non-goals, Slice inventory, accepted deferrals, and local/hermetic
+  `## Acceptance` (fast, plus batched broad/full-suite local checks run once when applicable) without burying package
+  assignment or conflating post-`CLEAN` live/lab runs;
 - when cross-WP seams or live-app behavior apply, `SPEC.md` includes optional `## Live Verification` (omitted or
   `n/a` for pure libraries/hermetic work) using environment-agnostic logical profile keys per
   `docs/testing/workflow.md` (no hardcoded URLs, hosts, ports, or credentials), explicitly includes affected
@@ -94,6 +96,10 @@ Check whether:
   and re-run during `implement` via always-on lightweight per-WP verification (WP-local correctness, security,
   data-loss, contract-break, hollow-test checks, and material implementation efficiency). Still reject hollow
   strategies (e.g. grepping prose to prove runtime behavior);
+- per-WP `## Acceptance Checklist` and `## Verification Expectations` commands follow `work-packages.md`'s targeted
+  rule; flag any unjustified broad/full-suite command (full regression, repo-wide typecheck/lint/contract run) in any
+  WP as **`CRITICAL`** and route it once to `SPEC.md ## Acceptance`, unless package `Notes` (or cited
+  `docs/testing/workflow.md` / `SPEC.md ## Code References`) documents it as cheap or the only credible confirmation;
 - Slice `Forbidden behaviors` items additionally state `rejects:` naming the counterfeit their check fails against;
   require this field only for those clauses;
 - each behavioral rule has one owner (Slice H3, `SPEC.md`, or package-internal `WP*.md`), cited by ID downstream.

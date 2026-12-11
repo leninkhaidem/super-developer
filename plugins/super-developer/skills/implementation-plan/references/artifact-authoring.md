@@ -66,6 +66,7 @@ Apply to feature Acceptance and package checklists:
   itself the requirement). Concrete test coverage, row mapping, and non-weakening are checked against the package
   diff and re-run output during `implement` via always-on lightweight per-WP verification covering WP-local
   correctness, security, data-loss, contract-break, hollow-test checks, and material implementation efficiency).
+- Keep per-WP checklists and expectations targeted per `work-packages.md`.
 - For each behavioral claim, identify a plausible wrong implementation and confirm the check *strategy* would reject
   it using the existing expected-result/failure description; no extra per-item field is required. A hollow strategy
   (such as grepping source prose to claim runtime behavior) is inadequate evidence.

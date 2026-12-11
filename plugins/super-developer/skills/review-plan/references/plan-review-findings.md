@@ -42,7 +42,7 @@ Rules:
 ## Severity
 
 - `BLOCKER`: must resolve before implementation. The plan is incoherent, contradictory, unsafe, unverifiable, missing required approval, missing result-report expectation wiring, or leaves a material obligation unassigned.
-- `CRITICAL`: resolve or explicitly approve/dismiss before finalizing. Risk is high but the plan can be made coherent with a clear decision.
+- `CRITICAL`: resolve or explicitly approve/dismiss before finalizing. Risk is high (or avoidable material wall-clock gate cost such as unjustified broad/full-suite per-WP checks) and the plan can be made coherent with a clear decision.
 - `SUGGESTION`: non-blocking simplification or clarity improvement. Do not pad reviews with low-value suggestions.
 
 ## Target Locators

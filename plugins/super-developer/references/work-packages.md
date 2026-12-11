@@ -111,7 +111,12 @@ Rules:
 - Planner seeds do not limit per-WP verifier discovery; the always-on per-WP verifier inspects package scope,
   assigned Slices, changed code/diff, tests, expectations, and known failure modes for blocking findings.
 - Do not create a second command ledger in the registry.
-- Batch broad or expensive full-suite, generated-contract, typecheck, or lint commands at integration/final gates unless they are cheap by project convention or the only credible package confirmation.
+- Keep per-WP `## Acceptance Checklist` and `## Verification Expectations` commands **targeted** (affected test
+  modules/files plus directly affected guardrail/contract tests). Batch broad/full-suite local checks (full
+  regression suites, repo-wide typecheck, lint, or generated-contract runs) once in `SPEC.md ## Acceptance` (final
+  integration) rather than placing them in any WP, unless package `Notes` (or a cited `docs/testing/workflow.md` /
+  `SPEC.md ## Code References` entry) documents that the command is cheap by convention or is the only credible
+  package confirmation.
 - When runtime cost or uncertainty leaves material execution feasibility unresolved, record in existing package
   `Notes` or verification expectations:
   authoritative command/harness/contract/fixture sources, preconditions and cleanup, cost class, the smallest

@@ -59,7 +59,8 @@ Confirm that it:
   (Slice-owned rules cited by ID without paraphrasing, multi-condition/stateful SPEC rules in compact ≤5-col
   qualified row-ID tables `<OWNER-ID>.R<n>` + `<OWNER-ID>.INV-<n>`, row IDs never renumbered or reused, external schemas
   path-referenced rather than inlined);
-- has non-empty `## Acceptance` covering fast, local/hermetic integrated outcomes verified before `review-code
+- has non-empty `## Acceptance` covering local/hermetic integrated outcomes (fast, plus batched broad/full-suite
+  local checks run once when applicable) verified before `review-code
   CLEAN + minimal audit PASS` (recorded in `.tasks/<feature>/reports/feature-verification.md`) without mechanically
   copying all package cases. Reused package checks actually prove those integrated outcomes. Checks satisfy
   Acceptance Design and reject plausible wrong behavior, rather than merely execute successfully. Non-executable
@@ -93,7 +94,8 @@ For every package, confirm:
   Cases for one claim may share an item; unrelated chained outcomes fail. Duplicate outcomes and
   implementation-detail-only obligations were removed without losing distinct failure coverage. The check strategy
   would reject a plausible wrong implementation. A forbidden-behavior item includes `rejects:` naming that
-  counterfeit;
+  counterfeit. Per-WP `## Acceptance Checklist` and `## Verification Expectations` commands follow
+  `work-packages.md`'s targeted rule (no unjustified broad/full-suite command in any WP);
 - structural/wording checks claim only the artifact properties they inspect, never runtime or agent behavior by
   proxy. Broader claims have representative behavioral/scenario evidence or an explicitly approved manual check;
   no weak executable substitute hides missing automation;

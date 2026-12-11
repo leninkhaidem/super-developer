@@ -40,11 +40,13 @@ rules, cite the Slice H3 ID without restating.
 - REQ-1: When <trigger>, <system> shall <observable outcome>.
 
 ## Acceptance
-Fast, local/hermetic feature-level checks proving the integrated feature works before `review-code CLEAN +
-minimal audit PASS` (recorded in `.tasks/<feature>/reports/feature-verification.md`).
-Select distinct integrated outcomes rather than mechanically copying package items or individual test cases.
-Reuse a package check when it proves the integrated outcome; supporting cases stay in referenced tests/scenarios.
-Retain every required feature-level behavior and risk.
+Local/hermetic feature-level checks (fast, plus batched broad/full-suite local checks run once when applicable)
+proving the integrated feature works before `review-code CLEAN + minimal audit PASS` (recorded in
+`.tasks/<feature>/reports/feature-verification.md`).
+Select distinct integrated outcomes—batching local broad/full-suite checks once here per `work-packages.md` rather
+than placing them in any WP—without mechanically copying package items or individual test cases. Reuse a package
+check when it proves the integrated outcome; supporting cases stay in referenced tests/scenarios. Retain every
+required feature-level behavior and risk.
 **Executable-by-default:** each item is a runnable local check (command, test id, or observable output). An item
 that genuinely cannot be automated is allowed only as an explicit human-approved manual-verification exception,
 marked `manual (approved)`, and is surfaced for approval at plan review.
@@ -83,7 +85,7 @@ User-approved exclusions, deferred items, or boundaries. Include approval proven
   table row IDs (`<OWNER-ID>.R<n>`), and reference existing OpenAPI/JSON Schema files by path (for a new schema not
   yet created, name its planned path and key contract fields instead of inlining a full fenced schema block).
 - Do not invent product behavior, architecture, performance targets, security rules, compatibility constraints, or success criteria to make the spec feel complete.
-- Every `## Acceptance` item is a fast, local/hermetic executable check unless it carries an explicit human-approved `manual (approved)` exception; never leave a feature-level outcome unverifiable and silent.
+- Every `## Acceptance` item is a local/hermetic executable check (fast, plus batched broad/full-suite local checks run once when applicable) unless it carries an explicit human-approved `manual (approved)` exception; never leave a feature-level outcome unverifiable and silent.
 - `## Live Verification` is optional (omitted or `n/a` for pure libraries/hermetic changes). When applicable, it must reference logical profile keys per `docs/testing/workflow.md` (never hardcoded URLs, hosts, ports, or credentials) and include affected existing regression suites/tags whenever touching prior implementations.
 - `## Trust Context` is required and follows `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/trust-context.md` for
   exclusion effect, the Assurance floor, capture (ask once, never infer), the strictest default, and
