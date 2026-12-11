@@ -6,6 +6,40 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.12.0] - 2026-12-11
+
+### Added
+- Added a `sliceproof.py validate-slice` subcommand to validate Conceptualize Slice Markdown files on write,
+  failing immediately with actionable fix hints when `## Shared Understanding` is missing or misnamed (including
+  near-match headings), when H3 IDs have leading numbering or invalid separators, when duplicate H3 IDs appear, or
+  when zero valid H3 IDs parse.
+- Added non-blocking `validate-plan` advisories reporting authoritative Slices not assigned to any work package,
+  unreferenced Slice H3 IDs not listed under `SPEC.md ## Out of Scope`, and ID-shaped H3 headings placed outside
+  `## Shared Understanding`.
+- Added concrete auto-slicing and incremental local-checkpoint triggers to `conceptualize`: narrow single-concern
+  features stay Index-only, while features hitting two or more subsystems/domains/waves, five or more settled
+  commitments, or a standalone interface contract/rule table automatically decompose into validated `slices/*.md`
+  files committed locally as each topic settles, capturing discovered repository files, symbols, and guardrail
+  tests in `## Source References`.
+- Added an identifier-based pre-draft guardrail and contract-test reconnaissance rule to `implementation-plan` and
+  `review-plan` so planners check existing tests (including colocated test suites), lint/architecture configs, CI
+  hooks, and schemas for touched tables, config keys, routes, decorators, and modules before locking scope.
+
+### Changed
+- Unified the `review-plan` Wave 1 pre-screen and Triage escalation risk surfaces into one consistent trigger list
+  (adding database triggers/constraints, destructive or bulk mutations, rollback/idempotency, concurrency/locking,
+  and verifier/result-report risks) and required an explicit recorded `security_prescreen` decision passed to
+  reviewers and surfaced in output so parallel security review fires reliably on Round 1.
+- Streamlined cold-planner onboarding by guiding planners to batch-read active contracts in parallel, start code
+  inspection from `## Source References` captured during conceptualization, and removing duplicated registry and
+  mechanical check prose from `artifact-authoring.md` and `validation-checklist.md`.
+
+### Fixed
+- Fixed a silent false-pass in `sliceproof.py validate-plan` where unassigned authoritative Slices with malformed
+  headings or zero parsed H3 IDs previously passed validation without errors or advisories, while scoping strict
+  Slice grammar checks to `validate-slice` and `validate-plan` so in-flight package and final checks remain
+  backwards-compatible.
+
 ## [v2.11.0] - 2026-12-08
 
 ### Added
