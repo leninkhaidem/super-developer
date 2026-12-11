@@ -12,8 +12,12 @@ The Plan Reviewer/Triage may request the extra reviewer with this first line:
 ESCALATE: security-failure-mode — <file-backed reason>
 ```
 
-Use this only for a distinct security, privacy, safety, destructive-action, persistence, migration, rollback,
-concurrency, external-input, verifier, or result-report risk surface. If escalation is the only issue, return only the escalation line. Do not return `NONE` when escalation is needed.
+Use this only as a backstop when Wave 1 did not already dispatch Security/Failure-Mode and file-backed evidence
+shows a missed risk surface from the shared trigger list: auth/RBAC/permissions, credentials/secrets, sensitive
+data/privacy, crypto, external integrations, persistence/migrations/DB triggers or constraints, destructive or bulk
+mutations, rollback/idempotency, concurrency/locking, untrusted input, paths/files, subprocess/shell,
+deserialization, or verifier/result-report risk. If escalation is the only issue, return only the escalation line.
+Do not return `NONE` when escalation is needed.
 
 ## Finding Shape
 

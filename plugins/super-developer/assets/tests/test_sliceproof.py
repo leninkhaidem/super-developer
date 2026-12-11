@@ -1668,6 +1668,235 @@ class SliceproofTests(unittest.TestCase):
                 self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
                 self.assertIn(expected, "\n".join(json.loads(result.stderr)["errors"]))
 
+    def test_validate_slice_accepts_canonical_slice_and_supports_artifact_root(self) -> None:
+        result = self.fixture.run("validate-slice", str(self.fixture.slice_path))
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        data = json.loads(result.stdout)
+        self.assertTrue(data["ok"])
+        self.assertEqual("validate-slice", data["command"])
+        self.assertTrue(data["mechanical_only"])
+        self.assertEqual(
+            [
+                "HELPER-PLAN-001",
+                "HELPER-PROOF-002",
+                "HELPER-CONTEXT-003",
+                "HELPER-PIPE-004",
+                "HELPER-INTERFACE-005",
+            ],
+            data["h3_ids"],
+        )
+        self.assertEqual(5, data["h3_count"])
+
+        sep = SliceproofFixture(separate_roots=True)
+        try:
+            sep_result = sep.run(
+                "validate-slice",
+                "--artifact-root",
+                str(sep.artifact_root),
+                ".planning/fixture/slices/helper.md",
+            )
+            self.assertEqual(0, sep_result.returncode, sep_result.stdout + sep_result.stderr)
+            self.assertEqual(5, json.loads(sep_result.stdout)["h3_count"])
+        finally:
+            sep.cleanup()
+
+    def test_validate_slice_rejects_malformed_headings_duplicates_and_empty_slices(self) -> None:
+        cases = [
+            (
+                "near-match H2",
+                "# Slice: Wave 2\n\n## Shared Understanding & Detailed Recon\n### `DISC-001` — Discovery\n",
+                "rename to '## Shared Understanding'",
+            ),
+            (
+                "missing Shared Understanding",
+                "# Slice: Wave 2\n\n## Notes\n### `DISC-001` — Discovery\n",
+                "missing required '## Shared Understanding' section",
+            ),
+            (
+                "numbered H3",
+                "# Slice: Wave 2\n\n## Shared Understanding\n### 1. `DISC-001` — Discovery\n",
+                "remove leading numbering",
+            ),
+            (
+                "colon separator H3",
+                "# Slice: Wave 2\n\n## Shared Understanding\n### `DISC-001`: Discovery\n",
+                "use em-dash '—' or hyphen '-'",
+            ),
+            (
+                "en-dash separator H3",
+                "# Slice: Wave 2\n\n## Shared Understanding\n### `DISC-001` – Discovery\n",
+                "use em-dash '—' or hyphen '-'",
+            ),
+            (
+                "zero H3 IDs",
+                "# Slice: Wave 2\n\n## Shared Understanding\nJust prose without any H3 IDs.\n",
+                "yielded 0 parsed H3 IDs",
+            ),
+            (
+                "duplicate H3 ID",
+                "# Slice: Wave 2\n\n## Shared Understanding\n### `DISC-001` — First\n### `DISC-001` — Second\n",
+                "duplicate H3 ID 'DISC-001'",
+            ),
+            (
+                "exact plus near-match H2",
+                "# Slice: Wave 2\n\n## Shared Understanding\n### `DISC-001` — First\n\n## Shared Understanding (Wave 2)\n### `DISC-002` — Second\n",
+                "unexpected near-match H2 '## Shared Understanding (Wave 2)'",
+            ),
+            (
+                "indented numbered H3",
+                "# Slice: Wave 2\n\n## Shared Understanding\n  ### 1. `DISC-001` — Indented numbered\n",
+                "remove leading numbering",
+            ),
+        ]
+        for name, content, expected_error in cases:
+            with self.subTest(case=name):
+                bad_slice = self.fixture.slice_path.parent / "bad.md"
+                bad_slice.write_text(content, encoding="utf-8")
+                result = self.fixture.run("validate-slice", str(bad_slice))
+                self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+                payload = json.loads(result.stderr)
+                self.assertFalse(payload["ok"])
+                self.assertIn(expected_error, "\n".join(payload["errors"]))
+
+        indented_valid = self.fixture.slice_path.parent / "indented.md"
+        indented_valid.write_text(
+            "# Slice: Indented\n\n## Shared Understanding\n  ### `DISC-001` — Indented valid\n",
+            encoding="utf-8",
+        )
+        indented_ok = self.fixture.run("validate-slice", str(indented_valid))
+        self.assertEqual(0, indented_ok.returncode, indented_ok.stdout + indented_ok.stderr)
+        self.assertEqual(["DISC-001"], json.loads(indented_ok.stdout)["h3_ids"])
+
+        escape = self.fixture.run("validate-slice", "--artifact-root", str(self.fixture.artifact_root), "../outside.md")
+        self.assertNotEqual(0, escape.returncode)
+        self.assertIn("escapes artifact root", "\n".join(json.loads(escape.stderr)["errors"]))
+
+        outside_target = self.fixture.artifact_root.parent / "outside-slice.md"
+        outside_target.write_text("# Slice\n\n## Shared Understanding\n### `DISC-001` — Outside\n", encoding="utf-8")
+        symlink_slice = self.fixture.slice_path.parent / "escape-link.md"
+        symlink_slice.symlink_to(outside_target)
+        try:
+            sym_escape = self.fixture.run(
+                "validate-slice",
+                "--artifact-root",
+                str(self.fixture.artifact_root),
+                ".planning/fixture/slices/escape-link.md",
+            )
+            self.assertNotEqual(0, sym_escape.returncode)
+            self.assertIn("escapes artifact root", "\n".join(json.loads(sym_escape.stderr)["errors"]))
+        finally:
+            symlink_slice.unlink(missing_ok=True)
+            outside_target.unlink(missing_ok=True)
+
+    def test_validate_plan_fails_on_unassigned_authoritative_slice_with_malformed_headings(self) -> None:
+        wave2 = self.fixture.slice_path.parent / "wave2.md"
+        wave2.write_text(
+            "# Slice: Wave 2\n\n## Shared Understanding & Detailed Recon\n### 1. `DISC-001` — Discovery\n",
+            encoding="utf-8",
+        )
+        plan = self.fixture.plan()
+        plan["authoritative_slices"].append(".planning/fixture/slices/wave2.md")
+        self.fixture.write_plan(plan)
+
+        result = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+        payload = json.loads(result.stderr)
+        self.assertFalse(payload["ok"])
+        self.assertIn("advisories", payload)
+        self.assertIn("rename to '## Shared Understanding'", "\n".join(payload["errors"]))
+
+        wave2.write_text(
+            "# Slice: Wave 2\n\n## Shared Understanding\n### 1. `DISC-001` — Discovery\n",
+            encoding="utf-8",
+        )
+        numbered = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertNotEqual(0, numbered.returncode, numbered.stdout + numbered.stderr)
+        self.assertIn("remove leading numbering", "\n".join(json.loads(numbered.stderr)["errors"]))
+
+    def test_validate_plan_emits_non_blocking_advisories_for_unassigned_slices_and_unreferenced_h3s(self) -> None:
+        wave2 = self.fixture.slice_path.parent / "wave2.md"
+        wave2.write_text(
+            "# Slice: Wave 2\n\n## Shared Understanding\n### `DISC-001` — Discovery\n",
+            encoding="utf-8",
+        )
+        plan = self.fixture.plan()
+        plan["authoritative_slices"].append(".planning/fixture/slices/wave2.md")
+        self.fixture.write_plan(plan)
+
+        result = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        data = json.loads(result.stdout)
+        self.assertTrue(data["ok"])
+        advisories = data["advisories"]
+        by_kind = {item["kind"]: item for item in advisories}
+        self.assertIn("unassigned_authoritative_slice", by_kind)
+        self.assertEqual(".planning/fixture/slices/wave2.md", by_kind["unassigned_authoritative_slice"]["slice"])
+        self.assertEqual(["DISC-001"], by_kind["unassigned_authoritative_slice"]["h3_ids"])
+        self.assertIn("unreferenced_slice_h3", by_kind)
+        self.assertEqual(
+            ["HELPER-INTERFACE-005", "HELPER-PIPE-004"],
+            by_kind["unreferenced_slice_h3"]["h3_ids"],
+        )
+        self.assertIn("h3_id_outside_shared_understanding", by_kind)
+        self.assertEqual(["HELPER-OUTSIDE-998"], by_kind["h3_id_outside_shared_understanding"]["h3_ids"])
+
+        # Explicit deferrals in SPEC.md ## Out of Scope suppress unreferenced advisories for those IDs.
+        spec_file = self.fixture.feature_dir / "SPEC.md"
+        spec_text = spec_file.read_text(encoding="utf-8")
+        spec_file.write_text(
+            spec_text
+            + "\n## Out of Scope\n- `DISC-001`, `HELPER-PIPE-004`, `HELPER-INTERFACE-005` — deferred by user decision.\n",
+            encoding="utf-8",
+        )
+        deferred = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertEqual(0, deferred.returncode, deferred.stdout + deferred.stderr)
+        deferred_kinds = {item["kind"] for item in json.loads(deferred.stdout)["advisories"]}
+        self.assertNotIn("unassigned_authoritative_slice", deferred_kinds)
+        self.assertNotIn("unreferenced_slice_h3", deferred_kinds)
+
+        # When every authoritative Slice and every H3 ID is referenced and no outside H3 exists, advisories is empty.
+        plan["authoritative_slices"] = [".planning/fixture/slices/helper.md"]
+        self.fixture.write_plan(plan)
+        self.fixture.slice_path.write_text(
+            textwrap.dedent(
+                """
+                # Slice: Helper Behavior
+
+                ## Shared Understanding
+                ### HELPER-PLAN-001 — Registry and package references validate mechanically
+                ### HELPER-PROOF-002 - Result files and checklist coverage are mechanical
+                ### HELPER-CONTEXT-003
+                """
+            ).lstrip(),
+            encoding="utf-8",
+        )
+        clean = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertEqual(0, clean.returncode, clean.stdout + clean.stderr)
+        self.assertEqual([], json.loads(clean.stdout)["advisories"])
+
+    def test_in_flight_package_and_final_checks_do_not_retroactively_fail_unassigned_legacy_slices(self) -> None:
+        legacy_wave = self.fixture.slice_path.parent / "legacy-wave.md"
+        legacy_wave.write_text(
+            "# Slice: Legacy\n\n## Shared Understanding & Recon\n### 1. `DISC-001` — Legacy format\n",
+            encoding="utf-8",
+        )
+        plan = self.fixture.plan()
+        plan["authoritative_slices"].append(".planning/fixture/slices/legacy-wave.md")
+        plan["work_packages"][0]["status"] = "done"
+        self.fixture.write_plan(plan)
+        self.fixture.write_completed_report()
+        self.fixture.write_feature_report()
+
+        plan_check = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertNotEqual(0, plan_check.returncode)
+        self.assertIn("rename to '## Shared Understanding'", "\n".join(json.loads(plan_check.stderr)["errors"]))
+
+        pkg_check = self.fixture.run("validate-package-complete", str(self.fixture.tasks_path), "--package", "WP1")
+        self.assertEqual(0, pkg_check.returncode, pkg_check.stdout + pkg_check.stderr)
+
+        final_check = self.fixture.run("validate-final", str(self.fixture.tasks_path))
+        self.assertEqual(0, final_check.returncode, final_check.stdout + final_check.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

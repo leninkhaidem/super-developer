@@ -33,7 +33,8 @@ without an applicable count limit.
 
 ## Packet-Supplied Contracts
 
-Load each labeled contract at its action; never discover another contract through this reference:
+Load each labeled contract at its action (batch-read active contracts in parallel; skip conditional contracts when
+not applicable or disabled); never discover another contract through this reference:
 
 - artifact store for roots, refs, path safety, and slug mapping;
 - Conceptualize input and Slice authority/projection for durable input;
@@ -73,10 +74,17 @@ supplied logical identity/history. Do not run a probe, invoke a skill, bundle qu
 2. Resolve Conceptualize input before drafting. Chat-only input must be complete in the packet. For any durable
    workspace, inspect the safe existing Slice inventory rather than trusting the supplied mode/Index: Index-only may
    leave `authoritative_slices` empty only when no Slice exists. Otherwise read every safe existing Slice in full and
-   account for every material H3. Use the Conceptualize slug absent approved migration.
-3. Apply the empirical boundary. In initial mode return unresolved decisions to the orchestrator. In continuation,
-   repair equivalent internal mechanics autonomously under the loaded repair policy; `none` is a valid report set
-   for non-empirical defects. Stalled repair needs evidence-based reassessment, not unchanged redispatch.
+   account for every material H3. Use the Conceptualize slug absent approved migration. Start codebase inspection from
+   any verified `## Source References` pointers already captured in the Index/Slices (re-opening files to verify
+   current state) instead of re-discovering them from scratch.
+3. Apply the empirical boundary and run guardrail/contract recon before locking Scope or Primary Paths: for every DB
+   table/migration, config/manifest key, route/permission decorator, API contract, or module you touch, search tests
+   (including colocated `*.test.*`/`*_test.*`, `__tests__`, `spec/`), lint/architecture configs, CI hooks, and
+   schemas for existing invariant, allowlist, or negative-control assertions; record only constraining hits
+   (`path::test` or rule path) in `SPEC.md` `## Code References` or package `## Notes` and align Scope/Primary Paths
+   with them. In initial mode return unresolved decisions to the orchestrator. In continuation, repair equivalent
+   internal mechanics autonomously under the loaded repair policy; `none` is a valid report set for non-empirical
+   defects. Stalled repair needs evidence-based reassessment, not unchanged redispatch.
 4. Shape the smallest complete deliverable before expanding the artifact set. Apply closure complexity, the
    complete shared Module/Interface/Seam model, all smell heuristics, and artifact-authoring's removal/reuse and
    Acceptance Design rules even when preflight was not triggered. Distinguish approved outcomes from suggested
@@ -102,7 +110,9 @@ supplied logical identity/history. Do not run a probe, invoke a skill, bundle qu
    mappings or broad/raw authoring scans, and write only package-scoped helper expectations with bounded consumption.
 8. Load the validation checklist, pass every pre-write gate, then write only under the artifact root. Initial writes
    require overwrite approval; continuation uses its bound repair authority. Re-open all files and, from the code
-   root, run `sliceproof.py validate-plan` with explicit artifact/code roots. Repair within authority or block.
+   root, run `sliceproof.py validate-plan` with explicit artifact/code roots; inspect both `errors` and non-blocking
+   `advisories` (assign any missing material Slice H3 or record approved deferrals in `SPEC.md` `## Out of Scope`).
+   Repair within authority or block.
 
 ## Output
 

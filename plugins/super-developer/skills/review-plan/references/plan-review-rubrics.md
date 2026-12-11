@@ -117,6 +117,10 @@ Check whether:
 - triggered execution-feasibility profiles are file-backed, executable under the resolved testing authority,
   bounded, deterministic where controllable, cleanup-aware, and sufficient to close the package independently;
 - caller contracts, public API continuity, trust boundaries, invalid input handling, migration/rollback/idempotency, data integrity, performance, and concurrency concerns are represented where relevant;
+- existing repo guardrail/contract assertions (tests including colocated `*.test.*`/`*_test.*`, lint/architecture
+  configs, CI hooks, and schemas) covering touched DB tables, config keys, routes, decorators, or modules were
+  checked so the plan does not contradict live invariants, citing constraining hits in SPEC `## Code References` or
+  package `## Notes`;
 - no package relies on future agents discovering unprojected requirements from raw Slice prose.
 
 ## Slice Semantic Review

@@ -66,9 +66,10 @@ Reserve chat-only strictly for genuinely tiny single-turn Q&A or throwaway tweak
    - genuinely tiny single-turn Q&A or throwaway tweaks (or no settled decisions yet and no explicit documentation
      request): remain in chat; create no sidecar or files;
    - auto-create the local orphan sidecar (`artifacts/<slug>`) via `worktree`, write/update
-     `.planning/<slug>/index.md` (and logical `slices/*.md` when multi-requirement scope warrants them), and
+     `.planning/<slug>/index.md` (and focused `slices/<topic>.md` once any step 8 auto-slice trigger applies), and
      create a **local git commit** on `artifacts/<slug>` (no remote push) whenever:
-     (a) a meaningful set of design/scope decisions settles in a non-trivial session at a decision boundary;
+     (a) a meaningful set of design/scope decisions or one topic/wave in a large session settles (checkpoint that
+         area locally before moving to the next topic so long sessions never lose settled detail);
      (b) the session is preparing to hand off to `implementation-plan` for multi-WP or cross-cutting work; or
      (c) the user asks to checkpoint, pause, or switch topics (or explicitly requests documentation).
 7. At the first local checkpoint trigger, load `../../references/artifact-store.md` and
@@ -77,17 +78,19 @@ Reserve chat-only strictly for genuinely tiny single-turn Q&A or throwaway tweak
    sidecar through `worktree` immediately before the first write (never on mere invocation), write `.planning/`
    artifacts only inside the sidecar (never in the root code checkout), and commit locally on `artifacts/<slug>`
    with no remote push. Subsequent milestones update and commit locally.
-8. Use an Index-only record for narrow scope; decompose into focused `slices/*.md` with stable H3 IDs when
-   multi-requirement scope warrants them so downstream `implementation-plan` receives structured per-requirement
-   context. Before reading/writing Slices, load `../../references/conceptualize-slice-authority.md`; before
-   authoring them also load `references/slice-template.md`. Inventory existing Slices safely and read them fully
-   before changing commitments or claiming coverage. When converting Index-only context, apply the lossless
-   transition in `references/workspace-index.md`. Update settled blocks rather than accumulating contradictory
-   history.
-9. At handoff, load `../../references/change-routing.md` and select continued discussion, direct task, or planning
-   from the user's request and risk—not from the fact that this skill ran. A chat-only or Index-only handoff is valid;
-   never backfill Slices just for a transition. Give a fresh recipient complete approved context in its packet or
-   the smallest durable record; hidden chat is not a dependency.
+8. Keep narrow single-concern scope Index-only unless it hits any concrete auto-slice trigger: **≥2 distinct
+   subsystems/domains/waves**, **≥5 settled commitments**, or a **standalone interface contract / rule table**. Once
+   any trigger hits, auto-create/update focused `slices/<topic>.md` with stable H3 IDs and commit locally per settled
+   topic/wave. Before reading/writing Slices, load `../../references/conceptualize-slice-authority.md` (and
+   `references/slice-template.md` when authoring). Inventory and read existing Slices fully; apply
+   `references/workspace-index.md` for lossless Index-to-Slice migration. Record discovered repo paths, symbols, and
+   guardrail tests in `## Source References`. After every Slice write, run
+   `python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-slice --artifact-root <artifact-root>` on
+   `.planning/<slug>/slices/<name>.md` and fix heading/ID errors before committing. Update settled blocks in place.
+9. At handoff, load `../../references/change-routing.md` and pick discussion, direct task, or planning from request
+   and risk—not because this skill ran. Chat-only or Index-only handoff is valid for narrow single-concern work
+   (never backfill Slices for narrow work), while large features crossing step 8 triggers must decompose and validate
+   Slices before handoff. Give a fresh recipient complete approved context with no hidden-chat dependency.
 10. Before claiming readiness, check the selected context for missing accepted outcomes, applicable edge cases,
     concrete failure risks, stale commitments, and unapproved deferrals. For durable context, validate its paths,
     read the Index and every existing safe Slice, and account for their material H3 obligations. Resolve material

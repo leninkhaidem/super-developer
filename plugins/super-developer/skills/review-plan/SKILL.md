@@ -44,15 +44,20 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
 2. From code root run `python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-plan
    --artifact-root <artifact-root> --code-root <code-root> .tasks/<feature>/tasks.json` before reviewer dispatch.
    Keep semantic references out of orchestrator context unless debugging or maintaining review instructions.
-3. Build a file-backed summary of roots/ref/slug, packages/dependencies, Slices/reports, flags, and exclusions. For
-   each continuation-created package, validate `BASE_KIND`, exact `BASE_REF`, candidate `REVIEWED_BASE_SHA`, and
-   prerequisite refs/SHAs/ancestry. Reject arbitrary/moved bases and stale testing provenance.
-4. Pre-screen SPEC, packages, and Slices for auth, credentials/secrets, sensitive data, permissions, crypto,
-   external integrations, persistence/migration, untrusted input, paths/files, subprocess/shell, and deserialization.
-   Weigh signals against approved SPEC Trust Context; absent/vague/unapproved context is the strictest surface.
-   Signals only in approved Out-of-boundary dimensions do not dispatch Security; Assurance floor signals, and any
-   exclusion touching security, privacy, or data, do. This
-   selects reviewers, not replacing semantic review.
+3. Build a file-backed summary of roots/ref/slug, packages/dependencies, Slices/reports, flags, exclusions, and
+   the recorded `security_prescreen` line from step 4. For each continuation-created package, validate `BASE_KIND`,
+   exact `BASE_REF`, candidate `REVIEWED_BASE_SHA`, and prerequisite refs/SHAs/ancestry. Reject arbitrary/moved
+   bases and stale testing provenance.
+4. Pre-screen SPEC, packages, and Slices against the shared security/failure-mode trigger list: auth/RBAC/permissions,
+   credentials/secrets, sensitive data/privacy, crypto, external integrations, persistence/migrations/DB triggers or
+   constraints, destructive or bulk mutations, rollback/idempotency, concurrency/locking, untrusted input,
+   paths/files, subprocess/shell, deserialization, or verifier/result-report risk. Record one explicit line in the
+   step 3 summary and final Output: `security_prescreen: signals=[...], suppressed_by=<Out-of-boundary or none>,
+   decision=parallel|triage-only`.
+   Default fail-parallel: any matched signal dispatches `Security/Failure-Mode Reviewer` in Wave 1 unless every
+   matched signal is explicitly named in an approved SPEC `Out-of-boundary` list and is not an Assurance floor item
+   (absent, vague, or unapproved Trust Context suppresses nothing; any exclusion touching security, privacy, or data
+   still dispatches). This selects reviewers without replacing semantic review.
 5. Load `../../references/model-preferences.md`. Initial review dispatches Plan Reviewer/Triage and, when
    pre-screened, Security/Failure-Mode Reviewer in parallel. Focused mode and post-repair re-reviews send only
    changed targets, affected global boundaries, and deferred QA, reusing unaffected reviewed evidence, and dispatch
@@ -63,9 +68,10 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
 6. Give each reviewer a packet per `../../references/model-preferences.md` (always cold on initial review or
    across the planner ↔ plan-reviewer boundary; same-role post-repair delta re-review may resume with fresh bound
    artifact paths and findings when supported, else cold delta packet) with roots/ref/slug, delivery context,
-   narrowed artifact paths, testing provenance, and expected output. During repair include identity/evidence/history,
-   any applicable limit state, and the direct path to `../../references/bounded-attempts.md`; an incomplete review
-   cannot restore readiness.
+   narrowed artifact paths, `security_prescreen` (so Triage knows whether Security ran in Wave 1), any
+   `validate-plan` `advisories`, testing provenance, and expected output. During repair include
+   identity/evidence/history, any applicable limit state, and the direct path to `../../references/bounded-attempts.md`;
+   an incomplete review cannot restore readiness.
    Label direct paths to `references/plan-review-rubrics.md`, `references/plan-review-findings.md`,
    `../../references/trust-context.md`, and the shared artifact-store, artifact-model, work-package, clean-code, and
    conditional Slice-authority contracts. Pass files and paths, never hidden chat or copied Slice prose; a private
@@ -130,8 +136,8 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
 
 ## Output
 
-Return mode and gate/readiness status; roots/ref/slug and delivery/checkpoint state; reviewers/escalations;
-findings/resolutions and report history; changed artifacts and validation; closure/dependency/parallel rationale;
-feasibility, deferrals, blockers, and next stage. When Gate 2 handoff ran, include the handoff issue URL/number
-and pushed `artifact_sha` (or manual issue fallback). Initial mode returns the plan gate. Focused mode returns
-restored readiness or a genuine protected decision/blocker to `implement`.
+Return mode and gate/readiness status; roots/ref/slug and delivery/checkpoint state; `security_prescreen`,
+reviewers/escalations; findings/resolutions and report history; changed artifacts and validation; closure,
+dependency, and parallel rationale; feasibility, deferrals, blockers, and next stage. When Gate 2 handoff ran,
+include the handoff issue URL/number and pushed `artifact_sha` (or manual issue fallback). Initial mode returns the
+plan gate. Focused mode returns restored readiness or a genuine protected decision/blocker to `implement`.

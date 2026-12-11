@@ -103,9 +103,10 @@ accepted empirical reports or explicit `none`.
    Stop on malformed/bundled, unchanged, exhausted, unbounded, or continually emerging questions.
 7. On success, re-open `SPEC.md`, `tasks.json`, and every package file under the artifact root. From the code root run:
    `python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-plan --artifact-root <artifact-root>
-   --code-root <code-root> .tasks/<feature>/tasks.json`. Route semantic repair through the planner per
-   `../../references/model-preferences.md` (resumed with fresh state/findings when supported, else cold). Before an
-   exact mechanical edit, load and apply `../../references/plan-amendments.md`.
+   --code-root <code-root> .tasks/<feature>/tasks.json` and inspect both `errors` and non-blocking `advisories`
+   (assign any missing material Slice H3 or record approved deferrals in `SPEC.md` `## Out of Scope`). Route semantic
+   repair through the planner per `../../references/model-preferences.md` (resumed with fresh state/findings when
+   supported, else cold). Before an exact mechanical edit, load and apply `../../references/plan-amendments.md`.
 8. Report roots/ref/slug, delivery context, artifact paths, packages/dependencies and closure rationale, empirical
    report status/provenance or static resolution, testing authority, Slice inventory, deferrals, assumptions,
    validation, and next gate.

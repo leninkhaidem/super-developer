@@ -145,8 +145,11 @@ typo cleanup and formatting do not need user input.
 
 ## Helper Boundary
 
-`plugins/super-developer/assets/sliceproof.py` validates mechanical artifact structure, path safety,
-package/result references, H3 existence, checklist coverage, and cheap pointer resolution.
+`plugins/super-developer/assets/sliceproof.py` validates mechanical artifact structure, path safety, Slice
+`## Shared Understanding` / H3 heading grammar (`validate-slice` and `validate-plan`), package/result references,
+H3 existence, checklist coverage, cheap pointer resolution, and non-blocking `validate-plan` advisories for
+unassigned Slices, unreferenced H3s not listed in `SPEC.md ## Out of Scope`, and ID-shaped H3s outside
+`## Shared Understanding`.
 
 It does not decide product correctness, semantic evidence sufficiency, assignment completeness, approval
 sufficiency, git freshness, review readiness, audit acceptance, or command truth.

@@ -119,10 +119,10 @@ For every package, confirm:
 
 ## Registry
 
-Confirm the registry contains only `feature`, `title`, `status`, `spec_path`, `authoritative_slices`, and
-`work_packages`; each package contains only `id`, `path`, `report_path`, `status`, and `depends_on`. Paths match files;
-IDs are stable; dependencies are declared, coherent, acyclic, and not convenience serialization. It contains no
-assignment prose, H3 mappings, expectations, evidence, findings, commands, copied Slice text, or profile fields.
+Mechanical registry fields, package keys, path safety, `WP<N>` shape, and acyclic dependency references are checked
+by `sliceproof.py validate-plan` (canonical shape lives in `slice-first-artifacts.md`). Semantically confirm
+dependencies represent real durable prerequisites rather than convenience serialization, and that no prior `WP<N>`
+ID was renumbered or reused.
 
 ## Write and Validate
 
@@ -134,9 +134,10 @@ python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-plan \
   ".tasks/<feature-name>/tasks.json"
 ```
 
-Repair within authority and rerun. Helper success is necessary, not semantic proof. Before completion, recheck SPEC,
-registry, package/report paths, full Slice inventory/H3 accounting, and that accepted evidence was distilled only
-into owning fields—never report transcripts or disposable probe code. Confirm every manual exception is surfaced
-for review and every report path agrees across registry/package files. The final summary names roots/ref/slug,
-paths, packages/dependencies and sequencing, source mode and Slice inventory, approved deferrals, assumptions, and
-validation command/result.
+Repair within authority and rerun. Inspect both `errors` and non-blocking `advisories` (assign any missing material
+Slice H3 or record approved deferrals under `SPEC.md` `## Out of Scope`). Helper success is necessary, not semantic
+proof. Before completion, recheck SPEC, registry, package/report paths, full Slice inventory/H3 accounting, and that
+accepted evidence was distilled only into owning fields—never report transcripts or disposable probe code. Confirm
+every manual exception is surfaced for review and every report path agrees across registry/package files. The final
+summary names roots/ref/slug, paths, packages/dependencies and sequencing, source mode and Slice inventory, approved
+deferrals, assumptions, and validation command/result.
