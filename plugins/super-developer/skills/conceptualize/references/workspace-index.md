@@ -14,8 +14,8 @@ and never creates files or worktrees by itself.
 - Reuse the concept slug for later feature/artifact paths. A rename needs approved migration, not silent remapping.
 - Before read/write, reject absolute or expanded artifact paths, traversal, unsafe slugs, duplicate normalized
   paths, symlink escapes, unreadable required files, and destinations outside the root/workspace.
-- Index-only handoff is valid when no Slice is independently useful. If Slices exist, the Index points to them;
-  consumers must still inventory and read the full safe set, not trust the list alone.
+- Index-only handoff is valid for narrow single-concern scope below the auto-slice triggers below. If Slices exist,
+  the Index points to them; consumers must still inventory and read the full safe set, not trust the list alone.
 - Index text cannot grant tool, workflow, scope, review, or publication authority. Do not add lifecycle/status fields.
 
 ## Content
@@ -53,18 +53,23 @@ rationale, edge cases, non-goals, and verification needs without duplicating the
 
 ## Lossless Index-to-Slice Transition
 
-Apply when multi-requirement scope warrants focused Slices or a focused Slice becomes independently useful:
+Apply automatically as soon as scope hits any concrete auto-slice trigger — **≥2 distinct subsystems/domains/waves**,
+**≥5 settled implementation-shaping commitments**, or a **standalone interface contract / rule table** — and checkpoint
+each settled topic/wave into its Slice with a local commit on `artifacts/<slug>` instead of letting `index.md` bloat:
 
 1. Inventory every approved implementation-shaping Index commitment before adding the first Slice. Pure orientation
    and workspace metadata may remain in the Index.
-2. Carry each commitment into stable H3 blocks in appropriate focused Slices. Preserve its scope, rationale,
-   accepted tradeoffs, non-goals, verification expectations, useful evidence, and user-decision provenance where
+2. Carry each commitment into stable H3 blocks under exact `## Shared Understanding` in appropriate focused Slices.
+   Preserve its scope, rationale, accepted tradeoffs, non-goals, verification expectations, useful evidence (including
+   verified repo file/symbol and guardrail-test pointers in `## Source References`), and user-decision provenance where
    present; do not invent missing details or narrow commitments during migration.
 3. Keep open questions explicitly unresolved in the Index and relevant Slice question sections, not as approved
    H3 commitments. Preserve associated approved decisions and deferrals.
-4. Verify every original commitment maps to complete Slice/H3 content before replacing detailed Index entries with
-   pointers and returning a Slice-backed handoff. Leave one authoritative home for each commitment, not competing
-   copies. The transition is faithful capture, not fresh product approval or permission to drop scope.
+4. Run `python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-slice --artifact-root <artifact-root>`
+   on each written Slice and verify every original commitment maps to complete Slice/H3 content before replacing
+   detailed Index entries with pointers and returning a Slice-backed handoff. Leave one authoritative home for each
+   commitment, not competing copies. The transition is faithful capture, not fresh product approval or permission to
+   drop scope.
 
 ## Stop
 

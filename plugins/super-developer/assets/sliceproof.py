@@ -23,7 +23,9 @@ from typing import Any
 FEATURE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 PACKAGE_ID_RE = re.compile(r"^WP[1-9]\d*$")
 SLICE_ID_RE = re.compile(r"^[A-Z][A-Z0-9-]*-[0-9]{3}$")
+SLICE_ID_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_-])([A-Z][A-Z0-9-]*-[0-9]{3})(?![A-Za-z0-9_-])")
 H3_ID_RE = re.compile(r"^\s*###\s+`?([A-Z][A-Z0-9-]*-[0-9]{3})`?(?:\s+(?:—|-)\s*(.*?))?\s*$")
+NUMBERED_H3_RE = re.compile(r"^\s*###\s+\d+[.)]\s+")
 STATUS_VALUES = {"pending", "in_progress", "done", "blocked"}
 FEATURE_STATUS_VALUES = {"planned", "reviewed", "in_progress", "completed", "blocked", "on_hold"}
 REGISTRY_KEYS = {"feature", "title", "status", "spec_path", "authoritative_slices", "work_packages"}
@@ -214,13 +216,13 @@ def main(argv: list[str] | None = None) -> int:
         result = args.func(args)
     except SliceproofError as exc:
         payload: dict[str, Any] = {"ok": False, "command": args.command, "errors": exc.errors}
-        if args.command in {"validate-package-complete", "validate-final"} or exc.advisories:
+        if args.command in {"validate-plan", "validate-package-complete", "validate-final"} or exc.advisories:
             payload["advisories"] = exc.advisories
         write_json(sys.stderr, payload)
         return 1
     except (OSError, UnicodeError) as exc:
         payload = {"ok": False, "command": args.command, "errors": [f"{args.command}: I/O error: {exc}"]}
-        if args.command in {"validate-package-complete", "validate-final"}:
+        if args.command in {"validate-plan", "validate-package-complete", "validate-final"}:
             payload["advisories"] = []
         write_json(sys.stderr, payload)
         return 1
@@ -243,6 +245,18 @@ def build_parser() -> argparse.ArgumentParser:
     root_options = argparse.ArgumentParser(add_help=False)
     add_root_options(root_options)
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    validate_slice = subparsers.add_parser(
+        "validate-slice",
+        parents=[root_options],
+        help="Validate a Conceptualize Slice Markdown file for canonical ## Shared Understanding and H3 ID syntax.",
+    )
+    validate_slice.add_argument(
+        "slice",
+        type=Path,
+        help="Path to a Slice Markdown file under the artifact root.",
+    )
+    validate_slice.set_defaults(func=cmd_validate_slice)
 
     validate_plan = subparsers.add_parser(
         "validate-plan",
@@ -293,8 +307,30 @@ def add_root_options(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def cmd_validate_slice(args: argparse.Namespace) -> dict[str, Any]:
+    cwd = Path.cwd().resolve(strict=False)
+    root = resolve_cli_root(args.artifact_root, cwd, "--artifact-root")
+    slice_resolved = resolve_slice_argument(root, args.slice, root_label="artifact root")
+    display_path = str(args.slice)
+    titles, errors = inspect_slice_markdown(slice_resolved, display_path)
+    if errors:
+        raise SliceproofError(errors)
+    return {
+        "slice": display_path,
+        "artifact_root": str(root),
+        "h3_ids": list(titles),
+        "h3_count": len(titles),
+        "mechanical_only": True,
+    }
+
+
 def cmd_validate_plan(args: argparse.Namespace) -> dict[str, Any]:
-    registry, packages = load_and_validate_plan(args.tasks, artifact_root=args.artifact_root, code_root=args.code_root)
+    registry, packages = load_and_validate_plan(
+        args.tasks,
+        artifact_root=args.artifact_root,
+        code_root=args.code_root,
+        validate_slices=True,
+    )
     return {
         "tasks": str(args.tasks),
         "artifact_root": str(registry.root),
@@ -306,8 +342,97 @@ def cmd_validate_plan(args: argparse.Namespace) -> dict[str, Any]:
         "mechanical_only": True,
         "semantic_done": False,
         "semantic_done_note": SEMANTIC_DONE_NOTE,
-        "advisories": [],
+        "advisories": compute_plan_advisories(registry, packages),
     }
+
+
+def extract_spec_deferred_slice_ids(registry: Registry) -> set[str]:
+    spec_rel = registry.data.get("spec_path")
+    if not isinstance(spec_rel, str) or not spec_rel.strip():
+        return set()
+    spec_resolved = resolve_safe_path(
+        registry.root,
+        spec_rel,
+        "spec_path",
+        expected_suffix=".md",
+        must_exist_file=True,
+        root_label="artifact root",
+    )
+    sections = split_h2_sections(read_text_file(spec_resolved, "SPEC.md"))
+    deferred_ids: set[str] = set()
+    for heading, body in sections.items():
+        if heading.strip().lower() in {"out of scope", "non-goals", "deferrals", "deferred", "non-goals / deferred scope"}:
+            unfenced = strip_fenced_blocks(body)
+            deferred_ids.update(SLICE_ID_TOKEN_RE.findall(unfenced))
+    return deferred_ids
+
+
+def compute_plan_advisories(registry: Registry, packages: dict[str, PackageMarkdown]) -> list[dict[str, Any]]:
+    advisories: list[dict[str, Any]] = []
+    assigned_slices: set[str] = set()
+    referenced_by_slice: dict[str, set[str]] = {}
+    for package_md in packages.values():
+        for ref in package_md.slice_refs:
+            assigned_slices.add(ref.path)
+            ids = referenced_by_slice.setdefault(ref.path, set())
+            ids.update(ref.must_satisfy)
+            ids.update(ref.context_only)
+
+    deferred_in_spec = extract_spec_deferred_slice_ids(registry)
+
+    for slice_path in registry.authoritative_slices:
+        resolved = resolve_safe_path(
+            registry.root,
+            slice_path,
+            f"authoritative_slices[{slice_path!r}]",
+            expected_suffix=".md",
+            must_exist_file=True,
+            root_label="artifact root",
+        )
+        titles, _errors, outside_ids = inspect_slice_markdown_details(resolved, slice_path)
+        all_ids = sorted(titles)
+        if outside_ids:
+            advisories.append(
+                {
+                    "kind": "h3_id_outside_shared_understanding",
+                    "slice": slice_path,
+                    "h3_ids": sorted(outside_ids),
+                    "message": (
+                        f"authoritative Slice {slice_path!r} has H3 ID-shaped heading(s) outside "
+                        f"'## Shared Understanding': {', '.join(sorted(outside_ids))} "
+                        "(move under '## Shared Understanding' if normative)"
+                    ),
+                }
+            )
+        if slice_path not in assigned_slices:
+            remaining_unassigned = sorted(set(titles) - deferred_in_spec)
+            if remaining_unassigned:
+                advisories.append(
+                    {
+                        "kind": "unassigned_authoritative_slice",
+                        "slice": slice_path,
+                        "h3_ids": remaining_unassigned,
+                        "message": (
+                            f"authoritative Slice {slice_path!r} is not assigned to any work package "
+                            f"({len(remaining_unassigned)} unreferenced H3 ID(s): {', '.join(remaining_unassigned)})"
+                        ),
+                    }
+                )
+            continue
+        unreferenced = sorted(set(titles) - referenced_by_slice.get(slice_path, set()) - deferred_in_spec)
+        if unreferenced:
+            advisories.append(
+                {
+                    "kind": "unreferenced_slice_h3",
+                    "slice": slice_path,
+                    "h3_ids": unreferenced,
+                    "message": (
+                        f"authoritative Slice {slice_path!r} has unreferenced H3 ID(s) not assigned in any "
+                        f"work package or listed under SPEC.md ## Out of Scope: {', '.join(unreferenced)}"
+                    ),
+                }
+            )
+    return advisories
 
 
 def cmd_render_report(args: argparse.Namespace) -> RawText:
@@ -418,9 +543,10 @@ def load_and_validate_plan(
     *,
     artifact_root: Path | None = None,
     code_root: Path | None = None,
+    validate_slices: bool = False,
 ) -> tuple[Registry, dict[str, PackageMarkdown]]:
     registry = load_registry(tasks_path, artifact_root=artifact_root, code_root=code_root)
-    errors = validate_registry(registry)
+    errors = validate_registry(registry, validate_slices=validate_slices)
     packages: dict[str, PackageMarkdown] = {}
     if not errors:
         for package in registry.packages:
@@ -605,7 +731,7 @@ def parse_spec_acceptance_ids(spec_path: Path) -> list[str]:
     return ids
 
 
-def validate_registry(registry: Registry) -> list[str]:
+def validate_registry(registry: Registry, *, validate_slices: bool = False) -> list[str]:
     data = registry.data
     errors: list[str] = []
     unknown_keys = sorted(set(data) - REGISTRY_KEYS - FORBIDDEN_REGISTRY_KEYS)
@@ -650,9 +776,24 @@ def validate_registry(registry: Registry) -> list[str]:
                 errors.append(f"authoritative_slices[{index}]: duplicate path {path!r}")
             seen_slices.add(path)
             try:
-                resolve_safe_path(registry.root, path, f"authoritative_slices[{index}]", expected_suffix=".md", must_exist_file=True, root_label="artifact root")
+                slice_resolved = resolve_safe_path(
+                    registry.root,
+                    path,
+                    f"authoritative_slices[{index}]",
+                    expected_suffix=".md",
+                    must_exist_file=True,
+                    root_label="artifact root",
+                )
             except SliceproofError as exc:
                 errors.extend(exc.errors)
+            else:
+                if validate_slices:
+                    try:
+                        _titles, slice_errors = inspect_slice_markdown(slice_resolved, path)
+                    except SliceproofError as exc:
+                        errors.extend(exc.errors)
+                    else:
+                        errors.extend(slice_errors)
 
     packages_data = data.get("work_packages")
     if not isinstance(packages_data, list) or not packages_data:
@@ -1053,25 +1194,96 @@ def split_h2_sections(text: str) -> dict[str, str]:
     return {name: "\n".join(lines).strip("\n") for name, lines in sections.items()}
 
 
-def extract_slice_h3_titles(path: Path) -> dict[str, str]:
+def inspect_slice_markdown_details(
+    path: Path, display_path: str
+) -> tuple[dict[str, str], list[str], set[str]]:
     titles: dict[str, str] = {}
-    in_fence = False
+    errors: list[str] = []
+    outside_ids: set[str] = set()
+    near_match_h2s: list[tuple[int, str]] = []
+    active_fence: tuple[str, int] | None = None
     in_shared_understanding = False
-    for raw_line in read_text_file(path, f"Slice {path}").splitlines():
-        line = raw_line.strip()
-        if is_fence(line):
-            in_fence = not in_fence
-            continue
-        if in_fence:
+    found_shared_understanding = False
+
+    for line_no, raw_line in enumerate(read_text_file(path, f"Slice {display_path}").splitlines(), start=1):
+        was_in_fence = active_fence is not None
+        active_fence, is_fence_marker = advance_markdown_fence(raw_line, active_fence)
+        if was_in_fence or is_fence_marker:
             continue
         if raw_line.startswith("## ") and not raw_line.startswith("### "):
-            in_shared_understanding = raw_line[3:].strip().lower() == "shared understanding"
+            heading = raw_line[3:].strip()
+            if heading.lower() == "shared understanding":
+                in_shared_understanding = True
+                found_shared_understanding = True
+            else:
+                in_shared_understanding = False
+                if "shared understanding" in heading.lower():
+                    near_match_h2s.append((line_no, heading))
+            continue
+        stripped_left = raw_line.lstrip()
+        if not (stripped_left.startswith("### ") and not stripped_left.startswith("#### ")):
             continue
         if not in_shared_understanding:
+            token_match = SLICE_ID_TOKEN_RE.search(raw_line)
+            if token_match:
+                outside_ids.add(token_match.group(1))
             continue
         match = H3_ID_RE.match(raw_line)
         if match:
-            titles[match.group(1)] = (match.group(2) or "").strip()
+            slice_id = match.group(1)
+            if slice_id in titles:
+                errors.append(f"{display_path}:{line_no}: duplicate H3 ID '{slice_id}' in Slice")
+            else:
+                titles[slice_id] = (match.group(2) or "").strip()
+            continue
+        token_match = SLICE_ID_TOKEN_RE.search(raw_line)
+        if token_match:
+            candidate_id = token_match.group(1)
+            if NUMBERED_H3_RE.match(raw_line):
+                hint = f"remove leading numbering; use '### `{candidate_id}` — <title>'"
+            elif ":" in raw_line or "–" in raw_line:
+                hint = f"use em-dash '—' or hyphen '-'; format as '### `{candidate_id}` — <title>'"
+            else:
+                hint = f"use exact heading shape '### `{candidate_id}` — <title>'"
+            errors.append(
+                f"{display_path}:{line_no}: malformed H3 heading for ID '{candidate_id}' "
+                f"({raw_line.strip()!r}); {hint}"
+            )
+
+    if not found_shared_understanding:
+        if near_match_h2s:
+            for line_no, heading in near_match_h2s:
+                errors.append(
+                    f"{display_path}: missing exact '## Shared Understanding' section "
+                    f"(found near-match H2 at line {line_no}: '## {heading}'; rename to '## Shared Understanding')"
+                )
+        else:
+            errors.append(f"{display_path}: missing required '## Shared Understanding' section")
+    else:
+        for line_no, heading in near_match_h2s:
+            errors.append(
+                f"{display_path}:{line_no}: unexpected near-match H2 '## {heading}' alongside "
+                "'## Shared Understanding'; merge H3 items under '## Shared Understanding' or use a distinct section title"
+            )
+        if not titles:
+            if not errors:
+                errors.append(
+                    f"{display_path}: '## Shared Understanding' yielded 0 parsed H3 IDs "
+                    "(expected headings like '### `AREA-001` — <commitment>')"
+                )
+            else:
+                errors.append(f"{display_path}: '## Shared Understanding' yielded 0 valid H3 IDs")
+
+    return titles, errors, outside_ids
+
+
+def inspect_slice_markdown(path: Path, display_path: str) -> tuple[dict[str, str], list[str]]:
+    titles, errors, _outside_ids = inspect_slice_markdown_details(path, display_path)
+    return titles, errors
+
+
+def extract_slice_h3_titles(path: Path) -> dict[str, str]:
+    titles, _errors, _outside_ids = inspect_slice_markdown_details(path, str(path))
     return titles
 
 
@@ -1474,6 +1686,20 @@ def resolve_tasks_argument(root: Path, value: Path, *, root_label: str = "root")
         resolved.relative_to(root)
     except ValueError:
         raise SliceproofError([f"tasks.json: path escapes {root_label}: {value}"])
+    return resolved
+
+
+def resolve_slice_argument(root: Path, value: Path, *, root_label: str = "artifact root") -> Path:
+    candidate = value if value.is_absolute() else root / value
+    resolved = candidate.resolve(strict=False)
+    try:
+        resolved.relative_to(root)
+    except ValueError:
+        raise SliceproofError([f"slice: path escapes {root_label}: {value}"])
+    if resolved.suffix != ".md":
+        raise SliceproofError([f"slice: path must end with .md: {value}"])
+    if not resolved.is_file():
+        raise SliceproofError([f"slice: file not found: {value}"])
     return resolved
 
 

@@ -47,6 +47,9 @@ artifact-root-relative. Omit both flags only for current-root stores, where both
 Read-only checks:
 
 ```bash
+python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-slice \
+  --artifact-root "$ARTIFACT_ROOT" \
+  ".planning/<concept-slug>/slices/<slice>.md"
 python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-plan \
   --artifact-root "$ARTIFACT_ROOT" --code-root "$CODE_ROOT" \
   ".tasks/<feature>/tasks.json"
@@ -90,11 +93,19 @@ kept only so the JSON shape stays stable. Read `errors`; there is no advisory ch
 
 ## Mechanical Boundaries
 
+`validate-slice` checks one Slice Markdown file for exact `## Shared Understanding` (no near-match H2s), canonical
+`### <ID> — <title>` headings (no leading numbering, invalid separators, or duplicate IDs), and ≥1 parsed H3 ID.
+
 `validate-plan` checks:
 
 - lightweight registry shape and allowed package keys;
 - stable `WP<N>` shape, duplicate IDs, dependency references and cycles; gaps/reordered arrays are valid;
 - safe repo-relative SPEC, Slice, package, and report paths;
+- every file in `authoritative_slices` via the `validate-slice` heading/H3 rules (applied at `validate-plan`, not
+  during `validate-package-complete` / `validate-final`; if an older reviewed plan hits a heading-only Slice error at
+  `implement` entry, fix the heading formatting without changing IDs or prose per `conceptualize-slice-authority.md`
+  and re-run), plus non-blocking `advisories` (`{kind, slice, h3_ids, message}`) for unassigned Slices, unreferenced
+  H3 IDs not listed in `SPEC.md ## Out of Scope`, and ID-shaped H3 headings outside `## Shared Understanding`;
 - non-empty `## Acceptance Checklist` per package with at least one executable item, non-empty SPEC `## Acceptance`, and non-empty SPEC `## Trust Context`;
 - package Markdown required sections;
 - package Markdown report/dependency references;

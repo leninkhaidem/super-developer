@@ -81,19 +81,11 @@ Apply to feature Acceptance and package checklists:
 
 ## Registry
 
-Use the supplied canonical registry template with these authoring rules:
-
-- `feature` matches the safe slug and `.tasks/<feature>/`; a Conceptualize slug changes only with approved
-  migration metadata. `spec_path` names the written SPEC.
-- `authoritative_slices` is the full safe existing Slice inventory. It is empty only for chat-only, Index-only, or
-  no-Slice plans with no authoritative Slice file.
-- Package entries contain only `id`, `path`, `report_path`, `status`, and `depends_on`. Do not copy scope, H3
-  assignment, primary paths, verification, evidence, findings, command output, or lifecycle history into them.
-- IDs are stable `WP<N>`. Gaps and registry reorder are valid; never renumber or reuse an ID after reorder, split,
-  merge, deferral, or retirement. Replacements receive fresh unused IDs.
-- Dependencies are ID-only durable prerequisites and match package Markdown; rationale belongs in Notes.
-- All artifact paths are artifact-root-relative POSIX paths. Reject absolute, traversal, home, drive-qualified,
-  empty-segment, symlink-escape, or out-of-root paths.
+Follow the canonical lightweight registry shape, safe-path rules, `authoritative_slices` inventory rule, and stable
+`WP<N>` ID rules owned by `slice-first-artifacts.md` (`sliceproof.py validate-plan` checks registry keys, paths,
+`WP<N>` shape, duplicates, and dependency cycles; preserving prior `WP<N>` IDs across revisions is enforced
+semantically). Keep a Conceptualize slug unchanged without approved migration metadata, and keep dependency
+rationale in package `Notes`.
 
 ## Package Assignment
 
