@@ -68,9 +68,11 @@ include unfinished required QA in the next cold packet. Deferral is not complete
 
 Check whether:
 
-- `SPEC.md` records requirements, constraints, non-goals, Slice inventory, accepted deferrals, and local/hermetic
-  `## Acceptance` (fast, plus batched broad/full-suite local checks run once when applicable) without burying package
-  assignment or conflating post-`CLEAN` live/lab runs;
+- `SPEC.md` records requirements, constraints (naming intentional changes to existing behavior when modifying prior
+  implementations; other existing behavior is preserved by default), non-goals, Slice inventory, accepted deferrals,
+  and local/hermetic `## Acceptance` (fast, plus integrated hermetic regression checks when modifying shared/prior
+  behavior beyond a single WP, and batched broad/full-suite local checks run once when applicable) without burying
+  package assignment or conflating post-`CLEAN` live/lab runs;
 - when cross-WP seams or live-app behavior apply, `SPEC.md` includes optional `## Live Verification` (omitted or
   `n/a` for pure libraries/hermetic work) using environment-agnostic logical profile keys per
   `docs/testing/workflow.md` (no hardcoded URLs, hosts, ports, or credentials), explicitly includes affected
@@ -122,7 +124,9 @@ Check whether:
   release/deployment, or post-delivery validation;
 - triggered execution-feasibility profiles are file-backed, executable under the resolved testing authority,
   bounded, deterministic where controllable, cleanup-aware, and sufficient to close the package independently;
-- caller contracts, public API continuity, trust boundaries, invalid input handling, migration/rollback/idempotency, data integrity, performance, and concurrency concerns are represented where relevant;
+- caller contracts, public API continuity, non-regression of unchanged existing behavior, trust boundaries, invalid
+  input handling, migration/rollback/idempotency, data integrity, performance, and concurrency concerns are
+  represented where relevant;
 - existing repo guardrail/contract assertions (tests including colocated `*.test.*`/`*_test.*`, lint/architecture
   configs, CI hooks, and schemas) covering touched DB tables, config keys, routes, decorators, or modules were
   checked so the plan does not contradict live invariants, citing constraining hits in SPEC `## Code References` or

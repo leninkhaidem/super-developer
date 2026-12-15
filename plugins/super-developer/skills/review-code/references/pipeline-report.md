@@ -19,8 +19,10 @@ open blocker. Missing required results or blockers return to package verificatio
 
 Scope pipeline review strictly to:
 
-1. **Cross-WP seams and shared/public contracts:** producer/consumer wiring, interface/schema/behavior alignment, and
-   cross-package caller boundaries.
+1. **Cross-WP and existing-system seams:** producer/consumer wiring, shared/public contracts, interface/schema/default
+   alignment, and pre-existing callers or feature paths affected by combined WP changes or integration edits where
+   per-WP evidence does not cover them (flagging unintended regressions while allowing behavior changes authorized by
+   SPEC/Slices).
 2. **Merge conflict resolutions and integration-only edits:** code or test changes introduced during branch merge or
    final integration.
 3. **Whole-feature cross-cutting invariants:** auth, transactions, lifecycle, shared state, and security/privacy/data/
@@ -39,7 +41,7 @@ Do not routinely inspect full multi-WP implementation diffs, test diffs, or reru
 tests, fixtures, or snapshots. Widen into WP-local code or tests only when a concrete trigger fires:
 
 - evidence is missing, vague, stale, or contradictory;
-- a suspected seam or integration defect is cheaply falsifiable through a targeted test;
+- a suspected seam, integration, or existing-behavior regression is cheaply falsifiable through a targeted test;
 - integration or merge resolution touched the relevant production or test surface;
 - cross-WP interaction triggers a material security/privacy/data/concurrency/lifecycle risk outside approved Trust
   Context exclusions (Assurance floor risks always trigger); or

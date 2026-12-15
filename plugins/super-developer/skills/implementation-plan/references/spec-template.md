@@ -40,8 +40,9 @@ rules, cite the Slice H3 ID without restating.
 - REQ-1: When <trigger>, <system> shall <observable outcome>.
 
 ## Acceptance
-Local/hermetic feature-level checks (fast, plus batched broad/full-suite local checks run once when applicable)
-proving the integrated feature works before `review-code CLEAN + minimal audit PASS` (recorded in
+Local/hermetic feature-level checks (fast, plus integrated hermetic regression checks when modifying shared/prior
+behavior beyond a single WP, and batched broad/full-suite local checks run once when applicable) proving the
+integrated feature works without unintended regression before `review-code CLEAN + minimal audit PASS` (recorded in
 `.tasks/<feature>/reports/feature-verification.md`).
 Select distinct integrated outcomes—batching local broad/full-suite checks once here per `work-packages.md` rather
 than placing them in any WP—without mechanically copying package items or individual test cases. Reuse a package
@@ -64,7 +65,9 @@ suites/tags whenever modifying or interacting with prior implementations.
 - REG-1: <affected existing area> — profile: `<logical-profile-key>` — suite/tag: `<existing regression suite or tag>` — expected: <no regressions>
 
 ## Constraints
-Non-negotiable user-stated constraints, approved scope limits, compatibility/security/performance policy, or Slice-derived constraints that apply feature-wide.
+Non-negotiable user-stated constraints, approved scope limits, compatibility/security/performance policy, intentional
+changes to existing behavior when modifying prior implementations (all other existing behavior is preserved by
+default), or Slice-derived constraints that apply feature-wide.
 
 ## Work Packages
 Manifest only. Package scope, Slice H3 assignments, verification expectations, dependencies, and report paths live in package Markdown.
@@ -85,7 +88,10 @@ User-approved exclusions, deferred items, or boundaries. Include approval proven
   table row IDs (`<OWNER-ID>.R<n>`), and reference existing OpenAPI/JSON Schema files by path (for a new schema not
   yet created, name its planned path and key contract fields instead of inlining a full fenced schema block).
 - Do not invent product behavior, architecture, performance targets, security rules, compatibility constraints, or success criteria to make the spec feel complete.
-- Every `## Acceptance` item is a local/hermetic executable check (fast, plus batched broad/full-suite local checks run once when applicable) unless it carries an explicit human-approved `manual (approved)` exception; never leave a feature-level outcome unverifiable and silent.
+- Every `## Acceptance` item is a local/hermetic executable check (fast, plus integrated hermetic regression checks
+  when modifying shared/prior behavior beyond a single WP, and batched broad/full-suite local checks run once when
+  applicable) unless it carries an explicit human-approved `manual (approved)` exception; never leave a feature-level
+  outcome unverifiable and silent.
 - `## Live Verification` is optional (omitted or `n/a` for pure libraries/hermetic changes). When applicable, it must reference logical profile keys per `docs/testing/workflow.md` (never hardcoded URLs, hosts, ports, or credentials) and include affected existing regression suites/tags whenever touching prior implementations.
 - `## Trust Context` is required and follows `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/trust-context.md` for
   exclusion effect, the Assurance floor, capture (ask once, never infer), the strictest default, and

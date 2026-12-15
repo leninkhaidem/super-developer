@@ -13,10 +13,12 @@ independent sub-agents perform semantic review. Do not mutate until the active m
 ## Always
 
 - Select PR, local, or pipeline mode; ordinary PR/local work does not inherit planned-feature artifacts or audit.
-- Pipeline review is seams-only integration defect discovery: cross-WP seams and shared/public contracts, merge
-  conflict resolutions and integration-only edits, and whole-feature cross-cutting invariants (auth, transactions,
-  lifecycle, shared state) invisible to any single WP. Do not re-review WP-local internals untouched by merge/seams
-  unless a concrete widening trigger fires; whole-feature obligation completeness belongs to minimal audit.
+- Pipeline review is seams-only integration defect discovery: cross-WP seams, shared/public contracts, and
+  pre-existing callers or feature paths affected by combined WP or integration edits (where per-WP evidence does not
+  cover them), merge conflict resolutions and integration-only edits, and whole-feature cross-cutting invariants
+  (auth, transactions, lifecycle, shared state) invisible to any single WP. Do not re-review WP-local internals
+  untouched by merge/seams unless a concrete widening trigger fires; whole-feature obligation completeness belongs to
+  minimal audit.
 - `CLEAN` means no open blocking finding for the reviewed state, not audit PASS or merge permission. Pipeline
   delivery needs independent same-freeze CLEAN + PASS; generated gate reports are not freeze inputs.
 - Revalidate the bound state before posting, fixing, committing, refreshing evidence, or handing off audit context.
@@ -61,14 +63,20 @@ DISCOVERY_COVERAGE:
 | <lens> | deep/sniff/not_applicable | <result> | <concrete evidence or precise N/A reason> | required/reviewer-added |
 ```
 
-Required lenses follow the mode contract, changed surfaces, and discovered risks. Before CLEAN, every required
-lens has concrete coverage; `looks good`, `covered`, or bare `N/A` is insufficient. Give weak coverage one focused
-follow-up, escalating to stronger/Skeptic review only for high-risk unresolved coverage.
+Required lenses follow the mode contract, changed surfaces, and discovered risks, and include regression /
+existing-behavior preservation whenever a change modifies or interacts with existing code, shared helpers, defaults,
+schemas, config, or callers—distinguishing unintended regressions from authorized behavior changes (in pipeline mode,
+draw evidence from package reports and SPEC Acceptance regression checks rather than re-reading untouched WP
+internals). Before CLEAN, every required lens has concrete coverage; `looks good`, `covered`, or bare `N/A` is
+insufficient. Give weak coverage one focused follow-up, escalating to stronger/Skeptic review only for high-risk
+unresolved coverage.
 
 ## Findings and Skeptic
 
 Severity has two tiers:
-- 🔴 **BLOCKING:** demonstrated correctness, security/privacy/safety, data/integrity, or stated-contract failure.
+- 🔴 **BLOCKING:** demonstrated correctness, security/privacy/safety, data/integrity, stated-contract failure, or
+  demonstrated regression of relied-on existing behavior (callers, tests, documented/public contracts) not authorized
+  by the change's stated purpose.
 - 🟡 **ADVISORY:** style, taste, speculative completeness, or maintainability concerns without such a defect.
   Report only; never block delivery or start a fix loop.
 
@@ -84,9 +92,12 @@ blocking defect. Do not demand rewrites of working right-sized code; missing val
 separate evidence-based concerns.
 
 For each serious candidate, Skeptic attempts to disprove it using introduced-change scope, surrounding callers,
-reachability, framework handling, documented intent, test-only scope, and planned artifacts. Return verdict,
-decisive checks, evidence, and reason. Intent cannot excuse actual security/privacy/safety defects; test-only
-findings block only when they mask production regression. Requirement claims need artifact evidence.
+reachability, framework handling, documented/authorized behavior-change intent, test-only scope, and planned
+artifacts. Return verdict, decisive checks, evidence, and reason. Intent excuses a behavior change when the PR, task,
+or plan states it or it is inherent to the stated purpose (e.g., the bug being fixed), and never excuses actual
+security/privacy/safety defects; when intent is unclear and no caller or contract is shown to break, downgrade to
+advisory. Test-only findings block only when they mask production regression. Requirement claims need artifact
+evidence.
 
 Only `CONFIRMED` findings may be blocking/fixable. Exclude `DISPUTED`; show `DOWNGRADED` only as advisory.
 Retain location, evidence, artifact refs, introduced-by-change, recommendation/tradeoff, dedupe key, Skeptic result,

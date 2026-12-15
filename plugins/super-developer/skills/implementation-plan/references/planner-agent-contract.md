@@ -91,8 +91,10 @@ supplied logical identity/history. Do not run a probe, invoke a skill, bundle qu
    mechanisms; reject speculative additions and checks that cannot expose plausible non-compliance. Keep required
    interfaces/forbidden behavior observable. Persist only material implications in existing fields, not new ledgers.
 5. Draft the complete normal artifact set: `SPEC.md`, package split, lightweight registry, and every package file.
-   Keep `SPEC.md ## Acceptance` local/hermetic (fast, plus batched broad/full-suite local checks run once when
-   applicable); when cross-WP seams or live-app behavior apply,
+   When modifying or interacting with prior implementations, name intentional changes to existing behavior in
+   `SPEC.md` (other existing behavior is preserved by default) and keep `SPEC.md ## Acceptance` local/hermetic (fast,
+   plus integrated hermetic regression checks when modifying shared/prior behavior beyond a single WP, and batched
+   broad/full-suite local checks run once when applicable); when cross-WP seams or live-app behavior apply,
    add environment-agnostic `## Live Verification` (logical profile keys per `docs/testing/workflow.md`, no
    hardcoded literals, plus affected existing regression suites/tags when touching prior code) and plan a regular
    numbered test WP (e.g., `WP4` — never `WP-last`) depending on feature WPs that validates authored test code

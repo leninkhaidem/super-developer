@@ -54,17 +54,19 @@ Write nothing until every applicable item passes:
 
 Confirm that it:
 
-- contains every approved feature requirement, constraint, non-goal, acceptance criterion, and deferral without
-  invented behavior, architecture, non-functional targets, or success conditions; follows single rule ownership
-  (Slice-owned rules cited by ID without paraphrasing, multi-condition/stateful SPEC rules in compact ≤5-col
-  qualified row-ID tables `<OWNER-ID>.R<n>` + `<OWNER-ID>.INV-<n>`, row IDs never renumbered or reused, external schemas
-  path-referenced rather than inlined);
-- has non-empty `## Acceptance` covering local/hermetic integrated outcomes (fast, plus batched broad/full-suite
-  local checks run once when applicable) verified before `review-code
-  CLEAN + minimal audit PASS` (recorded in `.tasks/<feature>/reports/feature-verification.md`) without mechanically
-  copying all package cases. Reused package checks actually prove those integrated outcomes. Checks satisfy
-  Acceptance Design and reject plausible wrong behavior, rather than merely execute successfully. Non-executable
-  items are explicitly approved `manual (approved)` exceptions surfaced at plan review;
+- contains every approved feature requirement, constraint (naming intentional changes to existing behavior when
+  modifying prior implementations; other existing behavior is preserved by default), non-goal, acceptance criterion,
+  and deferral without invented behavior, architecture, non-functional targets, or success conditions; follows single
+  rule ownership (Slice-owned rules cited by ID without paraphrasing, multi-condition/stateful SPEC rules in compact
+  ≤5-col qualified row-ID tables `<OWNER-ID>.R<n>` + `<OWNER-ID>.INV-<n>`, row IDs never renumbered or reused,
+  external schemas path-referenced rather than inlined);
+- has non-empty `## Acceptance` covering local/hermetic integrated outcomes (fast, plus integrated hermetic
+  regression checks when modifying shared/prior behavior beyond a single WP, and batched broad/full-suite local checks
+  run once when applicable) verified before `review-code CLEAN + minimal audit PASS` (recorded in
+  `.tasks/<feature>/reports/feature-verification.md`) without mechanically copying all package cases. Reused package
+  checks actually prove those integrated outcomes. Checks satisfy Acceptance Design and reject plausible wrong
+  behavior, rather than merely execute successfully. Non-executable items are explicitly approved `manual (approved)`
+  exceptions surfaced at plan review;
 - includes optional `## Live Verification` whenever cross-WP seams or live-app behavior apply (omitted or `n/a`
   for pure libraries/hermetic changes), referencing environment-agnostic logical profile keys per
   `docs/testing/workflow.md` (no hardcoded URLs, hosts, ports, or credentials) and explicitly listing affected

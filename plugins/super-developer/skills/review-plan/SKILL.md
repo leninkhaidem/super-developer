@@ -23,8 +23,8 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
   review/audit, result state, or agent behavior.
 - Registry is bookkeeping; package Markdown owns assignment, Slice coverage, report path, expectations,
   dependencies, and approved Notes.
-- Challenge completeness, including reasonably expected requirements, edge/failure cases, and visible surfaces—not
-  only internal consistency.
+- Challenge reasonably expected completeness, non-regression, edge/failure cases, and visible surfaces—not only
+  internal consistency.
 - Initial review is mandatory and automatic after the draft; only a genuine decision interrupts it. Approval freezes
   feature/package Acceptance and manual exceptions. Focused continuation reopens only changed/affected boundaries.
 - Plan approval, execution authorization, and outbound async handoff (sidecar commit/push + GitHub Issue
