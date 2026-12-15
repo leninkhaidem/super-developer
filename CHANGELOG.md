@@ -6,6 +6,24 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.12.2] - 2026-12-15
+
+### Changed
+- Added a required regression and existing-behavior preservation lens to `review-code` across PR, local, and pipeline
+  modes whenever a change modifies or interacts with existing code, shared helpers, defaults, schemas, config, or
+  callers. Demonstrated regressions of relied-on existing behavior (callers, tests, or documented/public contracts)
+  not authorized by the change's stated purpose are now explicitly blocking, while Skeptic calibration accepts
+  behavior changes stated by the PR, task, or plan (or inherent to the stated purpose, such as a bug fix) and
+  downgrades unclear intent with no shown breakage to advisory.
+- Extended `review-code` pipeline seams-only coverage and cheaply-falsifiable widening triggers to cover pre-existing
+  callers and feature paths affected by combined work-package changes or integration edits where per-WP verification
+  does not cover them, drawing lens evidence from package reports and `SPEC.md ## Acceptance` regression checks
+  rather than re-reading untouched WP internals.
+- Aligned `implementation-plan` and `review-plan` around preservation-by-default when modifying prior
+  implementations: `SPEC.md` now names intentional changes to existing behavior (treating all other existing behavior
+  as preserved by default) and includes integrated hermetic regression checks in `SPEC.md ## Acceptance` whenever
+  shared or prior behavior is modified beyond a single work package, without duplicating single-WP guardrail tests.
+
 ## [v2.12.1] - 2026-12-11
 
 ### Changed
