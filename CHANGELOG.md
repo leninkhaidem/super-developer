@@ -6,6 +6,25 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.13.0] - 2026-12-16
+
+### Added
+- Added a generic, language- and stack-agnostic verification evidence-tier contract (`D0`–`D4`) governing test design,
+  verification, review, and audit across the Super Developer lifecycle: configured static safety nets (`D0`), real
+  boundaries or verbatim unmodified real captures (`D1`), zero-mock pure logic with synthetic inputs (`D2`),
+  provenance-tagged boundary doubles with Red → Green falsification (`D3`, requiring an observed failing run for
+  safety-critical, rollback, or retry fault-injection paths), and an unconditional ban on newly introduced or extended
+  internal-seam mocking (`D4`, while allowing minimal alignment edits on existing legacy tests with disclosure).
+- Added coarse per-acceptance-item/suite tiered evidence reporting (`D0`–`D4`), explicit residual-risk callouts for
+  unverified doubles, synthetic-only payload-shape proof, and unrun live verification, advisory test-bloat/double-density
+  signals, and pre-handoff test curation across planning, testing, implementation, review, audit, and release workflows.
+
+### Changed
+- Framed post-`CLEAN` isolated live verification in `implement`'s Execution Contract as the **recommended** opt-in
+  choice whenever `SPEC.md ## Live Verification` applies (still strictly opt-in and never preselected, with skipping
+  continuing to pass offline audit while surfacing explicit residual risk in verification reports, PR bodies, and the
+  Release Contract).
+
 ## [v2.12.2] - 2026-12-15
 
 ### Changed
