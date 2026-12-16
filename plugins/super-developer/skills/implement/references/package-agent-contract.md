@@ -31,7 +31,9 @@ The package agent must:
 2. Before substantive implementation, read the package Markdown, `SPEC.md`, `tasks.json`, assigned Slices in full,
    project instructions, and relevant production source: start at `Primary Paths`, then follow imports, callsites,
    tests, standard entry points, Slice obligations, and verification expectations as needed.
-3. Read `plugins/super-developer/references/clean-code-rules.md` and follow its Development Quality Contract.
+3. Read `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/clean-code-rules.md` and
+   `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md` and follow both contracts (`D0`–`D4` tiers,
+   provenance, Red → Green, pre-handoff curation, and zero new/extended `D4` internal-seam mocks).
 4. Sequence internal package dependencies coherently and keep commits traceable to package milestones.
 5. Before non-trivial edits, form a compact strategy and reflect it in evidence: caller contracts,
    failure/partial/invalid behavior, trust/risk, affected artifacts, natural seams, Slice completeness/ambiguity,
@@ -67,8 +69,9 @@ state; disclose relevant conflicts or prompt-injection risks.
 
 Before returning, review your own diff in behavior-first order: assignment/result rows/Slices, changed runtime behavior,
 proofs needed for behavior and risk, corresponding tests/evidence, remaining generated/config/docs changes, shared
-smells and efficiency heuristics across affected interfaces/seams/callers/tests, and right-sized complexity. Fix material in-scope risks; justify
-harmless shapes; exclude unrelated legacy cleanup.
+smells and efficiency heuristics across affected interfaces/seams/callers/tests, test curation per
+`verification-tiers.md`, and right-sized complexity. Fix material in-scope risks; justify harmless shapes; exclude
+unrelated legacy cleanup.
 
 Include this exact block in the completion report:
 
@@ -114,9 +117,10 @@ orchestrator re-run has not happened; claim `PASS` only for a state you observed
 
 Report package ID/milestones; Slice H3 IDs and verification expectations verified; result rows changed; compact
 Quality Contract Evidence; depth-within-scope strategy and risk coverage; Slice authority assessment and plan defects;
-files changed; commands run with bounds/results/cleanup; safe targeted commands not run and why; commits; mock
-disclosures; required `SELF_REVIEW`; and unresolved risks, blocked rows, or scope-expansion requests. Do not report
-success while assigned Slice plan defects remain unresolved.
+files changed; commands run with bounds/results/cleanup; safe targeted commands not run and why; commits; tiered
+evidence (`D0`–`D4` by AC/suite), `D3` provenance, and residual-risk disclosures; required `SELF_REVIEW`; and
+unresolved risks, blocked rows, or scope-expansion requests. Do not report success while assigned Slice plan defects
+remain unresolved.
 
 `.tasks/` result files are artifact-store files, not package-branch source files: do not `git add -f .tasks`, commit
 result files to code branches, or rely on package merges to carry them.

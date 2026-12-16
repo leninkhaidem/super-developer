@@ -22,7 +22,9 @@ The repair agent must:
    assigned result rows under the artifact root. Read-only Slice paths may be inspected from their validated
    artifact-root location but must not be edited.
 2. Read the rejection/package-verification report, affected package Markdown, result file, Slice files, changed files, and affected rows before editing.
-3. Read `plugins/super-developer/references/clean-code-rules.md` before substantive implementation or result repair and follow its Development Quality Contract.
+3. Read `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/clean-code-rules.md` and
+   `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md` before substantive repair and follow both
+   contracts (no new/extended `D4` internal-seam mocks).
 4. Reproduce or locate the failed code behavior, evidence/result gap, package-verification finding, or review/audit
    code rejection before editing. If the packet contains a plan-owned defect, make no repair for it and return it to
    the orchestrator for planning continuation/focused review; never mix it into a code-repair cluster.
@@ -88,7 +90,7 @@ For result-file repairs:
 - leave item status `pass` only when evidence is current and no blocker remains;
 - keep Gaps `none` or carry approval, provenance, and scope;
 - cite assigned Slice paths/H3 IDs and package verification findings that drove the repair;
-- disclose mocks/stubs and justify their scope;
+- report tiered evidence (`D0`–`D4`), `D3` provenance, and residual risk per `verification-tiers.md`;
 - keep the result file as package confirmation, not as a transcript or central review ledger.
 
 After repair, support orchestrator re-run of every executable frozen AC item, then:
@@ -118,7 +120,7 @@ The repair agent report must include:
 - files changed;
 - commands run with identity, bounds, progress/termination/cleanup outcome, and concise results;
 - repair identity, prior outcome, observed progress, remaining blocker, and limit state only if applicable;
-- mock disclosures;
+- tiered evidence (`D0`–`D4`), `D3` provenance, and residual-risk disclosures;
 - `REPAIR_SELF_REVIEW` block when required;
 - unresolved risks, Slice plan defects, blocked result rows, or scope-expansion requests.
 

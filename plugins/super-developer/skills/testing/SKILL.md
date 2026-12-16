@@ -112,6 +112,7 @@ default to standalone broad test edits or commands.
   `references/web/application-testing.md`
 - Optional browser E2E stack/evidence/reporting setup proposal material, including Playwright/Allure conventions
   → `references/web/browser-e2e-stack-setup.md`
+- Shared evidence tiers (`D0`–`D4`), double provenance, and curation → `../../references/verification-tiers.md`
 - The request is actually bug diagnosis/fixing, feature implementation, code review, audit, release, or README/docs
   polish → use the owning skill instead of this one.
 
@@ -143,6 +144,7 @@ default to standalone broad test edits or commands.
 Return testing authority status, consulted paths/candidates, recommendation or adoption decision, approval status,
 docs changed or proposed, approved plan/report linkage, selected execution choices, target-environment profile and
 portability status, delegation packet or executor receipt/report, files changed by allowed category, commands
-proposed/run with identity/classification/bounds/outcome, readiness/rerun decisions, sanitized evidence,
+proposed/run with identity/classification/bounds/outcome, tiered evidence summary (`D0`–`D4` + residual risk per
+`../../references/verification-tiers.md`), readiness/rerun decisions, sanitized evidence,
 skipped/not-run items, progress/termination/redaction/cleanup status, blocked approvals, product-failure routing,
 and risks.

@@ -41,6 +41,8 @@ Do not routinely inspect full multi-WP implementation diffs, test diffs, or reru
 tests, fixtures, or snapshots. Widen into WP-local code or tests only when a concrete trigger fires:
 
 - evidence is missing, vague, stale, or contradictory;
+- reports show new/extended `D4` mocks or invalid `spec-derived (unverified)` sole proof
+  (`${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`; advisory bloat/density signals never widen);
 - a suspected seam, integration, or existing-behavior regression is cheaply falsifiable through a targeted test;
 - integration or merge resolution touched the relevant production or test surface;
 - cross-WP interaction triggers a material security/privacy/data/concurrency/lifecycle risk outside approved Trust

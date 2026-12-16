@@ -67,9 +67,9 @@ Apply to feature Acceptance and package checklists:
   diff and re-run output during `implement` via always-on lightweight per-WP verification covering WP-local
   correctness, security, data-loss, contract-break, hollow-test checks, and material implementation efficiency).
 - Keep per-WP checklists and expectations targeted per `work-packages.md`.
-- For each behavioral claim, identify a plausible wrong implementation and confirm the check *strategy* would reject
-  it using the existing expected-result/failure description; no extra per-item field is required. A hollow strategy
-  (such as grepping source prose to claim runtime behavior) is inadequate evidence.
+- Confirm each check strategy rejects a plausible wrong implementation via its expected-result description (no extra
+  field). Apply `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md` (`D1`/`D2` preferred, `D3` with
+  provenance + `rejects:`, never plan `D4`). Reject hollow strategies (e.g., grepping prose for runtime behavior).
 - A grep or structure check proves only the literal artifact property it inspects. It is appropriate when that
   property is itself required, or as supporting evidence; it cannot prove runtime behavior, agent decisions, or
   enforcement merely because their descriptions appear in a file. Use a representative behavior/scenario check

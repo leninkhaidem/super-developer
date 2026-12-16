@@ -21,11 +21,13 @@ This reference grants no authority by itself.
   cadences include catch-up push after `CLEAN + PASS` (before lab tests) and automatic re-push after any post-`CLEAN`
   lab-bug fix before PR creation/update. Same-requirement continuation packages/new IDs remain covered only when they
   fit the visible envelope.
-- Fold opt-in isolated lab execution directly into this Execution Contract (no post-`implement` handoff gate).
-  Whoever runs `/implement` (original author or Gate 2 takeover dev) selects a configured non-production profile from
-  `docs/testing/workflow.md` or opts to skip. If `docs/testing/workflow.md` lacks lab environment details, prompt the
-  user for isolated test/lab details or one-off authorization (or offer to initialize `docs/testing/workflow.md` via
-  `testing`) — never guess, never target production.
+- Fold opt-in isolated lab/live verification directly into this Execution Contract (no post-`implement` handoff
+  gate). Mark live verification as **recommended** when `SPEC ## Live Verification` applies (recommended ≠
+  preselected: still strictly opt-in requiring explicit user choice, like `per-package (recommended)`): select a
+  configured non-production profile from `docs/testing/workflow.md` (`recommended`) or explicitly `skip` (`Status:
+  not run` + residual risk). If undocumented, proactively recommend authorizing a one-off isolated non-production
+  target or initializing `docs/testing/workflow.md` via `testing`, with `skip` as fallback — never guess, never
+  target production.
 - Fold opt-in PR creation into this Execution Contract (`none | open PR (draft) | open PR (ready)`). Invalid with
   `local-only`; requires explicit `host`, `owner/repo`, `base`, and `head` (`feature/<feature>`) binding plus
   explicit approval before GitHub writes. Runs at the very end of `/implement` after final push + opt-in lab run.
@@ -52,9 +54,10 @@ Record:
    Acceptance items, blockers/deferrals, and Notes path (every WP undergoes orchestrator re-run + always-on
    lightweight per-WP verification; never live/lab stacks per-WP).
 3. **Isolated lab & PR options (opt-in):**
-   - *Lab execution (post-`CLEAN`):* `skip` or logical non-production profile from `docs/testing/workflow.md` (or
-     user-authorized one-off isolated target; never production), plus planned new lab tests and affected existing
-     regression suites dispatched via `testing` delegation packets into `.tasks/<feature>/reports/feature-verification.md`.
+   - *Live/lab verification (post-`CLEAN`, opt-in, recommended when `SPEC ## Live Verification` applies, never
+     preselected):* non-production profile from `docs/testing/workflow.md` or user-authorized one-off (`recommended`),
+     or `skip` (`not run` + residual risk), plus planned new lab tests and affected existing regression suites
+     dispatched via `testing` into `.tasks/<feature>/reports/feature-verification.md`.
    - *PR creation (end of `/implement`):* `none | open PR (draft) | open PR (ready)`, bound `host`, `owner/repo`,
      `base`, `head` (`feature/<feature>`), sanitization rules (no secrets/creds/PII/internal URLs/local paths; never
      commit `.tasks/` or raw reports), and any separately approved artifact link target (pushed sidecar or
@@ -102,7 +105,8 @@ Actions:
 - explicit limits, if any: <user/approved caps and their scope; omit this line when absent>
 External effects:
 - feature source: <per-package (recommended) | final | local-only (+ exact origin/ref/command + CLEAN+PASS & post-lab-fix catch-up)>
-- isolated lab tests (post-CLEAN): <skip | logical non-prod profile (docs/testing/workflow.md or user-authorized one-off) + new lab & affected regression suites>
+- isolated lab tests (post-CLEAN): <logical non-prod profile or user-authorized one-off (recommended when Live
+  Verification applies; never preselected) | skip (records residual risk) — new lab & affected regression suites>
 - pull request (end of /implement): <none | open PR (draft) | open PR (ready) — host/owner/repo base<-head; sanitized body; invalid with local-only>
 - sidecar: <excluded | exact command/ref/gate>
 - target/hotfix/other: <excluded | exact separately authorized action>

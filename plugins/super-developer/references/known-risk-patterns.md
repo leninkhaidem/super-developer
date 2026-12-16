@@ -23,9 +23,11 @@ This is a probe library only; do not persist these prompts as registry fields or
   builders and tests of the observable contract over scattered ad hoc construction.
 - **Harness discovery and readiness** — For a changed, shared, costly, or unproven harness, verify discovery,
   environment/data preconditions, isolation, bounded completion, and teardown before broad execution.
-- **Fixture-contract fidelity** — When fixtures, mocks, generated inputs, clients, schemas, or runtime config cross
-  a boundary, verify authoritative constraints, omission/null/default semantics, consumer compatibility, and
-  resource/rate/concurrency budgets before treating them as executable evidence.
+- **Fixture-contract fidelity** — When fixtures, boundary doubles, generated inputs, clients, schemas, or runtime
+  config cross a boundary, distinguish verbatim real captures (`D1`), synthetic inputs (`D2`), and provenance-tagged
+  boundary doubles (`D3`) per `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`; verify authoritative
+  constraints, omission/null/default semantics, consumer compatibility, and resource/rate/concurrency budgets before
+  treating them as executable evidence.
 - **Asynchronous settlement and process ownership** — For barriers, routes, deferred work, subprocesses, servers,
   queues, or callbacks, verify every path settles or cancels, descendants terminate, progress is observable, and
   cleanup survives timeout or interruption.

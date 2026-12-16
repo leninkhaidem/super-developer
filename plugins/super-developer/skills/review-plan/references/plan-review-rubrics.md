@@ -97,7 +97,8 @@ Check whether:
   filters, or inline AST/`git diff`/grep scripts—concrete test coverage and non-weakening are checked on the diff
   and re-run during `implement` via always-on lightweight per-WP verification (WP-local correctness, security,
   data-loss, contract-break, hollow-test checks, and material implementation efficiency). Still reject hollow
-  strategies (e.g. grepping prose to prove runtime behavior);
+  strategies (e.g., grepping prose for runtime behavior), planned `D4` mocks, and invalid `D3` sole-proof plans
+  (`${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`);
 - per-WP `## Acceptance Checklist` and `## Verification Expectations` commands follow `work-packages.md`'s targeted
   rule; flag any unjustified broad/full-suite command (full regression, repo-wide typecheck/lint/contract run) in any
   WP as **`CRITICAL`** and route it once to `SPEC.md ## Acceptance`, unless package `Notes` (or cited
