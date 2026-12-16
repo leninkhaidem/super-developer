@@ -40,8 +40,14 @@ If a required input is missing, unreadable, or unsafe, return `FAIL` with a one-
 1. **Checklist pass.** For each Acceptance Checklist item, confirm the named check ran and passed, and its
    evidence pointer resolves to real output. A missing, faked, skipped-without-approval, or non-passing check
    is a **blocking** finding.
-2. **Evidence authenticity.** Confirm checks ran against real code — not mocks that hide the behavior under
-   test, not skipped assertions, not "PASS" prose with no output. Fabricated or hollow evidence is **blocking**.
+2. **Evidence authenticity.** Confirm checks ran against real code — not mocks hiding the behavior under test, not
+   skipped assertions, not "PASS" prose with no output. Load and enforce
+   `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`:
+   - **Blocking (`warrant: AC-<id>`):** fabricated/hollow evidence, new or extended `D4` internal-seam mocking
+     (unconditional, no opt-in), hollow `D3` doubles lacking required provenance or Red → Green falsification, or
+     invalid `spec-derived (unverified)` sole proof.
+   - **Advisory (never blocking, never hard caps):** double/patch density, test-to-production diff bloat, and
+     redundant test scaffolding.
 
    For an item **whose claim depends on this package's own wiring being in place**, the check must exercise that
    wiring surface — the real registration, factory, or dispatch entry — not a test-local stand-in. A check
@@ -49,9 +55,9 @@ If a required input is missing, unreadable, or unsafe, return `FAIL` with a one-
    substitute, so the item has no evidence and is **blocking** under `warrant: AC-<id>`. An item making a claim
    that does not depend on the wiring is confirmed on its own terms; this is not a general bar on unit checks.
 
-   Substituting the **far end** stays legitimate: packages must be confirmable before their consumers exist, so a
-   seam whose production consumer ships later closes at final `review-code`. Block only a package standing in for
-   its own end.
+   Substituting a **not-yet-built far-end consumer owned by a different WP** (absent at package base) stays valid
+   under `D3.3` (`spec-derived (unverified)` against the frozen interface, closed at final `review-code`). Block a
+   package standing in for its own end or introducing/extending `D4` internal mocking.
 3. **No blocking WP-local defect introduced.** Inspect the diff for correctness, security, data-loss,
    contract-break, and **material implementation efficiency** (Chatty Boundary, Super-linear Work, Unbounded Resource,
    Unsafe Shared State, Blocking Hold, Amplifying Failure per the shared quality contract's Material efficiency

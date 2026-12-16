@@ -108,7 +108,8 @@ not-yet-due publication is not a readiness blocker. For stacked features, name t
 task/Slice set; stop if sets are unknown/out of scope.
 
 Run local `SPEC ## Acceptance` checks (plus optional integrated Semgrep scan only for named cross-WP risk), finalize
-runtime cleanup, and record every local `SPEC ## Acceptance` ID as `PASS` with non-placeholder evidence in
+runtime cleanup, and record every local `SPEC ## Acceptance` ID as `PASS` with non-placeholder evidence plus
+`Evidence tiers:` / `Residual risk:` (`${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`) in
 `.tasks/<feature>/reports/feature-verification.md` (`## Acceptance`, Markdown table `| Item | Result | Evidence |` or
 `- AC-<id>: PASS — pointer: ... — observed: ...`). Then run from the code root:
 
@@ -136,14 +137,15 @@ After same-freeze `CLEAN + PASS`, run the `feature/<feature>` catch-up push for 
 `worktree` **before** post-`CLEAN` lab tests (so branch-deployed lab environments have the verified SHA) and verify
 remote SHA equality. `local-only` stays network-free.
 
-## Post-CLEAN Isolated Lab Execution (Opt-In)
+## Post-CLEAN Isolated Lab Execution (Opt-In, Recommended When Live Verification Applies)
 
-Runs after `CLEAN + PASS` (and catch-up push) when selected in the Execution Contract (no post-`implement` handoff).
-Resolve the non-production profile from `docs/testing/workflow.md`, or prompt the user for isolated lab details /
-one-off approval (never guess, never touch production). Dispatch newly authored lab tests **and** planned affected
-existing regression suites via `testing` delegation packets, and append SHA-bound sanitized results under
-`## Live Verification` in `.tasks/<feature>/reports/feature-verification.md`
-(`Status: passed (<SHA>) | not run | blocked | failed | n/a`, logical profile, suites/counts, sanitized evidence):
+Runs after `CLEAN + PASS` (and catch-up push) when selected in the Execution Contract (recommended when `SPEC ## Live
+Verification` applies, never preselected; no post-`implement` handoff). Resolve the non-production profile from
+`docs/testing/workflow.md`, or prompt for isolated lab details / one-off approval (never guess or touch production).
+Dispatch newly authored lab tests **and** planned affected existing regression suites via `testing` delegation
+packets, and append SHA-bound sanitized results under `## Live Verification` in
+`.tasks/<feature>/reports/feature-verification.md` (`Status: passed (<SHA>) | not run | blocked | failed | n/a`,
+logical profile, suites/counts, sanitized evidence):
 
 - `passed` (`LAB-003.R1`): `CLEAN + PASS` stays valid; proceed to PR/release.
 - `failed` (product/wiring bug, `R2`): fix in integration worktree → new freeze → focused Fix Verification (resumed
@@ -153,8 +155,8 @@ existing regression suites via `testing` delegation packets, and append SHA-boun
 - `blocked-precondition` / `unsafe-needs-approval` (`R4`): stop cleanly and report blocker (never code-repair).
 - `inconclusive/flaky` / `cleanup-uncertain` (`R5`): at most 1 rerun with named strategy/cleanup check; if still
   non-passing, stop without code repair.
-- `skipped/not-run` (`R6`): record `Status: not run` in `reports/feature-verification.md`; surface in PR body and
-  Release Contract.
+- `skipped/not-run` (`R6`): record `Status: not run` plus explicit `Residual risk:` in
+  `reports/feature-verification.md`; surface both in the PR body and Release Contract (never silent green).
 
 ## Opt-In PR Creation / Update
 
@@ -164,7 +166,8 @@ Runs at the very end of `/implement` only when Execution Contract approved `open
 (`plugins/super-developer/references/handoff-protocol.md`); update an existing open PR for `feature/<feature>` →
 `<base>` instead of duplicating. Render a strictly sanitized body (zero secrets, credentials, tokens, PII, internal
 URLs, or local paths): SPEC summary, WP list, `CLEAN + PASS` bound to verified SHA, and
-`reports/feature-verification.md` summary (logical profile, outcome, suites/counts, sanitized evidence). Never commit
+`reports/feature-verification.md` summary (tiered `D0`–`D4` counts by AC/suite, logical profile, live outcome,
+residual risk, and sanitized evidence). Never commit
 `.tasks/` or raw test reports to `feature/<feature>`; link rich/binary artifacts only to a separately approved pushed
 `artifacts/<feature>` sidecar or `docs/testing/workflow.md` artifact store.
 

@@ -121,8 +121,10 @@ Path: `.tasks/<feature>/reports/feature-verification.md` (artifact-root-relative
 - **`## Acceptance` (required before `validate-final`):** Markdown table `| Item | Result | Evidence |` (e.g.,
   ``| `AC-1` | PASS | pointer: `<cmd or test id>` — observed: exit 0; <output> |``) or bullets
   `- AC-1: PASS — pointer: <cmd or test id> — observed: exit 0; <output>`. Every local `SPEC ## Acceptance` ID must
-  record `PASS` with non-placeholder evidence before `sliceproof.py validate-final`.
-- **`## Live Verification` (optional, post-`CLEAN`):** Records
-  `Status: passed (<SHA>) | not run | blocked | failed | n/a`, sanitized logical profile, suites/counts (newly
-  authored lab tests + affected existing regressions), and sanitized evidence (no secrets, credentials, PII, internal
-  URLs, or local paths). Never blocks `validate-final` or `audit PASS`.
+  record `PASS` with non-placeholder evidence before `sliceproof.py validate-final`. Append `Evidence tiers:` and
+  `Residual risk:` per `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`.
+- **`## Live Verification` (optional, post-`CLEAN`, recommended opt-in when `SPEC ## Live Verification` applies):**
+  Records `Status: passed (<SHA>) | not run | blocked | failed | n/a`, sanitized logical profile, suites/counts
+  (newly authored lab tests + affected existing regressions), sanitized evidence (no secrets, credentials, PII,
+  internal URLs, or local paths), and `Residual risk:` when `not run`/`blocked` (post-`CLEAN` only). Never blocks
+  `validate-final` or `audit PASS`.

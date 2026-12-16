@@ -130,8 +130,9 @@ floor items (`trust-context.md`), or required verification.
 3. **Verify:** exercise real behavior where practical, including material failure, invalid/default input, contracts,
    and data/security/privacy/concurrency/lifecycle/network/subprocess/performance/resource risks in scope per the
    approved Trust Context or direct-task contract (absent: strictest; excluded dimensions only when a requirement
-   names them). Disclose mocks, skips, manual/static checks;
-   mocks MUST NOT hide an otherwise unverified external, library, runtime, or API contract.
+   names them). Apply `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md` (`D0`–`D4` tiers, double
+   provenance, residual risk, no new/extended `D4` internal-seam mocks); doubles MUST NOT hide an unverified
+   external, library, runtime, or API contract.
 4. **Review/audit:** establish correctness and truthful evidence before polish. Every serious finding identifies an
    affected caller, future change, verification claim, or material risk.
 

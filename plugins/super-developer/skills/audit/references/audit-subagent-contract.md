@@ -26,7 +26,8 @@ Load plugin contracts **lazily only when needed** for a specific dispute:
 - Artifact roles → `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/slice-first-artifacts.md`
 - Package completion or report grammar dispute → `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/package-lifecycle.md` and
   `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/package-verification-report.md`
-- Defect/evidence-sufficiency dispute → `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/clean-code-rules.md`
+- Defect/evidence-sufficiency dispute → `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/clean-code-rules.md` and
+  `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`
 - Trust Context exclusion or Assurance floor dispute → `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/trust-context.md`
 
 ## Semantic Backstop Checks
@@ -40,17 +41,18 @@ strictly on five semantic checks:
    a non-goal cannot erase a hard commitment. For stacked features, confirm base deliverables are included (missing
    base = `[STACK-GAP]`).
 2. **Non-hollow evidence sufficiency:** Judge whether checklist, package-report, local Acceptance, and
-   enabled/contracted Semgrep evidence (via bounded helper summaries only, never wholesale raw JSON) actually
-   substantiate the claimed pass. Reject forged, vague, stale, unanchored, or semantically insufficient proof and
-   unapproved manual exceptions.
+   enabled/contracted Semgrep evidence (bounded helper summaries only, never raw JSON) substantiate the claimed pass
+   per `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`. Reject forged, vague, stale, unanchored, or
+   insufficient proof, unapproved manual exceptions, new/extended `D4` mocks, invalid `spec-derived (unverified)`
+   sole proof, and missing tiered reporting or non-live residual risk.
 3. **Unclosed Plan-gap contradictions:** Confirm every `## Plan gaps` entry closed cleanly in place and that `- none`
    is not contradicted by report findings (`[RESULT-GAP]`). Verify result commits match integrated code or equivalent
    ancestry.
 4. **Interface-bearing H3 exactness:** For interface-bearing H3s, falsify over-broad or forbidden behaviors against the
    declared interface contract; any non-`exact` behavior blocks (`[INTERFACE-EXACTNESS]`).
 5. **Authored `## Live Verification` tests (non-blocking execution):** When `SPEC.md ## Live Verification` applies,
-   confirm the planned lab/regression tests were authored and merged in their test WP(s). Never block `audit PASS`
-   because post-`CLEAN` opt-in lab execution has not yet run or is recorded as `not run`.
+   confirm planned lab/regression tests were authored and merged in their test WP(s). Never block `audit PASS` on
+   post-`CLEAN` lab execution or live residual risk (written post-`CLEAN` at `R6`, PR body, and Release Contract).
 
 ## Full vs. Delta Re-Audit
 

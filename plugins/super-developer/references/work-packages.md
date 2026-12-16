@@ -91,17 +91,18 @@ The cost of serialization is latency; the cost of unsafe parallelism is merge co
 
 Package Markdown `## Verification Expectations` lists the package's confirmation expectations — the
 known commands, static inspections, scenarios, edge/failure cases, trust-boundary checks,
-no-mock constraints, generated-contract checks, interface/risk seeds, or manual observations — that become
+evidence-tier/double constraints (`${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`),
+generated-contract checks, interface/risk seeds, or manual observations — that become
 `## Acceptance Checklist` items.
 
 Every package unconditionally runs **always-on lightweight per-WP verification** after the orchestrator checklist
-re-run and before merge—covering WP-local correctness, security, data-loss, contract-break, hollow-test/mocked
-self-wiring authenticity, and material implementation efficiency (minor style or non-material efficiency cleanups
-stay advisory). WP-level checks remain fast and hermetic by default; per-WP verification never runs live/lab
-stacks. Do not add tiered verification-depth labels in Notes or registry fields. Test-review
-(`baseline-only`/`sampled`/`deep`) and rerun (`focused`/`full`) scope remain orthogonal choices (`throwaway`/
-`prototype` Lifespan defaults to `baseline-only`/`sampled` and `focused` unless an Assurance floor item or
-non-excluded trigger applies). Record package-specific risk focus in package `Notes` or expectations.
+re-run and before merge—covering WP-local correctness, security, data-loss, contract-break, hollow-test / banned
+`D4` internal-seam mocking / mocked self-wiring authenticity, and material implementation efficiency (minor style or
+non-material efficiency cleanups stay advisory). WP-level checks remain fast and hermetic by default; per-WP
+verification never runs live/lab stacks. Do not add tiered verification-depth labels in Notes or registry fields.
+Test-review (`baseline-only`/`sampled`/`deep`) and rerun (`focused`/`full`) scope remain orthogonal choices
+(`throwaway`/`prototype` Lifespan defaults to `baseline-only`/`sampled` and `focused` unless an Assurance floor item
+or non-excluded trigger applies). Record package-specific risk focus in package `Notes` or expectations.
 
 Rules:
 

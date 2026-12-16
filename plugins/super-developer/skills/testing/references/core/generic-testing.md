@@ -12,10 +12,12 @@ credentialed, dependency, tooling, configuration, CI, or orchestration side effe
 Each chosen mode must state target surface, environment, command or discovery blocker, data and
 cleanup, assertions/invariants, evidence, and exclusions.
 
-- **Unit**: isolated function/module behavior; local fixtures or mocks only; fastest deterministic
-  command available from repo evidence; evidence is assertion result plus focused snippet.
-- **Local integration**: multiple local components in one process or controlled local fixture; no
-  live service/network/shared data by default; include setup/teardown and side-effect assertions.
+- **Unit**: isolated pure logic/module behavior (`D1` real captures or `D2` synthetic/injected runtime boundaries per
+  `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`); fastest deterministic repo command; evidence is
+  assertion result plus focused snippet.
+- **Local integration**: multiple local components in one process/controlled fixture, or a `D3` boundary double
+  (provenance + Red → Green per `verification-tiers.md`); no live service/network/shared data by default; include
+  setup/teardown and side-effect assertions.
 - **Live-stack integration**: controlled non-production target environment (e.g., local, dev, staging,
   preview) or service boundary. Requires explicit approval, parameterized target config, preflight,
   owned/seeded data, cleanup/idempotency, stable assertions, and `blocked-precondition` when the target
@@ -43,8 +45,9 @@ For each case or scenario capture:
 6. Determinism/isolation risks, command provenance or discovery blocker, and evidence format.
 7. Unresolved risks, skipped scope, or approval-gated follow-up.
 
-Maintainable tests are deterministic, behavior-focused, environment-agnostic, clear in name and setup,
-aligned with repo conventions, minimal in mocking, and resilient to implementation-detail churn. Do not
+Maintainable tests follow `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`: deterministic,
+behavior-focused, environment-agnostic, clear in name and setup, aligned with repo conventions, resilient to
+implementation-detail churn, free of new/extended `D4` internal-seam mocking, and curated before handoff. Do not
 weaken a test to make a product failure disappear.
 
 ## Environment Portability and Parameterization
@@ -128,8 +131,9 @@ Concise plan-to-result report starter:
 - Approved plan path/version, report date, logical target profile exercised (sanitized), selected
   execution choice(s), and approvals used.
 - Changed test artifacts by category.
-- Scenario-to-test-to-evidence matrix with outcome, command or not-run reason, cwd, provenance,
-  timeout, termination/cleanup status, sanitized snippets, artifact links, exclusions, and route.
+- Scenario-to-test-to-evidence matrix with outcome, tier (`D0`–`D4`) and provenance, command or not-run reason, cwd,
+  timeout, termination/cleanup status, sanitized snippets, artifact links, exclusions, route, tiered summary (by
+  AC/suite), and explicit residual risk per `verification-tiers.md`.
 - Skipped/not-run items, blocked approvals/preconditions, cleanup-failed/uncertain follow-up, and
   redaction decisions for secrets, credentials, tokens, PII, proprietary content, screenshots,
   videos, logs, and local environment details.

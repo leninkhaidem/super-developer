@@ -64,9 +64,9 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
 2. Resolve testing authority and every executable check's command, cwd, bounds, completion, termination, cleanup,
    writes, and evidence destination. Stop before execution approval if checklist acceptance is unrunnable. Load
    `references/execution-contract.md` and source publication; build the complete machine contract and present its
-   compact user summary including: explicit push choice (`per-package` recommended), opt-in post-`CLEAN` isolated lab
-   profile from `docs/testing/workflow.md` (prompt user if undocumented; never guess or touch production; no
-   post-`implement` handoff gate), and opt-in PR creation (`none | open PR (draft) | open PR (ready)`).
+   compact user summary including: explicit push choice (`per-package` recommended), opt-in post-`CLEAN` live
+   verification (**recommended** when `SPEC ## Live Verification` applies, never preselected; never guess or touch
+   production), and opt-in PR creation (`none | open PR (draft) | open PR (ready)`).
 3. After approval, invoke `worktree` for fixed worktrees, exact receipt-owned probes, and focused-reviewed
    continuation packages. Create an artifact sidecar only immediately before the first actual durable artifact write.
    Never clean package safety nets before final whole-feature gates.
@@ -120,6 +120,7 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
 - Package worker → pass `references/package-agent-contract.md`
 - Repair worker → pass `references/repair-agent-contract.md`
 - Per-WP verifier → pass `references/package-verification.md`
+- Evidence tiers and double policy → `../../references/verification-tiers.md`
 - Artifact roles → `../../references/slice-first-artifacts.md`
 - Slice authority dispute → `../../references/conceptualize-slice-authority.md`
 - Worktree creation, push, merge, cleanup, or teardown → invoke `worktree`
@@ -142,7 +143,8 @@ routine test failures, bounded code repairs, reruns, verification, and local int
 
 ## Output
 
-Return delivery/stop status, linked handoff issue `#N`/URL when started from one, package checklist and
-`feature-verification.md` local Acceptance + live verification status (`passed (<SHA>) | not run | blocked | failed | n/a`),
-merged packages, empirical/repair state, sibling same-freeze seams review/audit results, advisories,
-source/PR/sidecar/target publication state, exact stop evidence when applicable, and next step.
+Return delivery/stop status, linked handoff issue `#N`/URL if any, package checklist and
+`feature-verification.md` tiered Acceptance (`D0`–`D4` + residual risk) + live status
+(`passed (<SHA>) | not run | blocked | failed | n/a`), merged packages, empirical/repair state, sibling same-freeze
+seams review/audit results, advisories, source/PR/sidecar/target publication state, stop evidence if any, and next
+step.

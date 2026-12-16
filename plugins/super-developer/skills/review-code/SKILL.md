@@ -46,7 +46,8 @@ independent sub-agents perform semantic review. Do not mutate until the active m
   safety, performance/concurrency, or public-contract/integration risk. Add Skeptic for serious candidates,
   risky-clean coverage, serious cross-batch conflicts, or required mode gates. Caps including Skeptic: normal 2,
   risky 3. Resolve models and resume-vs-cold lifecycle rules through `../../references/model-preferences.md`; pass
-  `../../references/clean-code-rules.md` to reviewers without loading it into the orchestrator.
+  `../../references/clean-code-rules.md` and `../../references/verification-tiers.md` to reviewers without loading
+  them into the orchestrator.
 - Preserve state metadata and stable dedupe keys across batches; consolidate findings once. Do one global pass
   for conflicting recommendations, cross-batch risks, and seams; reopen fanout only for a concrete coverage gap.
 - Changed test-relevant behavior needs evidence from a check that actually ran. Do not invent receipt grammar or
@@ -96,8 +97,9 @@ reachability, framework handling, documented/authorized behavior-change intent, 
 artifacts. Return verdict, decisive checks, evidence, and reason. Intent excuses a behavior change when the PR, task,
 or plan states it or it is inherent to the stated purpose (e.g., the bug being fixed), and never excuses actual
 security/privacy/safety defects; when intent is unclear and no caller or contract is shown to break, downgrade to
-advisory. Test-only findings block only when they mask production regression. Requirement claims need artifact
-evidence.
+advisory. Test-only findings block on new/extended `D4` internal-seam mocking (unconditional), hollow `D3` doubles,
+or masked production regressions (`../../references/verification-tiers.md`); double density and test-diff bloat stay
+advisory. Requirement claims need artifact evidence.
 
 Only `CONFIRMED` findings may be blocking/fixable. Exclude `DISPUTED`; show `DOWNGRADED` only as advisory.
 Retain location, evidence, artifact refs, introduced-by-change, recommendation/tradeoff, dedupe key, Skeptic result,

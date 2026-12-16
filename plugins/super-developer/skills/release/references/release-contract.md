@@ -19,8 +19,8 @@ Owns the one approval packet for a release attempt. Load before the first releas
 - Default cleanup is delete/remove. List `keep` only for a hard blocker or explicit user keep request.
 - Sidecar cleanup is separate from deliverable feature cleanup but defaults to exact
   removal/deletion when eligible; never merge `artifacts/<feature>` into the base branch.
-- Surface live-test status from `.tasks/<feature>/reports/feature-verification.md` when present
-  directly inside the Release Contract (`Live tests: ...`) with no extra release gate.
+- Surface `Live tests:`, `Evidence tiers:`, and `Residual risk:` from
+  `.tasks/<feature>/reports/feature-verification.md` when present directly in the Release Contract (no extra gate).
 
 ## Required Fields
 
@@ -39,6 +39,8 @@ Feature branch:
 - <feature-branch or none>
 
 Live tests: passed (<SHA>) | not run | blocked | failed | n/a
+Evidence tiers: <D0-D4 summary by AC/suite, or n/a>
+Residual risk: <unrun live verification, unverified doubles, or D2-only payload proof, or none>
 
 Default cleanup policy:
 - Delete/remove all eligible exact feature branch/worktree and artifact sidecar candidates after post-push sync.
