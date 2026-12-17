@@ -6,6 +6,32 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.13.1] - 2026-12-17
+
+### Changed
+- Updated `conceptualize` and `implementation-plan` to capture operating surface, lifespan, and surface-matched review
+  skip proposals earlier (once the goal is clear and before the first Slice write), preserving durable capture for
+  prototypes while preventing local scripts from silently defaulting to `Out-of-boundary: None.`.
+- Clarified the boundary between non-excludable Assurance-floor defects (real bugs, observable errors/failures such as
+  failed commands, write/rename errors, or missing paths, data loss, injection, and secret leaks) and excludable
+  defense-in-depth hardening beyond the declared surface (such as process death or power loss between adjacent
+  syscalls and wrong-context threat-model paranoia). Defense-in-depth findings now map to non-blocking suggestions on
+  local prototypes (unless requested or explicitly declined as skips) and pre-Repair-1 User Decisions elsewhere—and any
+  user-declined hardening is persisted in `SPEC.md ## Trust Context` so `implement`, `review-code`, and `audit` honor
+  it instead of re-raising it.
+- Decoupled optional `SPEC.md ## Live Verification` from requiring a separate test work package on single-package work:
+  multi-package features and reusable test infrastructure continue using a regular numbered test work package, while
+  single-package scripts author their live/regression tests inside their single package.
+
+### Fixed
+- Eliminated review-driven test-only production hooks by requiring rollback, timeout, and retry fault injection to stay
+  strictly test-side (fake executables on `PATH`, read-only temp directories, owned-port fakes, or in-test runtime-seam
+  patching), never adding test-only code branches, flags, or environment variables to production interfaces.
+- Widened `review-plan`'s Machinery Escalation Gate before Repair 1 to catch unrequested constraints, production
+  flags/env/config, test-only hooks, and extra work packages, required planners to tag repair edits with finding IDs
+  for delta re-review, and consolidated acceptance checklist and failure-mode seeding guidance so plans stay concise
+  without missing overlooked functional or everyday error cases.
+
 ## [v2.13.0] - 2026-12-16
 
 ### Added
