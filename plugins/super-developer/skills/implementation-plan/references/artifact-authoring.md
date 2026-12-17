@@ -76,9 +76,9 @@ Apply to feature Acceptance and package checklists:
   for those claims, or surface a precise `manual (approved)` verification for user approval. Do not invent a weak
   executable substitute to avoid acknowledging an automation gap. If no legitimate check meets the existing
   executable package floor, return a feasibility blocker rather than inventing an obligation to satisfy it.
-- Review the resulting set for duplicated outcomes, supporting test cases promoted into obligations, and checks
-  that only enforce an unnecessary design choice. Consolidate without losing distinct failure coverage. There is
-  no numerical cap; a large set needs distinct outcomes/risks, not repeated wording checks or process completion rows.
+- Review the set for duplicates, test cases promoted into obligations, and unrequested constraints. Consolidate each
+  behavior's normal, overlooked-error, and boundary cases without losing distinct failure coverage; keep checklists
+  concise and proportional to scope and `## Trust Context`.
 
 ## Registry
 
@@ -94,12 +94,11 @@ Use the supplied canonical package template and Slice-assignment shape. Write `-
 applies. The helper requires `Scope`, `Assigned Slices`, `Primary Paths`, `Verification Expectations`,
 `Package Verification Report`, and `Dependencies`; Notes is optional. Acceptance is the frozen closed package
 done-definition. Keep deferrals, verification focus notes, repair constraints, and sequencing rationale in Notes.
-When `SPEC.md ## Live Verification` applies (cross-WP seams or live-app behavior; omit for pure libraries/hermetic
-work), plan a **regular numbered WP** (e.g., `WP4`, `WP5` — never `WP-last`) depending on the feature WPs to
-author the environment-agnostic integration/E2E/lab tests (using logical profile keys per `docs/testing/workflow.md`,
-never hardcoded URLs/hosts/ports/credentials) and name affected existing regression suites/tags whenever touching
-prior implementations. That test WP validates its authored test code locally (lint, typecheck, collection, or
-hermetic check) so it merges cleanly offline without requiring live lab execution during WP authoring.
+When `SPEC.md ## Live Verification` applies, author environment-agnostic lab/E2E tests (logical profile keys per
+`docs/testing/workflow.md`, no hardcoded URLs/hosts/ports/credentials, plus affected regression suites/tags when
+touching prior code) validated offline locally (lint/typecheck/collection/hermetic check): use a **regular numbered
+test WP** (e.g., `WP4` — never `WP-last`) for multi-WP features or reusable test infrastructure, or keep them inside
+its single package for a single coherent script/package.
 
 Retain these specialized Acceptance forms where applicable:
 
@@ -128,15 +127,13 @@ Retain these specialized Acceptance forms where applicable:
   observable signal exists, and state why.
 - Primary paths are code-root-relative starting points, not hard boundaries. Declare the result path now; produce
   evidence later.
-- Apply packet-labeled package closure/dependency rules. Expectations are package-specific and seed only dimensions
-  the approved SPEC Trust Context does not exclude: commands, static inspection, edge/failure/default behavior, trust
-  boundaries, data, security, privacy, performance, concurrency, generated contracts, no-mock boundaries, lifecycle,
-  and audience surfaces. Excluded dimensions need no `not-applicable:` line (one stays allowed); Assurance floor
-  items stay seedable.
-- Seed applicable exact-interface, forbidden-behavior, interactive UI, retry/fail-closed, trigger-precedence,
-  restart/reaper, cache, model/default, generated-default, and state-pollution checks; identify the triggering
-  surface instead of copying a worksheet. Planner seeds never limit verifier discovery from scope, Slices, code,
-  tests, expectations, and known failure modes.
+- Apply packet-labeled closure/dependency rules. Seed only dimensions triggered by accepted requirements, real
+  overlooked observable errors, and declared `## Trust Context` (never pad with unrequested defense-in-depth or
+  test-only production hooks—keep fault injection test-side per `verification-tiers.md`). Excluded dimensions need no
+  `not-applicable:` line; Assurance floor items stay seedable.
+- Name the triggering surface when seeding exact-interface, forbidden-behavior, UI, retry/fail-closed, precedence,
+  lifecycle, cache, default, or state-pollution checks—never copy a worksheet or invent defensive constraints.
+  Planner seeds never limit verifier discovery within scope and Trust Context.
 - Unresolved material behavior blocks all writes: return `BLOCKED: empirical_evidence_needed` to the orchestrator.
   For non-blocking feasibility, record repository-backed sources/bounds and testing-authority provenance in Notes
   or expectations.

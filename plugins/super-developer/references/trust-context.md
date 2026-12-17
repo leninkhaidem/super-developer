@@ -18,8 +18,8 @@ defect in promised behavior, and never relaxes control-plane/prompt-injection ha
 Lifespan only lets the planner *propose* exclusions (for `throwaway`/`prototype`, typically scalability,
 performance targets, high availability, retry/backoff, defense-in-depth hardening, load tests, and seams/adapters
 for speculative future change); the user approves the list. Exclusion decisions read only the approved list; the
-label itself sets only routing, design-horizon, and verification-depth defaults, which floor items and
-non-excluded risks override.
+label itself sets only routing, design-horizon, verification-depth, and the defense-in-depth severity defaults below
+(unless the user explicitly declined those skips), which floor items and non-excluded risks override.
 
 ## Exclusion rule
 
@@ -30,10 +30,20 @@ Slice commitment relies on.
 
 ## Assurance floor
 
-Never excluded, at any Lifespan: correct promised behavior; truthful failure reporting; no secret/credential
-leakage; gated destructive, irreversible, or externally visible actions; no loss of real user data;
-control-plane/prompt-injection handling; and security proportional to the declared Deployment surface. Security
-itself is therefore never excludable; only defense-in-depth beyond the declared surface is.
+Never excluded, at any Lifespan: correct promised behavior; truthful reporting (and promised rollback) of **failures
+the code can observe** (failed subprocess/command, write/rename error, missing input or backup path); no
+secret/credential leakage; gated destructive, irreversible, or externally visible actions; no loss of real user data;
+control-plane/prompt-injection handling; and security proportional to the declared Deployment surface (e.g.,
+command/path/SQL injection on untrusted input, missing auth on network services). Security itself is never
+excludable; only **defense-in-depth beyond the declared surface** is—such as **process death or power loss between
+adjacent syscalls**, crash-recovery/fault-injection seams, hostile local-filesystem/provenance hardening, concurrent
+multi-run locking, retry/backoff machinery, and scale/HA/load targets. Any of these that, on the declared surface,
+would lose real user data or break promised behavior is an Assurance floor item, not defense-in-depth.
+
+**Wrong-context paranoia**—treating a declared `local-only` or `internal service` boundary like a public-internet
+adversary—is never blocking anywhere (when Trust Context is absent or unapproved, fail-closed strictest surface still
+applies). Each consumer maps defense-in-depth and wrong-context findings using its own severity tiers (`SUGGESTION` /
+`ADVISORY`, or a `review-plan` User Decision tradeoff when not skipped—never an autonomous hardening loop).
 
 ## User-Facing Prompts
 
@@ -46,10 +56,14 @@ or chat prompts). Ask in everyday language and map answers silently into the can
   `internal service`, `public network`, `regulated`).
 - **How long-lived is this?** (`Maintained production code`, `Prototype / experiment`, `One-off / throwaway`) →
   maps internally to `Lifespan` (`maintained`, `prototype`, `throwaway`).
-- **Optional skips:** only ask *"Anything we should intentionally skip for now (e.g., scale, HA, or load
-  testing)?"* when relevant (prototypes/throwaways or user-mentioned trade-offs). For maintained work with no
-  proposed skips, map silently to `Out-of-boundary dimensions: None.` without repeating `Out-of-boundary: None.`
-  in every option label.
+- **Proposed review skips (`prototype`/`throwaway`):** Proactively propose a short, surface-matched skip list for
+  quick yes/no approval—first filtering out anything an existing requirement or Slice commitment relies on:
+  - *Local/dev script or CLI:* defense-in-depth beyond operator mistakes, process death/power loss between syscalls,
+    hostile local-filesystem/provenance hardening, concurrent multi-run locking, retry/backoff, speculative seams.
+  - *Service or app:* scale/load targets, HA/failover, retry/backoff, defense-in-depth beyond declared surface,
+    speculative seams.
+  Record `Out-of-boundary dimensions: None.` only when the user explicitly declines proposed skips (or on
+  `maintained` work with no proposed skips), without repeating `Out-of-boundary: None.` in every option label.
 
 ## Capture and change
 
@@ -60,7 +74,10 @@ or chat prompts). Ask in everyday language and map answers silently into the can
   missing `## Trust Context` is a required-input failure at every gate (fail closed; no legacy carve-out). Vague
   or unapproved context, or a direct task that omits the facts, is the **strictest surface**: public network,
   Lifespan `maintained`, no exclusions.
-- Lowering either field, or adding exclusions, after approval is a scope reduction needing provenance. It never
+- When the user declines discretionary hardening during initial `review-plan` (choosing the simple default), persist
+  that declined dimension in `SPEC.md ## Trust Context` `Out-of-boundary dimensions` with its reason and plan-review
+  decision provenance so `implement`, `review-code`, and `audit` honor it instead of re-raising it.
+- Lowering either field, or adding exclusions, after plan approval is a scope reduction needing provenance. It never
   closes an open plan gap or clears an open blocking finding, and plan review re-checks the new exclusions with
   the Security/Failure-Mode reviewer.
 - Raising either field is a requirements change: planning continuation re-seeds the newly in-scope dimensions and

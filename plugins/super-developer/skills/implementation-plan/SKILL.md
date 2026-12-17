@@ -66,10 +66,11 @@ accepted empirical reports or explicit `none`.
    current workflow, a routine-safe bounded local fallback, or exact task-local authorization. If none is sufficient,
    initial mode may invoke `testing`; continuation returns the gap to `implement` for contract-owned repair or a
    protected stop. Continuation same-root repair needs no repeated overwrite prompt but cannot exceed its contract.
-   Initial mode applies the `../../references/trust-context.md` ask-once gate in plain English (asking who/where
-   it runs for, how long-lived it is, and optional skips only when relevant—never exposing raw internal jargon
-   `Deployment surface`, `Lifespan`, or `Out-of-boundary dimensions` in user-facing prompts—and mapping answers
-   silently into canonical `SPEC.md ## Trust Context` fields).
+   Initial mode applies the `../../references/trust-context.md` ask-once gate in plain English (reusing values already
+   captured in Conceptualize unless scope changed; asking who/where it runs for and how long-lived it is when absent,
+   and proactively proposing surface-matched review skips for `prototype`/`throwaway` filtered against existing
+   requirements/Slices—recording `None.` only if explicitly declined—never exposing raw internal jargon in user-facing
+   prompts, and mapping answers silently into canonical `SPEC.md ## Trust Context` fields).
    Apply `references/design-preflight.md` only for consequential unresolved design decisions before drafting;
    ordinary settled work proceeds to drafting and independent `review-plan`. When triggered, reuse it only for
    identical scope/evidence with complete requirements and overengineering coverage. Resolve all `COVERAGE_GAPS`,
@@ -91,8 +92,8 @@ accepted empirical reports or explicit `none`.
    strategy, and applicable limit state only when a limit exists; no default quota or counter is required.
    Supply direct paths for the planner contract, artifact store, applicable
    Conceptualize/Slice contracts, preflight evidence or explicit `not applicable`, SPEC template,
-   `../../references/clean-code-rules.md`, `../../references/bounded-attempts.md` for empirical/repair history,
-   work-package contract, canonical artifact
+   `../../references/clean-code-rules.md`, `../../references/verification-tiers.md`,
+   `../../references/bounded-attempts.md` for empirical/repair history, work-package contract, canonical artifact
    model, artifact authoring, validation, tool usage, and optional Semgrep
    policy. Include current artifacts and integration state for continuation. Every new continuation package also
    receives `BASE_KIND`, exact `BASE_REF`, candidate

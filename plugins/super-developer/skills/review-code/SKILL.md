@@ -46,8 +46,8 @@ independent sub-agents perform semantic review. Do not mutate until the active m
   safety, performance/concurrency, or public-contract/integration risk. Add Skeptic for serious candidates,
   risky-clean coverage, serious cross-batch conflicts, or required mode gates. Caps including Skeptic: normal 2,
   risky 3. Resolve models and resume-vs-cold lifecycle rules through `../../references/model-preferences.md`; pass
-  `../../references/clean-code-rules.md` and `../../references/verification-tiers.md` to reviewers without loading
-  them into the orchestrator.
+  `../../references/clean-code-rules.md`, `../../references/verification-tiers.md`, and
+  `../../references/trust-context.md` to reviewers without loading them into the orchestrator.
 - Preserve state metadata and stable dedupe keys across batches; consolidate findings once. Do one global pass
   for conflicting recommendations, cross-batch risks, and seams; reopen fanout only for a concrete coverage gap.
 - Changed test-relevant behavior needs evidence from a check that actually ran. Do not invent receipt grammar or
@@ -83,9 +83,11 @@ Severity has two tiers:
 
 Read assurance context first: SPEC `## Trust Context` (pipeline) or the direct-task contract's Deployment
 surface/Lifespan/Out-of-boundary list; a pipeline SPEC missing it fails closed, and vague/unapproved or direct-task
-omitted context is the strictest surface. Findings only in approved Out-of-boundary dimensions are advisory;
-security severity follows the declared surface; Assurance floor items (`../../references/trust-context.md`) stay
-block-eligible.
+omitted context is the strictest surface. Findings in approved Out-of-boundary dimensions (including hardening
+declined at plan review), defense-in-depth beyond the declared surface, or wrong-context paranoia
+(`../../references/trust-context.md`) are advisory and never start a fix loop; Assurance floor items (including
+observable errors/failures and any race or ordering bug that loses real user data or breaks promised behavior on the
+declared surface) stay block-eligible.
 
 Challenge overengineering not traced to accepted requirements, Acceptance, or evidenced risk: unused extension
 points, unnecessary layers/configuration, and premature optimization. It stays advisory unless it causes a real

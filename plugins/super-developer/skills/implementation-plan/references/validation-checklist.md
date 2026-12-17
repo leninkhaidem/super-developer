@@ -67,8 +67,8 @@ Confirm that it:
   checks actually prove those integrated outcomes. Checks satisfy Acceptance Design and reject plausible wrong
   behavior, rather than merely execute successfully. Non-executable items are explicitly approved `manual (approved)`
   exceptions surfaced at plan review;
-- includes optional `## Live Verification` whenever cross-WP seams or live-app behavior apply (omitted or `n/a`
-  for pure libraries/hermetic changes), referencing environment-agnostic logical profile keys per
+- includes optional `## Live Verification` when cross-WP seams or live-app lab runs are needed beyond hermetic checks
+  (omit or write `n/a` when local/hermetic checks suffice), referencing environment-agnostic logical profile keys per
   `docs/testing/workflow.md` (no hardcoded URLs, hosts, ports, or credentials) and explicitly listing affected
   existing regression suites/tags whenever touching prior implementations;
 - has factual approved `## Trust Context` covering actors, trust boundary, data sensitivity, deployment surface,
@@ -102,10 +102,11 @@ For every package, confirm:
   proxy. Broader claims have representative behavioral/scenario evidence or an explicitly approved manual check;
   no weak executable substitute hides missing automation;
 - checklist items exclude publication, final review/audit, delivery, release/deploy, and post-delivery validation;
-- expectations are package-specific, observable, and cover applicable edge/failure/default/security/privacy/data/
-  concurrency/performance/lifecycle/audience cases; no seed targets a SPEC-excluded dimension unless a requirement,
-  frozen item, or Slice names it. Applicable exact-interface, retry/fail-closed, trigger, restart/reaper, cache,
-  model/default, generated-default, state-pollution, and audience-language risks are seeded;
+- expectations are package-specific, observable, and cover only dimensions triggered by accepted requirements, real
+  overlooked observable errors, and declared `## Trust Context` (no unrequested defense-in-depth padding, no test-only
+  production hooks, and no seed targeting a SPEC-excluded dimension unless a requirement, frozen item, or Slice names
+  it); triggered surface checks (exact-interface, forbidden-behavior, retry/fail-closed, lifecycle, cache, defaults,
+  state-pollution, audience language) name their triggering surface rather than copying a blanket list;
 - every expectation maps to a checklist item, while planner seeds do not limit verifier discovery from package
   scope, Slices, changed code/diff, tests, or known failure modes;
 - enabled Semgrep expectations use helper retrieval/scan and bounded consumption, write safe package raw/summary
@@ -113,10 +114,10 @@ For every package, confirm:
 - exactly one report path is declared; dependencies match the registry and represent durable prerequisites;
 - existing package IDs remain stable across prior/current artifacts: gaps/reordering are valid, but renumbering or
   reuse after split/merge/deferral/retirement fails. New continuation package Notes contain required base/SHA data;
-- when `SPEC.md ## Live Verification` applies, a regular numbered test WP (e.g., `WP4` — never `WP-last`)
-  depending on the feature WPs authors the environment-agnostic integration/E2E/lab tests, includes affected
-  existing regression suites/tags on shared-code changes, and validates authored test code locally
-  (lint/typecheck/collection/hermetic check) so it merges cleanly offline without requiring live lab execution;
+- when `SPEC.md ## Live Verification` applies, multi-WP features (or reusable test infrastructure) pair it with a
+  regular numbered test WP (e.g., `WP4` — never `WP-last`) depending on the feature WPs, while single-package work
+  authors those lab/regression tests inside its single package; authored test code validates locally offline
+  (lint/typecheck/collection/hermetic check) without requiring live lab execution during WP authoring;
 - verification expectations focus always-on lightweight per-WP verification on WP-local correctness, security,
   data-loss, contract-break, hollow-test checks, and material implementation efficiency (no tiered
   verification-depth labels in Notes or registry schema).

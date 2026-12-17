@@ -28,8 +28,8 @@ Artifact root/ref: <resolved store>
 Code root: <source checkout>
 
 ## Shared Understanding
-- <Index-only: settled outcomes, constraints, decisions, relevant rationale and accepted tradeoffs>
-- <Slice-backed: pointers to the owning Slice/H3 blocks, not duplicate commitments>
+- <Index-only: settled outcomes, constraints, decisions, surface/Lifespan/approved skips when known, rationale>
+- <Slice-backed: pointers to owning Slice/H3 blocks, plus surface/Lifespan/approved skips when known>
 
 ## Sources
 - <useful repository/API/evidence pointer and distilled claim>

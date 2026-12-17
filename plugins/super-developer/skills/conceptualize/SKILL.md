@@ -54,6 +54,10 @@ Reserve chat-only strictly for genuinely tiny single-turn Q&A or throwaway tweak
 4. Check next-step readiness before the first question and after each answer. If approved context is sufficient,
    ask no further questions and proceed to the Local Checkpoint Gate. Otherwise ask one focused question about the gap
    most likely to change scope, feasibility, risk, or the next decision; do not reopen settled details for completeness.
+   Once the goal/shape is clear and before the first Slice write (skipped if already stated or tiny single-turn Q&A),
+   capture operating surface, Lifespan, and surface-matched review skips for `prototype`/`throwaway` (filtered against
+   settled commitments) in plain English per `../../references/trust-context.md`; record them under
+   `## Shared Understanding` in `index.md` once durable capture starts.
 5. After an answer, briefly state the updated understanding and return to step 3. Distinguish accepted outcomes,
    assumptions, blockers, and approved non-goals. If the user cannot answer:
    - unclear intent → ask about a concrete scenario rather than inventing a goal;
@@ -83,7 +87,9 @@ Reserve chat-only strictly for genuinely tiny single-turn Q&A or throwaway tweak
    any trigger hits, auto-create/update focused `slices/<topic>.md` with stable H3 IDs and commit locally per settled
    topic/wave. Before reading/writing Slices, load `../../references/conceptualize-slice-authority.md` (and
    `references/slice-template.md` when authoring). Inventory and read existing Slices fully; apply
-   `references/workspace-index.md` for lossless Index-to-Slice migration. Record discovered repo paths, symbols, and
+   `references/workspace-index.md` for lossless Index-to-Slice migration. Keep Slice `Interface contract` and
+   `Forbidden behaviors` strictly to user-stated obligations and real functional contracts—never invent speculative
+   defense-in-depth clauses during capture. Record discovered repo paths, symbols, and
    guardrail tests in `## Source References`. After every Slice write, run
    `python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-slice --artifact-root <artifact-root>` on
    `.planning/<slug>/slices/<name>.md` and fix heading/ID errors before committing. Update settled blocks in place.
@@ -95,9 +101,10 @@ Reserve chat-only strictly for genuinely tiny single-turn Q&A or throwaway tweak
     concrete failure risks, stale commitments, and unapproved deferrals. For durable context, validate its paths,
     read the Index and every existing safe Slice, and account for their material H3 obligations. Resolve material
     gaps with the user; do not invent speculative obligations. Planning handoffs carry user-stated assurance
-    context when known—ask in plain English per `../../references/trust-context.md` (where/who it runs for, how
-    long-lived it is, and optional skips only when relevant) without exposing raw schema jargon, and map answers
-    into canonical internal fields; never infer them or require them for chat-only outcomes.
+    context when known—if not yet captured in step 4 (or if scope changed), ask in plain English per
+    `../../references/trust-context.md` (surface, Lifespan, and surface-matched skips for `prototype`/`throwaway`)
+    without exposing raw schema jargon, and map answers into canonical internal fields; never infer them or require
+    them for chat-only outcomes.
     Documentation/continued-discovery handoffs may expose open questions without claiming readiness.
 11. At handoff, offer an inline choice without executing the next skill inline: hand off locally (unpublished local
     sidecar commit), or **hand off via GitHub Issue** (push `artifacts/<slug>` to `origin` via `worktree` +

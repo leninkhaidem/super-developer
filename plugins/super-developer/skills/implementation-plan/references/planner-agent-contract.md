@@ -94,10 +94,11 @@ supplied logical identity/history. Do not run a probe, invoke a skill, bundle qu
    When modifying or interacting with prior implementations, name intentional changes to existing behavior in
    `SPEC.md` (other existing behavior is preserved by default) and keep `SPEC.md ## Acceptance` local/hermetic (fast,
    plus integrated hermetic regression checks when modifying shared/prior behavior beyond a single WP, and batched
-   broad/full-suite local checks run once when applicable); when cross-WP seams or live-app behavior apply,
-   add environment-agnostic `## Live Verification` (logical profile keys per `docs/testing/workflow.md`, no
-   hardcoded literals, plus affected existing regression suites/tags when touching prior code) and plan a regular
-   numbered test WP (e.g., `WP4` — never `WP-last`) depending on feature WPs that validates authored test code
+   broad/full-suite local checks run once when applicable); when cross-WP seams or live-app lab runs are needed beyond
+   hermetic checks, add environment-agnostic `## Live Verification` (logical profile keys in `docs/testing/workflow.md`,
+   no hardcoded literals, plus affected existing regression suites/tags when touching prior code) and author those tests
+   in a regular numbered test WP (e.g., `WP4` — never `WP-last`) depending on feature WPs for multi-WP features or
+   reusable test infrastructure, or inside its single package for single-package work, validating authored test code
    locally (lint/typecheck/collection/hermetic check) without requiring live lab execution during WP authoring.
    Preserve every existing `WP<N>` identity; gaps/reordering are valid, and replacements use fresh unused IDs—never
    renumber or reuse. Record required continuation base/SHA provenance in each new package. Feature Acceptance and
@@ -121,5 +122,8 @@ supplied logical identity/history. Do not run a probe, invoke a skill, bundle qu
 
 On success, return mode, roots/ref/slug, artifact paths, dependencies, full Slice inventory or chat/Index-only state,
 originating stage/defect, report-set and Semgrep state, deferrals, assumptions, validation, and next review gate.
+On plan-review repair rounds, tag every edit in the summary with the exact finding ID it resolves, and never introduce
+untagged constraints, test-only production hooks (keep fault injection test-side per `verification-tiers.md`), or
+unapproved WPs.
 For continuation, confirm the repair stayed within requirements and the Execution Contract. For empirical blocking,
 return the exact status and fields above and confirm no artifact was written.
