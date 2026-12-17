@@ -39,9 +39,10 @@ bounds below.
 
 There is no default repair-round quota or count-triggered reassessment. Do not invent a replacement timer or require
 consumed/remaining counters when no applicable count limit exists. Use existing authorizations and handoffs, not a
-new budget framework, progress score, or ledger. An interactive initial-plan-review checkpoint in `review-plan`
-(pausing for user direction on remaining open items without waiving required QA or creating an abort quota) is the
-one explicit exception—a user-decision gate, not a repair-round quota or count-triggered code-repair reassessment.
+new budget framework, progress score, or ledger. Interactive initial-plan-review user gates in `review-plan`
+(pre-Repair-1 discretionary tradeoffs and the Round 2 remaining-items checkpoint, without waiving required QA or
+creating an abort quota) are the explicit exceptions—user-decision gates, not repair-round quotas or count-triggered
+code-repair reassessments.
 
 Honor explicit user limits, already-approved caps, and actual host-enforced limits within their stated scope. The
 orchestrator preserves task-wide limits across parallel workers, continuation, reclassification, and resumed sessions;

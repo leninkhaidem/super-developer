@@ -55,8 +55,8 @@ marked `manual (approved)`, and is surfaced for approval at plan review.
 - AC-2: <outcome that cannot be automated> — check: manual (approved) — verify: <exact manual step and expected result>
 
 ## Live Verification
-Optional isolated test/lab verification criteria (never production), used whenever the feature has cross-WP seams
-or live-app behavior; omit this section or write `n/a` for pure libraries/hermetic changes. Executed post-`CLEAN`
+Optional isolated test/lab verification criteria (never production), used when cross-WP seams or live-app lab runs
+are needed beyond hermetic checks; omit or write `n/a` when local/hermetic verification suffices. Executed post-`CLEAN`
 if opted in during `implement` and recorded in `.tasks/<feature>/reports/feature-verification.md`.
 Keep criteria environment-agnostic: reference logical profile keys per `docs/testing/workflow.md` (never hardcoded
 URLs, hosts, ports, or credentials). Include both net-new feature lab checks and affected existing regression test
@@ -92,7 +92,7 @@ User-approved exclusions, deferred items, or boundaries. Include approval proven
   when modifying shared/prior behavior beyond a single WP, and batched broad/full-suite local checks run once when
   applicable) unless it carries an explicit human-approved `manual (approved)` exception; never leave a feature-level
   outcome unverifiable and silent.
-- `## Live Verification` is optional (omitted or `n/a` for pure libraries/hermetic changes). When applicable, it must reference logical profile keys per `docs/testing/workflow.md` (never hardcoded URLs, hosts, ports, or credentials) and include affected existing regression suites/tags whenever touching prior implementations.
+- `## Live Verification` is optional (omit or write `n/a` when local/hermetic checks suffice). When applicable, reference logical profile keys per `docs/testing/workflow.md` (never hardcoded URLs, hosts, ports, or credentials) and include affected existing regression suites/tags whenever touching prior implementations.
 - `## Trust Context` is required and follows `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/trust-context.md` for
   exclusion effect, the Assurance floor, capture (ask once, never infer), the strictest default, and
   lowering/raising.

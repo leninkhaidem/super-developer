@@ -51,7 +51,7 @@ strictly on five semantic checks:
 4. **Interface-bearing H3 exactness:** For interface-bearing H3s, falsify over-broad or forbidden behaviors against the
    declared interface contract; any non-`exact` behavior blocks (`[INTERFACE-EXACTNESS]`).
 5. **Authored `## Live Verification` tests (non-blocking execution):** When `SPEC.md ## Live Verification` applies,
-   confirm planned lab/regression tests were authored and merged in their test WP(s). Never block `audit PASS` on
+   confirm planned lab/regression tests were authored and merged in their owning WP(s). Never block `audit PASS` on
    post-`CLEAN` lab execution or live residual risk (written post-`CLEAN` at `R6`, PR body, and Release Contract).
 
 ## Full vs. Delta Re-Audit
@@ -69,8 +69,8 @@ strictly on five semantic checks:
 Code/test inspection is conditional, never a second production review. Widen into minimal relevant code/tests only when
 evidence is missing/vague/stale/contradictory, merge/integration changed the verified surface, an interface-bearing H3
 shows risk of forbidden/over-broad behavior, or material security/privacy/data/concurrency/lifecycle risk appears
-outside approved SPEC Trust Context exclusions (Assurance floor defects always block). Stop once the trigger is
-resolved.
+outside approved SPEC Trust Context exclusions and `trust-context.md`'s defense-in-depth boundary (Assurance floor
+defects always block). Stop once the trigger is resolved.
 
 ## Optional Review Context and Report
 

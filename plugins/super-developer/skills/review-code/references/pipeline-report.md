@@ -26,8 +26,8 @@ Scope pipeline review strictly to:
 2. **Merge conflict resolutions and integration-only edits:** code or test changes introduced during branch merge or
    final integration.
 3. **Whole-feature cross-cutting invariants:** auth, transactions, lifecycle, shared state, and security/privacy/data/
-   concurrency risks invisible to any single WP (outside approved SPEC Trust Context exclusions; Assurance floor always
-   applies).
+   concurrency risks invisible to any single WP (outside approved SPEC Trust Context exclusions and
+   `trust-context.md`'s defense-in-depth boundary; Assurance floor always applies).
 
 Do not re-review individual WP implementation bodies untouched by merge/seams or record per-package implementation
 coverage rows; rely on independent per-WP verification for WP-local internals unless a widening trigger fires. Do not
@@ -46,7 +46,8 @@ tests, fixtures, or snapshots. Widen into WP-local code or tests only when a con
 - a suspected seam, integration, or existing-behavior regression is cheaply falsifiable through a targeted test;
 - integration or merge resolution touched the relevant production or test surface;
 - cross-WP interaction triggers a material security/privacy/data/concurrency/lifecycle risk outside approved Trust
-  Context exclusions (Assurance floor risks always trigger); or
+  Context exclusions and `trust-context.md`'s defense-in-depth/wrong-context boundary (Assurance floor risks always
+  trigger); or
 - verifier/reviewer evidence identifies a specific cross-WP or unresolved weakness.
 
 Inspect the minimum relevant code, tests, or evidence needed to resolve the trigger, then stop. Further widening needs

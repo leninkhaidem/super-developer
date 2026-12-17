@@ -30,7 +30,10 @@ Classify verification by what it exercises, never by raw test count:
     stubs against the frozen interface).
   - **Red → Green falsification:** name the plausible broken implementation or failure mode rejected; static
     inspection may suffice for routine checks, while safety-critical, rollback, or retry fault-injection paths MUST
-    show an observed red run (fails without the guard, passes with it).
+    show an observed red run (fails without the guard, passes with it). Keep fault injection **test-side only**
+    (fake executable on `PATH`, read-only temp dir, owned-port fake, or in-test runtime-seam patching under
+    `D3.1`/`D3.2`)—never add a production code branch, flag, or env var exercised only by tests (caller-used
+    dependency injection per `clean-code-rules.md` stays allowed).
   - **Sole-proof & contract rule:** `spec-derived (unverified)` doubles ALWAYS carry explicit residual risk and may
     stand as sole proof ONLY when no real boundary or capture is reachable via local fixtures or configured
     `docs/testing/workflow.md` profiles. Doubles MUST NOT hide an unverified external, library, runtime, or API

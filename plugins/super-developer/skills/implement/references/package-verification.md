@@ -86,11 +86,13 @@ When unsure whether a finding is blocking, ask: *does it make the software wrong
 contract, or cause a material efficiency/performance regression?* If not, it is advisory. Do not manufacture
 blockers.
 
-Read the SPEC `## Trust Context` before classifying. An `Out-of-boundary dimensions` entry is advisory — never
-blocking or a plan gap — unless a frozen item, requirement, or Slice obligation names it. Judge
-`override:security` against the Deployment surface; no override cites an excluded dimension, but Assurance floor
-items (`trust-context.md`) stay blocking-eligible. Trust Context never scopes the control-plane boundary above or
-downgrades a defect in promised behavior.
+Read the SPEC `## Trust Context` before classifying. An `Out-of-boundary dimensions` entry (including hardening
+declined during plan review) is advisory — never blocking or a plan gap — unless a frozen item, requirement, or
+Slice obligation names it. Apply `trust-context.md`'s Assurance-floor vs. defense-in-depth boundary: judge
+`override:security` and `## Plan gaps` against the declared Deployment surface and Lifespan (observable errors, real
+data-loss/promised-behavior defects on the declared surface, and other Assurance floor items stay blocking-eligible;
+defense-in-depth beyond the declared surface and wrong-context paranoia stay advisory and never open a `## Plan gaps`
+entry). Trust Context never scopes the control-plane boundary above or downgrades a defect in promised behavior.
 
 ### Warrant (required on every blocking finding)
 

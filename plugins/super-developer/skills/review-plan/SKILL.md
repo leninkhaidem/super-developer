@@ -70,25 +70,32 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
    artifact paths and findings when supported, else cold delta packet) with roots/ref/slug, delivery context,
    narrowed artifact paths, `security_prescreen` (so Triage knows whether Security ran in Wave 1), any
    `validate-plan` `advisories`, testing provenance, and expected output. During repair include
-   identity/evidence/history, any applicable limit state, and the direct path to `../../references/bounded-attempts.md`;
-   an incomplete review cannot restore readiness.
+   identity/evidence/history, the planner's finding-ID-tagged edit summary, any applicable limit state, and the direct
+   path to `../../references/bounded-attempts.md`; an incomplete review cannot restore readiness.
    Label direct paths to `references/plan-review-rubrics.md`, `references/plan-review-findings.md`,
-   `../../references/trust-context.md`, and the shared artifact-store, artifact-model, work-package, clean-code, and
-   conditional Slice-authority contracts. Pass files and paths, never hidden chat or copied Slice prose; a private
-   reviewer reference must not make the worker discover a second-hop contract.
+   `../../references/trust-context.md`, `../../references/verification-tiers.md`, and the shared artifact-store,
+   artifact-model, work-package, clean-code, and conditional Slice-authority contracts. Pass files and paths, never
+   hidden chat or copied Slice prose; a private reviewer reference must not make the worker discover a second-hop
+   contract.
 7. If findings exist, load `references/plan-review-resolution.md`. Apply the bounded-attempt contract to empirical
-   blockers and retain question/history. Apply the three-branch Machinery Escalation Gate to any `BLOCKER`/`CRITICAL`
-   `FIX:` adding new runtime machinery (queries, caches, fields, retries, dependencies, recovery modes): dismiss if
-   unsupported; route the minimum sufficient fix to the planner if strictly required by an approved requirement,
-   Slice, or Assurance floor item; otherwise surface a User Decision (initial) or return to `implement` (focused).
+   blockers and retain question/history. `SUGGESTION` findings never trigger planner repair. Before Repair 1, apply the
+   three-branch Machinery Escalation Gate to any `BLOCKER`/`CRITICAL` `FIX:` adding new runtime machinery, unrequested
+   SPEC constraints, production flags/env/config, test-only production hooks, or extra WPs: dismiss unsupported,
+   wrong-context, or test-only-hook asks (keep fault injection test-side per `../../references/verification-tiers.md`);
+   route minimum sufficient fixes when strictly required by an approved requirement, Slice, or `trust-context.md`
+   Assurance floor; for discretionary hardening (`BLOCKER` or `CRITICAL`), downgrade to `SUGGESTION` on `local-only`
+   `prototype`/`throwaway` unless the user explicitly requested it or declined that skip—otherwise surface a User
+   Decision **before Repair 1** (initial) or return to `implement` (focused), persisting any user-declined hardening
+   into `SPEC.md ## Trust Context` `Out-of-boundary dimensions` with reason and plan-review provenance.
    In initial mode, resolve authorized findings through ordinary planning (same-role planner re-work may resume
    with fresh state/review findings per `../../references/model-preferences.md`, else cold; planner ↔ plan-reviewer
-   stays cold), persist accepted evidence under the Semantic Change Rule, validate, and run a delta-focused
-   re-review before the plan gate; never invoke planning continuation. Initial-mode autonomous repair pauses for a
-   brief user checkpoint if Round 2 re-review (Review 1 → Repair 1 → Review 2) still reports any blocking/critical
-   findings (including regressions from Repair 1, excluding only first-time findings from deferred Pass 2 QA), or
-   earlier on a hardening spiral, listing remaining items and `COST` (fix / simplify & accept risk for discretionary
-   items only / stop); checkpoints never waive unfinished required QA, so run a QA-only pass if deferred QA remains.
+   stays cold; planner tags every repair edit with its finding ID), persist accepted evidence under the Semantic Change
+   Rule, validate, and run a delta-focused re-review before the plan gate; never invoke planning continuation.
+   Initial-mode autonomous repair pauses for a brief user checkpoint if Round 2 re-review (Review 1 → Repair 1 →
+   Review 2) still reports any blocking/critical findings (including regressions or untagged additions from Repair 1,
+   excluding only first-time findings from deferred Pass 2 QA, which go through the gate above), or earlier on a
+   hardening spiral, listing remaining items and `COST` (fix / simplify & accept risk for discretionary items only /
+   stop); checkpoints never waive unfinished required QA, so run a QA-only pass if deferred QA remains.
    In focused mode, route same-requirement defects and reports or `none` through caller-owned `implementation-plan`
    continuation, then validate and focused re-review. Apply an inline correction (including owner-ID deduplication
    outside Acceptance) only after the amendment contract proves it mechanical. Never send a plan defect to a code
