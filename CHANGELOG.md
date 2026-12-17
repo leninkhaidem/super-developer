@@ -6,6 +6,20 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.13.2] - 2026-12-18
+
+### Changed
+- Kept step-by-step test-harness and monkeypatch choreography out of plan prose across `implementation-plan` and
+  `review-plan`: planners and reviewers now record discovered harness seams as brief pointers in `WP*.md ## Notes` and
+  leave wiring to implementation rather than cycling through prose rewrites (while keeping checks that are infeasible
+  or violate `verification-tiers.md` as blockers).
+- Added a bounded, append-only `implementation-time note append` fast-path to `plan-amendments.md` and `review-plan`:
+  when the sole remaining finding asks only for implement-time wiring or test-harness choreography (with no
+  infeasibility, wrong-implementation acceptance, hollow-test, or `D3`/`D4` claim), the orchestrator can append a
+  non-normative bullet inside `WP*.md ## Notes` (never modifying existing Notes entries, broad-check exemptions,
+  feasibility/testing-authority records, risk focus, continuation base/SHA data, or protected sections) and close it
+  after diff verification and `sliceproof.py validate-plan` without dispatching another planner or re-review round.
+
 ## [v2.13.1] - 2026-12-17
 
 ### Changed
