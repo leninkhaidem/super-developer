@@ -8,7 +8,8 @@ planning or review.
 
 ## Whitelist
 
-An edit is mechanical only when existing approved authority determines one exact correction:
+An edit is mechanical only when existing approved authority determines one exact correction, or for the bounded Notes
+append below:
 
 - Markdown presentation or explanatory spelling outside protected meaning;
 - a duplicated bookkeeping locator corrected to an independently established, already-approved in-root locator;
@@ -17,7 +18,14 @@ An edit is mechanical only when existing approved authority determines one exact
   outside `## Acceptance` / `## Acceptance Checklist` (never dropping a stricter narrowing or approved nuance) with an
   owner-ID citation (`REQ-*`, `<OWNER-ID>.R<n>`, `<OWNER-ID>.INV-<n>`, or Slice H3 ID) when the single owning
   artifact already establishes the exact rule and the cited owner is already `SPEC.md` or an assigned Slice
-  (`Must satisfy` or `Context only`) for that package.
+  (`Must satisfy` or `Context only`) for that package;
+- implementation-time note append: append-only addition of a brief, non-normative implementation or test-harness seam
+  hint as a new bullet inside existing `WP*.md ## Notes` (or a new trailing `## Notes` when absent), only when the
+  finding raises no infeasibility, wrong-implementation acceptance, hollow-test, or `D3`/`D4` claim and asks only for
+  implement-time wiring or test-harness choreography. Never edit or contradict an existing `## Notes` entry; never
+  touch `## Scope`, `## Acceptance Checklist`, `## Verification Expectations`, commands, requirements, boundaries, Slice
+  assignments, or risk; and never add or change broad-check exceptions, feasibility, testing-authority, risk-focus, or
+  continuation base/SHA data.
 
 The exception permits **no** change to requirements, behavior, scope, risk, manual exceptions, Acceptance items or
 IDs, commands or expected outcomes, evidence, package/work identity, ownership, dependency edges, Slice assignments,

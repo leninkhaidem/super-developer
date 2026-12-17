@@ -8,11 +8,11 @@ approved requirements and Execution Contract.
 
 ## Categories
 
-- **Mechanical defect:** only the parent-loaded amendment whitelist qualifies. The owning orchestrator may apply
-  its exact presentation, duplicate-locator, or authoritative owner-ID deduplication (replacing an unambiguously
-  equivalent downstream restatement outside Acceptance items with an owner ID citation) and revalidate. Behavioral
-  edits to owning rules/tables, Acceptance items, IDs, dependencies, H3 assignments, commands, evidence, approvals,
-  and risk are not mechanical. Everything else uses a planner.
+- **Mechanical defect:** only the parent-loaded amendment whitelist (`plan-amendments.md`) qualifies. The owning
+  orchestrator may apply a whitelisted amendment (presentation, duplicate-locator, owner-ID deduplication outside
+  Acceptance, or append-only implementation-time `## Notes` hint) and revalidate. Behavioral edits to owning
+  rules/tables, Acceptance items, Verification Expectations, IDs, dependencies, H3 assignments, commands, evidence,
+  approvals, and risk are not mechanical. Everything else uses a planner.
 - **True blocker:** missing, contradictory, unsafe, or unverifiable requirements, assignments, Slice obligations,
   approvals, dependencies, boundaries, or expectations. Resolve before implementation.
 - **Empirical feasibility blocker:** one material assumption unresolved after bounded repository/official evidence
@@ -21,8 +21,11 @@ approved requirements and Execution Contract.
 - **Design decision:** materially different approaches. Initial mode asks only when approved artifacts do not decide;
   focused mode chooses equivalent mechanics but returns any semantic, scope, visible-behavior, risk, or manual-
   exception change to `implement`.
-- **Implementation-time concern:** safely resolvable without changing requirements, external behavior, risk, or
-  package/Slice scope. Defer only by making it file-visible in owning package Markdown/expectations.
+- **Implementation-time concern:** safely resolvable in code (including test-harness/monkeypatch wiring) without
+  changing requirements, external behavior, risk, feasibility, or package/Slice scope. Append a brief pointer to
+  owning `WP*.md ## Notes` (eligible for `plan-amendments.md`'s inline fast-path when it raises no infeasibility,
+  wrong-implementation, hollow-test, or `D3`/`D4` claim—avoid putting non-normative hints in `## Verification
+  Expectations`).
 - **Disproportionate recommendation:** machinery or complexity unsupported by an approved requirement, invariant,
   or observed failure. Narrow/dismiss it or keep it advisory.
 - **Suggestion:** optional low-risk clarification, defense-in-depth on `local-only` `prototype`/`throwaway`, or
@@ -87,8 +90,8 @@ Slice metadata and assignment/verification gaps in package Markdown.
 5. Focused mode sends defects plus accepted reports or explicit `none` through caller-owned `implementation-plan`
    continuation, then validates and focused-reviews the result. Non-convergence, a limit blocking required work,
    or semantic/risk expansion returns to `implement`.
-6. Put implementation-time concerns in package files, not chat-only summaries. If repair moves or materially expands
-   closure complexity, reapply the packet-labeled work-package contract and route boundary changes through the
+6. Put implementation-time concerns in package `## Notes`, not chat-only summaries. If repair moves or materially
+   expands closure complexity, reapply the packet-labeled work-package contract and route boundary changes through the
    semantic rule; file overlap may serialize otherwise separate packages without inventing a dependency.
 7. From code root run `sliceproof.py validate-plan` with explicit roots after edits, then review the scope defined
    below before approval or restored readiness.
@@ -110,9 +113,9 @@ before review resumes. Reuse only previously completed, unaffected review eviden
 because other work was deferred. Completing deferred QA finishes initial coverage, not a new stage or an automatic
 whole-plan rerun.
 
-When a mechanical edit proven under `plan-amendments.md` (including owner-ID deduplication outside Acceptance) was
-the sole remaining finding and no deferred QA remains, close it directly after diff verification and `sliceproof.py
-validate-plan` without dispatching a cold planner or extra reviewer round.
+When a mechanical edit proven under `plan-amendments.md` (including owner-ID deduplication or an implementation-time
+`## Notes` append) was the sole remaining finding and no deferred QA remains, close it directly after diff verification
+and `sliceproof.py validate-plan` without dispatching a planner or extra reviewer round.
 
 Widen to holistic review only when global boundaries, Slice inventory, cross-package dependency shape, or explicit
 user direction requires it. Do not loop for reviewer satisfaction: initial mode reaches the plan gate only after

@@ -97,10 +97,10 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
    hardening spiral, listing remaining items and `COST` (fix / simplify & accept risk for discretionary items only /
    stop); checkpoints never waive unfinished required QA, so run a QA-only pass if deferred QA remains.
    In focused mode, route same-requirement defects and reports or `none` through caller-owned `implementation-plan`
-   continuation, then validate and focused re-review. Apply an inline correction (including owner-ID deduplication
-   outside Acceptance) only after the amendment contract proves it mechanical. Never send a plan defect to a code
-   repair worker. Load `../../references/decision-prompts.md` only for initial user decisions; keep any Trust
-   Context user questions in plain English per `../../references/trust-context.md`.
+   continuation, then validate and focused re-review. Apply an inline correction (including owner-ID deduplication or
+   an implementation-time `## Notes` append) only after the amendment contract proves it mechanical. Never send a plan
+   defect to a code repair worker. Load `../../references/decision-prompts.md` only for initial user decisions; keep any
+   Trust Context user questions in plain English per `../../references/trust-context.md`.
 8. Initial mode presents the reviewed plan gate: roots/ref, deliverables, reviewers/escalations, resolutions,
    deferrals/dismissals, package closure/dependencies, feasibility, Acceptance, all manual exceptions, and risks.
    Present next-step options inline alongside plan approval: (1) approve plan & proceed to `implement` (when a

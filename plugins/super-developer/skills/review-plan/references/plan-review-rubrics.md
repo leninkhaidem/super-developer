@@ -93,9 +93,11 @@ Check whether:
 - every behavioral claim uses a clean module/suite/CLI `check:` target paired with observable `expected:` cases
   or qualified rule row/invariant IDs (`<OWNER-ID>.R<n>`, `<OWNER-ID>.INV-<n>`, never renumbered/reused) whose
   strategy would reject a plausible wrong implementation. Do not demand speculative test names, fragile `-k`
-  filters, or inline AST/`git diff`/grep scripts—concrete test coverage and non-weakening are checked during
-  `implement` via always-on per-WP verification. Still reject hollow strategies (grepping prose for runtime behavior),
-  planned `D4` mocks, test-only production hooks, and invalid `D3` sole-proof plans
+  filters, inline AST/`git diff`/grep scripts, or step-by-step test-harness/monkeypatch choreography in prose;
+  surface discovered seams as a `## Notes` hint, not a blocker, unless the check is infeasible or violates
+  `verification-tiers.md`. Concrete test coverage and non-weakening are checked during `implement` via always-on
+  per-WP verification. Still reject hollow strategies (grepping prose for runtime behavior), planned `D4` mocks,
+  test-only production hooks, and invalid `D3` sole-proof plans
   (`${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`);
 - per-WP `## Acceptance Checklist` and `## Verification Expectations` commands follow `work-packages.md`'s targeted
   rule; flag any unjustified broad/full-suite command (full regression, repo-wide typecheck/lint/contract run) in any

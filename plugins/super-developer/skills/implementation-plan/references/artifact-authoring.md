@@ -62,10 +62,12 @@ Apply to feature Acceptance and package checklists:
   paired with observable `expected:` cases or qualified rule row/invariant IDs (`<OWNER-ID>.R<n>`,
   `<OWNER-ID>.INV-<n>`); verification reports put the backticked primary pointer first and map rows to concrete test
   IDs in `observed:`. Do **not** pre-author speculative future test function names, fragile `-k` substring filters,
-  or inline AST/`git diff`/grep test-policing scripts in `WP*.md` (unless checking a literal static/file property is
-  itself the requirement). Concrete test coverage, row mapping, and non-weakening are checked against the package
-  diff and re-run output during `implement` via always-on lightweight per-WP verification covering WP-local
-  correctness, security, data-loss, contract-break, hollow-test checks, and material implementation efficiency).
+  inline AST/`git diff`/grep test-policing scripts (unless checking a literal static/file property is itself the
+  requirement), or step-by-step test-harness/monkeypatch choreography in `WP*.md` (keep discovered harness seams as
+  brief pointers in `## Notes` and resolve wiring in code during `implement`). Concrete test coverage, row mapping, and
+  non-weakening are checked against the package diff and re-run output during `implement` via always-on lightweight
+  per-WP verification covering WP-local correctness, security, data-loss, contract-break, hollow-test checks, and
+  material implementation efficiency).
 - Keep per-WP checklists and expectations targeted per `work-packages.md`.
 - Confirm each check strategy rejects a plausible wrong implementation via its expected-result description (no extra
   field). Apply `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md` (`D1`/`D2` preferred, `D3` with
