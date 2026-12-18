@@ -94,7 +94,7 @@ test "$(git rev-parse "$BASE_REF")" = "$REVIEWED_BASE_SHA"
 test "$(git -C "$WT" rev-parse HEAD)" = "$REVIEWED_BASE_SHA"
 ```
 
-Retain the worktree/ref through final whole-feature cleanup.
+Retain the worktree/ref through `cleanup-safety.md`'s package cleanup eligibility gates.
 
 ### 3. Work inside the package worktree
 
@@ -147,5 +147,5 @@ only the namespace being finalized.
 - Package ownership/dependencies do not permit parallel package work.
 - Feature-source policy is absent/ambiguous, a remote cadence lacks explicit authorization, a push is not due, or a
   scheduled push fails/does not verify remote SHA.
-- Any package cleanup is requested before final whole-feature gates.
+- Any package cleanup is requested before `cleanup-safety.md`'s eligibility gates.
 - A target merge, target push, cleanup, force action, or remote deletion is requested inside this playbook.

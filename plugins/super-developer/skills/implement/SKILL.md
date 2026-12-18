@@ -69,7 +69,7 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
    production), and opt-in PR creation (`none | open PR (draft) | open PR (ready)`).
 3. After approval, invoke `worktree` for fixed worktrees, exact receipt-owned probes, and focused-reviewed
    continuation packages. Create an artifact sidecar only immediately before the first actual durable artifact write.
-   Never clean package safety nets before final whole-feature gates.
+   Never clean package safety nets before `worktree`'s package cleanup eligibility gates.
 4. Load `references/package-dispatch.md`, `../../references/work-packages.md`, and
    `../../references/model-preferences.md` (including its `POL-001` resume-vs-cold ground rules).
 5. Run readiness and dispatch the largest safe ready batch with resolved role models and pointer packets. Preserve
@@ -104,7 +104,10 @@ final code review/audit, and evidence-backed delivery. Package agents implement;
     in, dispatch newly authored lab tests + planned affected existing regression suites via `testing` delegation
     packets, append SHA-bound sanitized `## Live Verification` to `reports/feature-verification.md`, and apply
     `LAB-003.R1`–`R6` (re-pushing after any lab-bug repair). Finally, if opted in (with remote push verified),
-    create or update the sanitized PR (`PUB-002`). Notify the user with evidence, gate/lab/publication/PR state,
+    create or update the sanitized PR (`PUB-002`). Once `CLEAN + PASS`, live verification (done/skipped), and PR
+    creation/update (remote `feature/<feature>` == integration `HEAD` == PR `headRefOid`) are complete, offer a
+    separate exact-row confirmation via `worktree` to remove integrated `wp-*` package worktrees/branches (retaining
+    `merge` and `artifacts` until base merge). Notify the user with evidence, gate/lab/publication/PR/cleanup state,
     advisories, and rerunnable checks.
 
 ## Load if needed
@@ -146,5 +149,5 @@ routine test failures, bounded code repairs, reruns, verification, and local int
 Return delivery/stop status, linked handoff issue `#N`/URL if any, package checklist and
 `feature-verification.md` tiered Acceptance (`D0`–`D4` + residual risk) + live status
 (`passed (<SHA>) | not run | blocked | failed | n/a`), merged packages, empirical/repair state, sibling same-freeze
-seams review/audit results, advisories, source/PR/sidecar/target publication state, stop evidence if any, and next
-step.
+seams review/audit results, advisories, source/PR/sidecar/target publication and optional `wp-*` cleanup state, stop
+evidence if any, and next step.

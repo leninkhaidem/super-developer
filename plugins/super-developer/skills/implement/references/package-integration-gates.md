@@ -45,7 +45,7 @@ For each returned package:
 10. Confirm package branches did not force-add/commit ignored `.tasks`; if they did, preserve artifacts in artifact
     root, repair the branch to code/doc changes only, and keep the package incomplete.
 11. Merge each accepted branch at most once through integration via `worktree`. Retain feature safety nets until
-    cleanup eligibility; planned hotfix uses separate delivery/cleanup gates.
+    `worktree`'s cleanup eligibility gates; planned hotfix uses separate delivery/cleanup gates.
 12. After merge, classify semantic impact from behavior/contracts, not descendants: owners/consumers, observable
     contracts, generated/config/migration, dynamic/unknown consumers, shared fixtures/oracles, security/data/concurrency
     invariants, merge resolutions, and evidence-only invalidation. Unknown widens; refresh only affected evidence/seams.
@@ -170,6 +170,15 @@ URLs, or local paths): SPEC summary, WP list, `CLEAN + PASS` bound to verified S
 residual risk, and sanitized evidence). Never commit
 `.tasks/` or raw test reports to `feature/<feature>`; link rich/binary artifacts only to a separately approved pushed
 `artifacts/<feature>` sidecar or `docs/testing/workflow.md` artifact store.
+
+## Post-PR Integrated Package Cleanup Offer
+
+After same-freeze `CLEAN + PASS`, post-`CLEAN` live verification (done or skipped), and PR creation/update with
+verified remote `feature/<feature>` == integration `HEAD` == PR `headRefOid`, present a separate exact-row confirmation
+listing the clean integrated package branches `wp/<feature>/<WP-ID>` at `.worktrees/<feature>/wp-<WP-ID>` and, if
+approved, invoke `worktree` to remove only those approved package rows. Always retain `.worktrees/<feature>/merge` and
+`artifacts/<feature>` until base merge (cleanup of those happens after merge via `review-code`, `release`, or
+`worktree` stale sweep). Never delete refs without separate approval.
 
 ## Status Output
 

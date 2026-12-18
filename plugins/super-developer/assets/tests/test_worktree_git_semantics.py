@@ -433,5 +433,188 @@ test "$(g rev-parse HEAD)" = "$TARGET"
         self.assertEqual(self.sha(self.repo), self.old)
 
 
+class StaleWorktreeSweepSemanticsTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._temp.cleanup)
+        self.root = Path(self._temp.name).resolve()
+        self.remote = self.root / "remote.git"
+        self.repo = self.root / "repo"
+        self.git(self.root, "init", "-q", "--bare", str(self.remote))
+        self.git(self.root, "init", "-q", "-b", "main", str(self.repo))
+        self.git(self.repo, "config", "user.email", "test@example.com")
+        self.git(self.repo, "config", "user.name", "Contract Test")
+        self.git(self.repo, "remote", "add", "origin", str(self.remote))
+        self.base_sha = self.commit(self.repo, "seed.txt", "seed\n")
+        self.git(self.repo, "push", "-q", "-u", "origin", "main")
+
+    def git(self, cwd: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["git", "-C", str(cwd), *args],
+            check=check,
+            capture_output=True,
+            text=True,
+        )
+
+    def commit(self, repo: Path, name: str, content: str) -> str:
+        path = repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        self.git(repo, "add", name)
+        self.git(repo, "commit", "-qm", f"add {name}")
+        return self.git(repo, "rev-parse", "HEAD").stdout.strip()
+
+    def is_non_first_parent_merged(self, tip: str) -> bool:
+        anc = self.git(self.repo, "merge-base", "--is-ancestor", tip, "origin/main", check=False)
+        if anc.returncode != 0:
+            return False
+        first_parents = set(self.git(self.repo, "rev-list", "--first-parent", "origin/main").stdout.splitlines())
+        return tip not in first_parents
+
+    def test_zero_commit_branch_at_current_or_older_base_is_not_classified_merged(self) -> None:
+        fresh_wt = self.repo / ".worktrees/new-feat/wp-WP1"
+        self.git(self.repo, "worktree", "add", "-q", "--no-track", "-b", "wp/new-feat/WP1", str(fresh_wt), self.base_sha)
+        # Tip equals origin/main: must not look merged.
+        self.assertFalse(self.is_non_first_parent_merged(self.base_sha))
+        # Advance origin/main; old zero-commit tip is now a strict ancestor of origin/main,
+        # yet remains on first-parent mainline and must STILL not be classified merged.
+        self.commit(self.repo, "main-advance.txt", "advance\n")
+        self.git(self.repo, "push", "-q", "origin", "main")
+        self.assertFalse(self.is_non_first_parent_merged(self.base_sha))
+
+        # By contrast, a real feature branch merged with --no-ff IS non-first-parent merged.
+        merged_wt = self.repo / ".worktrees/done-feat/merge"
+        self.git(self.repo, "worktree", "add", "-q", "--no-track", "-b", "feature/done-feat", str(merged_wt), self.base_sha)
+        feat_tip = self.commit(merged_wt, "feat.txt", "work\n")
+        self.git(self.repo, "merge", "-q", "--no-ff", "feature/done-feat", "-m", "merge done-feat")
+        self.git(self.repo, "push", "-q", "origin", "main")
+        self.assertTrue(self.is_non_first_parent_merged(feat_tip))
+
+    def test_detached_review_worktree_with_unreferenced_commit_is_retained(self) -> None:
+        review_wt = self.repo / ".worktrees/pr-review/99"
+        self.git(self.repo, "worktree", "add", "-q", "--detach", str(review_wt), self.base_sha)
+        # Clean detached review at fetched remote commit IS reachable from a remote-tracking ref.
+        remote_hits = self.git(self.repo, "branch", "-r", "--contains", self.base_sha).stdout.strip()
+        self.assertTrue(bool(remote_hits))
+        # Once a local unreferenced commit exists on the detached worktree, it is no longer reachable.
+        orphan_sha = self.commit(review_wt, "scratch.txt", "local note\n")
+        orphan_hits = self.git(self.repo, "branch", "-r", "--contains", orphan_sha).stdout.strip()
+        self.assertEqual(orphan_hits, "")
+
+    def ignored_hash(self, wt: Path) -> str:
+        proc = subprocess.run(
+            ["bash", "-c", 'git -C "$1" status --porcelain --ignored=matching | awk \'/^!! /\' | git hash-object --stdin', "_", str(wt)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return proc.stdout.strip()
+
+    def run_recapture_remove(self, wt: Path, bound_tip: str, bound_ignored_hash: str, bound_ref: str = "") -> subprocess.CompletedProcess[str]:
+        script = """
+set -euo pipefail
+test -d "$WT"; test ! -L "$WT"
+WT_GIT="$(git -C "$WT" rev-parse --git-dir)"
+for guard in locked MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply sequencer BISECT_LOG; do
+  test ! -e "$WT_GIT/$guard"
+done
+test -z "$(git -C "$WT" status --porcelain)"
+CUR_IGNORED_HASH="$(git -C "$WT" status --porcelain --ignored=matching | awk '/^!! /' | git hash-object --stdin)"
+test "$CUR_IGNORED_HASH" = "$BOUND_IGNORED_HASH"
+test "$(git -C "$WT" rev-parse HEAD)" = "$BOUND_TIP"
+if [ -n "${BOUND_REF:-}" ]; then
+  test "$(git -C "$WT" symbolic-ref -q HEAD)" = "$BOUND_REF"
+  test "$(git -C "$PROJECT_ROOT" rev-parse "$BOUND_REF")" = "$BOUND_TIP"
+else
+  if git -C "$WT" symbolic-ref -q HEAD >/dev/null; then exit 1; fi
+fi
+git -C "$PROJECT_ROOT" -c core.hooksPath=/dev/null -c submodule.recurse=false worktree remove "$WT"
+if [ -n "${BOUND_REF:-}" ]; then
+  git -C "$PROJECT_ROOT" update-ref --no-deref -d "$BOUND_REF" "$BOUND_TIP"
+fi
+"""
+        env = {
+            **os.environ,
+            "PROJECT_ROOT": str(self.repo),
+            "WT": str(wt),
+            "BOUND_TIP": bound_tip,
+            "BOUND_IGNORED_HASH": bound_ignored_hash,
+            "BOUND_REF": bound_ref,
+        }
+        return subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+
+    def test_unpushed_artifact_sidecar_fails_remote_tip_equality_guard(self) -> None:
+        # Portable orphan commit creation (works on all git versions, no `worktree add --orphan` required).
+        blob = subprocess.run(
+            ["git", "-C", str(self.repo), "hash-object", "-w", "--stdin"],
+            input="# Alpha\n",
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        tree = subprocess.run(
+            ["git", "-C", str(self.repo), "mktree"],
+            input=f"100644 blob {blob}\tindex.md\n",
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        orphan_tip = self.git(self.repo, "commit-tree", tree, "-m", "init sidecar").stdout.strip()
+        self.git(self.repo, "update-ref", "refs/heads/artifacts/alpha", orphan_tip)
+        sidecar_wt = self.repo / ".worktrees/alpha/artifacts"
+        self.git(self.repo, "worktree", "add", "-q", str(sidecar_wt), "artifacts/alpha")
+        self.git(sidecar_wt, "push", "-q", "-u", "origin", "artifacts/alpha")
+        self.git(self.repo, "fetch", "-q", "--prune", "origin")
+        self.assertEqual(
+            self.git(self.repo, "rev-parse", "refs/heads/artifacts/alpha").stdout.strip(),
+            self.git(self.repo, "rev-parse", "origin/artifacts/alpha").stdout.strip(),
+        )
+        # Local unpushed sidecar commit breaks tip equality and must keep the sidecar.
+        tip2 = self.commit(sidecar_wt, ".tasks/alpha/SPEC.md", "# Spec\n")
+        self.assertNotEqual(orphan_tip, tip2)
+        self.assertNotEqual(
+            self.git(self.repo, "rev-parse", "refs/heads/artifacts/alpha").stdout.strip(),
+            self.git(self.repo, "rev-parse", "origin/artifacts/alpha").stdout.strip(),
+        )
+
+    def test_recapture_blocks_new_ignored_files_active_ops_and_ref_drift_then_removes_when_exact(self) -> None:
+        wt = self.repo / ".worktrees/ign/merge"
+        self.git(self.repo, "worktree", "add", "-q", "--no-track", "-b", "feature/ign", str(wt), self.base_sha)
+        tip = self.commit(wt, "work.txt", "work\n")
+        (self.repo / ".git/info/exclude").write_text(".env\n", encoding="utf-8")
+        # 1. Bound hash captured with no ignored files; a post-approval `.env` must block removal (would be wiped!).
+        empty_hash = self.ignored_hash(wt)
+        (wt / ".env").write_text("SECRET=local\n", encoding="utf-8")
+        self.assertEqual(self.git(wt, "status", "--porcelain").stdout.strip(), "")
+        blocked_ign = self.run_recapture_remove(wt, tip, empty_hash, "refs/heads/feature/ign")
+        self.assertNotEqual(blocked_ign.returncode, 0)
+        self.assertTrue((wt / ".env").exists())
+
+        # 2. Active rebase-merge directory inside worktree git-dir must block removal even with matching ignored hash.
+        with_env_hash = self.ignored_hash(wt)
+        wt_git = Path(self.git(wt, "rev-parse", "--git-dir").stdout.strip())
+        (wt_git / "rebase-merge").mkdir()
+        blocked_op = self.run_recapture_remove(wt, tip, with_env_hash, "refs/heads/feature/ign")
+        self.assertNotEqual(blocked_op.returncode, 0)
+        self.assertTrue(wt.exists())
+        (wt_git / "rebase-merge").rmdir()
+
+        # 3. Ref drift (wrong bound tip) must abort BEFORE `git worktree remove` deletes the worktree.
+        blocked_drift = self.run_recapture_remove(wt, self.base_sha, with_env_hash, "refs/heads/feature/ign")
+        self.assertNotEqual(blocked_drift.returncode, 0)
+        self.assertTrue(wt.exists())
+
+        # 3b. Detached-row expectation (empty BOUND_REF) must abort when a branch is actually checked out!
+        blocked_branch = self.run_recapture_remove(wt, tip, with_env_hash, bound_ref="")
+        self.assertNotEqual(blocked_branch.returncode, 0)
+        self.assertTrue(wt.exists())
+
+        # 4. When every recapture guard matches, removal succeeds (and confirms git worktree remove deletes `.env`).
+        ok = self.run_recapture_remove(wt, tip, with_env_hash, "refs/heads/feature/ign")
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertFalse(wt.exists())
+        self.assertNotEqual(self.git(self.repo, "show-ref", "--verify", "refs/heads/feature/ign", check=False).returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

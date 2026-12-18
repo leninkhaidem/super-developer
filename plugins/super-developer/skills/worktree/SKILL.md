@@ -36,14 +36,15 @@ spike, integration, target-merge, and artifact-sidecar work.
   never inferred. Outside the exact root exceptions above, checked-out branches are locked; create separate refs
   instead of reusing checkouts.
 - Stabilize each accepted package in a local recovery commit/ref and retain active or retired package worktrees/refs
-  through final gates. Whole-feature cleanup removes one only after exact proofs show its tip is integrated, or a
-  continuation tip equals its bound creation base.
+  through `references/cleanup-safety.md`'s eligibility gates. Package cleanup removes one only after exact proofs show
+  its tip is integrated, or a continuation tip equals its bound creation base.
 - Feature-source publication, sidecar push, target merge/push, planned-hotfix publication, and cleanup are separate
   approvals. Load `../../references/source-publication.md` before selecting or executing feature-source publication;
   absent explicit remote authorization the policy is `local-only`.
 - Never merge or push `<target-ref>`/`main` without explicit approval for that exact target.
 - Keep integration, target-merge, and active artifact sidecar worktrees until the authorized lifecycle boundary is
-  complete. Clean up only the named namespace; never remove another active feature's worktrees or refs.
+  complete. Clean up only the named namespace (or exact user-approved rows in `references/stale-sweep.md`); never
+  remove another active feature's worktrees or refs.
 
 ## Primary Root Resolver
 
@@ -75,9 +76,9 @@ linked worktree.
 ## Do
 
 1. Identify the workflow: planned-feature package, planned production-hotfix package, localized bugfix/hotfix,
-   disposable probe, auto-resolve dynamic resource, cleanup, source push, target merge, remote sidecar attach, or
-   bound post-PR base sync. For post-PR sync, review-code owns the merge/sync contract; this skill resolves root and
-   enforces safety.
+   disposable probe, auto-resolve dynamic resource, cleanup, stale worktree sweep, source push, target merge, remote
+   sidecar attach, or bound post-PR base sync. For post-PR sync, review-code owns the merge/sync contract; this skill
+   resolves root and enforces safety.
 2. Resolve root, state, refs, and paths. Probe creation validates its envelope or exact current-task approval, then
    records a receipt; cleanup validates both authority and receipt. Other base/target refs are never inferred.
 3. For planned-feature artifact sidecars (setup, local resume, remote handoff attach, pinned-SHA inspection, or
@@ -86,8 +87,8 @@ linked worktree.
 4. Load `references/feature-package-workflow.md` for planned-feature package, integration, and source-handoff commands.
    Before selecting or executing a feature-source publication gate, also load `../../references/source-publication.md`.
 5. Load `references/bugfix-hotfix-workflow.md` for probe/bugfix/hotfix creation and delivery mechanics.
-6. For receipt-bound probe cleanup load `references/probe-cleanup.md`; before any removal, push, merge, or teardown
-   also load `references/cleanup-safety.md`.
+6. For receipt-bound probe cleanup load `references/probe-cleanup.md`; for bulk stale worktree cleanup load
+   `references/stale-sweep.md`; before any removal, push, merge, or teardown also load `references/cleanup-safety.md`.
 7. Run commands only from the worktree named by the loaded playbook; never fix convenience by switching root.
 8. Report created refs/worktrees, checkout paths, approval boundaries, and cleanup candidates before destructive steps.
 9. Stop instead of forcing branch deletion, worktree removal, target merge, target push, sidecar deletion, or remote
@@ -101,6 +102,7 @@ linked worktree.
 - Feature-source cadence or scheduled push → `../../references/source-publication.md`
 - Bugfix, hotfix, or probe creation → `references/bugfix-hotfix-workflow.md`
 - Receipt-bound probe cleanup → `references/probe-cleanup.md` plus `references/cleanup-safety.md`
+- Bulk stale worktree cleanup → `references/stale-sweep.md` plus `references/cleanup-safety.md`
 - Other cleanup, branch removal, push, merge, or teardown → `references/cleanup-safety.md`
 
 ## Planned Feature Contract
@@ -120,7 +122,7 @@ git merge-base --is-ancestor wp/<feature>/<WP-ID> HEAD
 ```
 
 Ancestry permits removal; a continuation tip equal to its bound creation base has no unique commit. Otherwise preserve
-and report it. No package cleanup occurs before final gates.
+and report it. No package cleanup occurs before `references/cleanup-safety.md`'s eligibility gates.
 
 ## Approval Boundaries
 
@@ -162,10 +164,11 @@ and report it. No package cleanup occurs before final gates.
   success. Due network/credential/push/mismatch failure stops; non-due/`local-only` runs no source network action and
   raises no publication stop.
 - Target merge/push lacks separate exact ref/SHA approval.
-- Any active or retired package cleanup is requested before final whole-feature gates. Planned-hotfix follows its
-  separate publication/cleanup gate.
-- Cleanup would remove another namespace, unowned/uncertain state, unique unmerged package commits, an active sidecar,
-  or a safety-net checkout; owned dirty probes must first pass exact receipt cleanup without force.
+- Any active or retired package cleanup is requested before `references/cleanup-safety.md`'s eligibility gates.
+  Planned-hotfix follows its separate publication/cleanup gate.
+- Cleanup would remove another namespace (outside exact user-approved rows in `references/stale-sweep.md`),
+  unowned/uncertain state, unique unmerged package commits, an active sidecar, or a safety-net checkout; owned dirty
+  probes must first pass exact receipt cleanup without force.
 - Force push, forced deletion, tag/release, remote branch deletion, or external side effect lacks exact approval.
 
 ## Output

@@ -6,11 +6,12 @@ Run command blocks with `set -euo pipefail`; any failed proof stops subsequent a
 
 ## Setup and Reviewed State
 
-1. Run `gh auth status`, then `gh pr view <PR_IDENTIFIER> --json
-   url,number,title,body,author,baseRefName,headRefName,mergeable,state,headRefOid,baseRefOid`.
-   Bind canonical PR repository identity from its URL: `HOST`, `REPO=owner/name`, `PR_REPO=HOST/owner/name`,
-   numeric `PR_NUMBER`, and `PR_TITLE=title`. Use `--repo "$PR_REPO"` for every subsequent PR command and
-   `gh api --hostname "$HOST" "/repos/$REPO/..."` for API calls; never rely on current-directory defaults.
+1. Run `gh auth status`, then `gh pr view <PR_IDENTIFIER> --json` requesting
+   `url,number,title,body,author,baseRefName,headRefName,isCrossRepository,headRepositoryOwner` plus
+   `mergeable,state,headRefOid,baseRefOid`. Bind canonical PR repository identity from its URL: `HOST`,
+   `REPO=owner/name`, `PR_REPO=HOST/owner/name`, numeric `PR_NUMBER`, and `PR_TITLE=title`. Use `--repo "$PR_REPO"`
+   for every subsequent PR command and `gh api --hostname "$HOST" "/repos/$REPO/..."` for API calls; never rely on
+   current-directory defaults.
 2. Invoke **worktree** to resolve canonical `PROJECT_ROOT`/`COMMON_GIT_DIR`. Resolve exactly one configured fetch
    remote `REMOTE` whose effective URL identifies that same host/repository (account for URL rewrites/SSH aliases).
    Missing, ambiguous, multiple-URL, wrong-repository, or unprovable mapping stops; never add/change remotes.
@@ -56,7 +57,7 @@ Full stop for one explicit keyword:
 | `approve` | Post approval only; refuse with confirmed blockers. |
 | `merge` | Same-head approved clean PR: merge, then synchronize the displayed base. |
 | `edit` | Edit report body, then select action again. |
-| `abort` | No GitHub action; owned cleanup only. |
+| `abort` / `done` | No GitHub action; owned cleanup of `.worktrees/pr-review/<N>` only. |
 
 Ambiguity needs clarification. Silence/blanket approval never means merge; `approve` never implies merge.
 
@@ -180,6 +181,12 @@ git -C "$PROJECT_ROOT" -c core.hooksPath=/dev/null -c submodule.recurse=false wo
 ```
 
 Failure preserves it; never force or clean. No cleanup on setup collision; never delete source branches here.
+
+After a verified `merge` plus completed local base synchronization on a same-repository PR (`isCrossRepository == false`
+and `headRepositoryOwner.login` matches the owner of `$REPO`), if clean local worktrees under
+`$PROJECT_ROOT/.worktrees/` match the merged `headRefName` (and its `HEAD` equals `REVIEWED_HEAD`), present a
+**separate** exact-row confirmation prompt offering local cleanup via **worktree** using the verified `$REMOTE`,
+`SNAPSHOT`, and `MERGE_SHA` proof (never auto-delete here and never include this cleanup in blanket mode).
 
 Blanket mode may cover preview/posting only with explicit GitHub authority and passing gates; never auto-merge,
 create a PR fix path, or bypass safety/privacy/security sniff or Skeptic verification.
