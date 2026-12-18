@@ -6,6 +6,30 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.14.0] - 2026-12-18
+
+### Added
+- Added a local-only bulk stale-worktree sweep workflow to `worktree` (`references/stale-sweep.md`): scans
+  `.worktrees/` NUL-safely after refreshing the remote, classifies every worktree as `Safe to Remove` or `Keep` behind
+  one approval table, and protects freshly created zero-commit branches (first-parent mainline guard), non-completed
+  feature registries, detached PR-review checkouts with unreferenced local commits, unpushed `artifacts/<feature>`
+  sidecars, probes/hotfix/target-merge checkouts, active Git operations/locks, and gitignored files (re-hashed on
+  recapture immediately before each row removal).
+- Added git-semantics tests (`StaleWorktreeSweepSemanticsTests`) covering zero-commit first-parent safety, detached
+  unreferenced-commit retention, portable orphan sidecar remote-tip equality, and the full recapture-and-remove guard
+  block (ignored-file drift, active `rebase-merge` lock, ref drift, detached-row branch guard, and exact-match removal).
+
+### Changed
+- Updated `implement` and `worktree` package-cleanup eligibility so that once all packages are integrated, `CLEAN +
+  PASS` and post-`CLEAN` live verification (done or skipped) complete, and the PR is opened/updated with verified remote
+  `feature/<feature>` matching integration `HEAD` and PR `headRefOid`, `implement` offers a separate exact-row
+  confirmation to remove integrated `wp/<feature>/<WP-ID>` worktrees and branches (retaining `merge` and
+  `artifacts/<feature>` until base merge).
+- Updated `review-code` PR mode to alias `abort` / `done` for clean read-only PR-review exits (removing
+  `.worktrees/pr-review/<N>`), and after a verified same-repository PR merge plus local base synchronization, offer a
+  separate exact-row confirmation (outside blanket mode) to clean matching clean local feature worktrees via `worktree`
+  against the bound remote.
+
 ## [v2.13.2] - 2026-12-18
 
 ### Changed
