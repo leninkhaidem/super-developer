@@ -19,8 +19,8 @@ Require all applicable fields before acting:
 - initial overwrite approval, or continuation authority plus current artifacts, Execution Contract, originating
   stage/defect/scope, approved original base, current integration ref/HEAD, and repair identity/evidence/history;
   any repair, including initial-mode repair, carries applicable limit state only when a limit exists;
-- distilled Design Preflight outcomes (resolved high-level decisions, seams, cuts, and concise provenance when
-  reused) for triggered or reused analysis, or explicit `not applicable` otherwise;
+- distilled Design Preflight outcomes (resolved high-level decisions, seams, cuts, residual risks, and concise
+  provenance when reused) for run or reused analysis, or explicit `not applicable` otherwise;
 - for each continuation-created package: `BASE_KIND`, exact `BASE_REF`, candidate `REVIEWED_BASE_SHA`, and
   prerequisite package refs/SHAs with ancestry evidence—never an arbitrary caller-selected base;
 - accepted empirical reports with stable logical-question/attempt identity, provenance, method, authority, bounds,

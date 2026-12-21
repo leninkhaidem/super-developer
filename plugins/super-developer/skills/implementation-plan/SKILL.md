@@ -71,21 +71,19 @@ accepted empirical reports or explicit `none`.
    and proactively proposing surface-matched review skips for `prototype`/`throwaway` filtered against existing
    requirements/Slices—recording `None.` only if explicitly declined—never exposing raw internal jargon in user-facing
    prompts, and mapping answers silently into canonical `SPEC.md ## Trust Context` fields).
-   Evaluate Design Preflight before drafting and record `design_preflight: triggered|skipped (reason=<token>)`:
-   - continuation mode: skip without prompting or loading preflight (`reason=continuation`);
-   - initial mode auto-trigger (`reason=unresolved-tradeoffs`): consequential high-level tradeoffs remain unresolved
-     (trust/data ownership, competing architecture/state models, migration/rollback, or behavior/safety tradeoffs);
-   - initial mode reused analysis (`reason=reused-analysis`): skip when current read-only adversarial analysis (e.g.,
-     recent `perspectives` or prior preflight) already covers codebase alignment, seams, completeness, and high-level
-     overbuilding for identical approved scope and current repo evidence with no unresolved `MUST_DECIDE`,
-     `COVERAGE_GAPS`, or `BLOCKERS`;
-   - initial mode opt-in: for multi-system, multi-seam, or Slice-backed scope not already covered above, offer one
-     concise choice to run a quick high-level codebase design challenge first (`triggered (reason=user-opt-in)`) or
-     skip (`skipped (reason=user-declined)`);
-   - initial mode narrow settled work: skip quietly (`reason=narrow-settled`).
-   Skipping never waives `review-plan`, security review, empirical evidence, or user decisions. Only when triggered,
-   load `references/design-preflight.md` and `../../references/model-preferences.md`, dispatch the single cold
-   read-only challenger against the codebase, and resolve all `COVERAGE_GAPS`, `MUST_DECIDE`, and `BLOCKERS` before
+   In initial mode only (never continuation), decide Design Preflight before drafting:
+   - auto-run for unresolved consequential high-level tradeoffs (trust/data ownership, competing architecture/state
+     models, migration/rollback, or material behavior/safety tradeoffs);
+   - reuse a current read-only adversarial codebase analysis (e.g., `perspectives` or prior preflight) covering the
+     same approved scope and repo state with no open decisions, skipping a fresh run and passing its distilled
+     outcomes and provenance to Step 5;
+   - otherwise offer one plain-language opt-in choice on multi-system, multi-seam, or Slice-backed scope (quick
+     high-level codebase architecture challenge first vs. straight to drafting and plan review; combine with Trust
+     Context if asking both);
+   - skip quietly for narrow settled work (skipping never waives `review-plan`, security review, empirical evidence,
+     or user decisions).
+   When run, load `references/design-preflight.md` and `../../references/model-preferences.md`, dispatch the single
+   cold read-only challenger against the codebase, and resolve all surfaced decisions, gaps, and blockers before
    drafting.
 3. Inventory a bounded set of material empirical questions unresolved by repository/official evidence. Apply the
    loaded bounded-attempt contract and preserve supplied history. Invoke `empirical-spike` with one question,
@@ -100,11 +98,11 @@ accepted empirical reports or explicit `none`.
 5. Dispatch a planner per `../../references/model-preferences.md` (cold on initial draft or broadened scope;
    same-role follow-up on `review-plan` comments may resume with fresh state/findings when supported, else cold
    delta packet) with a labeled packet: mode; roots/ref/slug and migration data; delivery context;
-   approved source; overwrite/continuation authority; distilled Design Preflight outcomes (plus concise provenance
-   when `reason=reused-analysis`) for triggered or reused analysis, or explicit `not applicable` otherwise (never pass
-   `references/design-preflight.md` to the planner); stage/defect, attempt history, and reports or `none`;
-   testing provenance; and Semgrep state. For any repair include stable identity, evidence/history, an evidence-backed
-   next strategy, and applicable limit state only when a limit exists; no default quota or counter is required.
+   approved source; overwrite/continuation authority; distilled Design Preflight outcomes (with provenance when
+   reused) or explicit `not applicable` (never pass `references/design-preflight.md`); stage/defect, attempt history,
+   and reports or `none`; testing provenance; and Semgrep state. For any repair include stable identity,
+   evidence/history, an evidence-backed next strategy, and applicable limit state only when a limit exists; no
+   default quota or counter is required.
    Supply direct paths for the planner contract, artifact store, applicable Conceptualize/Slice contracts, SPEC
    template, `../../references/clean-code-rules.md`, `../../references/verification-tiers.md`,
    `../../references/bounded-attempts.md` for empirical/repair history, work-package contract, canonical artifact
@@ -122,10 +120,9 @@ accepted empirical reports or explicit `none`.
    (assign any missing material Slice H3 or record approved deferrals in `SPEC.md` `## Out of Scope`). Route semantic
    repair through the planner per `../../references/model-preferences.md` (resumed with fresh state/findings when
    supported, else cold). Before an exact mechanical edit, load and apply `../../references/plan-amendments.md`.
-8. Report roots/ref/slug, delivery context, `design_preflight: triggered|skipped (reason=<token>)` (using
-   `skipped (reason=continuation)` in continuation), artifact paths, packages/dependencies and closure rationale,
-   empirical report status/provenance or static resolution, testing authority, Slice inventory, deferrals,
-   assumptions, validation, and next gate.
+8. Report roots/ref/slug, delivery context, Design Preflight status (initial mode: ran, reused, or skipped and why),
+   artifact paths, packages/dependencies and closure rationale, empirical report status/provenance or static
+   resolution, testing authority, Slice inventory, deferrals, assumptions, validation, and next gate.
 
 ## Load if needed
 
@@ -158,8 +155,8 @@ accepted empirical reports or explicit `none`.
 
 ## Output
 
-Return mode; roots/ref/slug, linked handoff issue `#N`/URL when resumed from one, `design_preflight:
-triggered|skipped (reason=<token>)`, and paths; packages/dependencies; Acceptance and manual exceptions; empirical,
+Return mode; roots/ref/slug, linked handoff issue `#N`/URL when resumed from one, Design Preflight status (initial
+mode: ran, reused, or skipped and why), and paths; packages/dependencies; Acceptance and manual exceptions; empirical,
 feasibility, Slice, deferral, assumption, and validation status; and next step. An initial draft flows directly to
 `review-plan` without confirmation unless a genuine decision blocks it. Reviewed-plan approval and execution
 authorization are separate visible decisions. Continuation returns to `implement` for focused `review-plan`; it
