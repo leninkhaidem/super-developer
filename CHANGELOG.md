@@ -6,6 +6,22 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.14.1] - 2026-12-21
+
+### Changed
+- Refined `implementation-plan` Design Preflight into a focused, high-level codebase challenge using a single cold,
+  read-only Design Challenger instead of multiple challenger lenses, leaving low-level work-package splits and
+  acceptance wording to the planner and `review-plan`.
+- Added an explicit initial-mode pre-drafting evaluation in `implementation-plan`: automatically runs preflight for
+  unresolved consequential high-level tradeoffs, reuses current read-only adversarial codebase analysis (such as
+  `perspectives` or a prior preflight) with no open decisions, offers a plain-language opt-in challenge for
+  multi-system, multi-seam, or Slice-backed work (combinable with Trust Context prompts), and skips quietly for narrow
+  settled work and continuation runs.
+- Simplified the Design Preflight packet and output into one flat challenger packet with inline `BLOCKED:`, `CLEAN:`,
+  and four plain-English sections (*Recommended Direction*, *Must Resolve Before Drafting*, *Overbuilt / Simpler
+  Cuts*, and *Material Risks*), calibrated against captured Trust Context and Out-of-boundary exclusions, while
+  keeping the preflight runbook orchestrator-only so the planner receives only distilled outcomes and residual risks.
+
 ## [v2.14.0] - 2026-12-18
 
 ### Added
