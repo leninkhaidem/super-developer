@@ -11,9 +11,10 @@ Write nothing until every applicable item passes:
   continuation is bound to the same artifact path and caller Execution Contract. Conceptualize slug changes have
   approved migration metadata. Post-Conceptualize local artifact state is valid; sidecar publication occurs only
   under exact separate authorization for its action and ref.
-- Only active-path contracts were loaded. The packet marks preflight `not applicable` for settled design; when
-  triggered, its accepted completeness/overengineering evidence is current for identical scope/evidence, with no
-  unresolved `COVERAGE_GAPS`, `MUST_DECIDE`, or `BLOCKERS`.
+- Only active-path contracts were loaded (the planner never loads the orchestrator's preflight runbook). The packet
+  carries distilled high-level Design Preflight outcomes or explicit `not applicable`; when Design Preflight outcomes
+  are supplied, those accepted seam/completeness/overbuilding outcomes (and provenance when reused) are current for
+  identical scope/evidence, with no unresolved `COVERAGE_GAPS`, `MUST_DECIDE`, or `BLOCKERS`.
 - Every material empirical question was checked against repository/official evidence and the bounded-attempt
   contract. Supplied identity/history is preserved, accepted reports pass provenance/method/authority/bounds/
   limitations/cleanup checks, and no unchanged, exhausted, malformed, or unbounded circuit remains. Independent

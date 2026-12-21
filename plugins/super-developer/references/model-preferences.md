@@ -65,7 +65,7 @@ Model preferences live under `models:`:
 
 - `default-model` — fallback for every role.
 - `implementation-plan` — delegated planning artifact writer.
-- `design-preflight` — Design Preflight challenger sub-agents.
+- `design-preflight` — single cold Design Preflight challenger sub-agent.
 - `implement` — package implementation and repair agents.
 - `package-verifier` — the independent per-WP verifier.
 - `review-plan` — plan-review standard reviewers, including the Security/Failure-Mode reviewer.
@@ -82,7 +82,7 @@ Model preferences live under `models:`:
 Adaptive defaults:
 
 - `implementation-plan`: inherit unless local policy overrides.
-- `design-preflight`: planning/challenge-aware selection, stronger for high-risk challenger lenses.
+- `design-preflight`: planning/challenge-aware selection; stronger model for high-risk or multi-seam designs.
 - `implement`: stronger model for complex/ambiguous packages; standard model for simple, patterned packages.
 - `package-verifier`: stronger model, because this role exists only for defects an executable check cannot show.
 - `review-plan`: standard model.

@@ -19,6 +19,8 @@ Require all applicable fields before acting:
 - initial overwrite approval, or continuation authority plus current artifacts, Execution Contract, originating
   stage/defect/scope, approved original base, current integration ref/HEAD, and repair identity/evidence/history;
   any repair, including initial-mode repair, carries applicable limit state only when a limit exists;
+- distilled Design Preflight outcomes (resolved high-level decisions, seams, cuts, and concise provenance when
+  reused) for triggered or reused analysis, or explicit `not applicable` otherwise;
 - for each continuation-created package: `BASE_KIND`, exact `BASE_REF`, candidate `REVIEWED_BASE_SHA`, and
   prerequisite package refs/SHAs with ancestry evidence—never an arbitrary caller-selected base;
 - accepted empirical reports with stable logical-question/attempt identity, provenance, method, authority, bounds,
@@ -38,7 +40,6 @@ not applicable or disabled); never discover another contract through this refere
 
 - artifact store for roots, refs, path safety, and slug mapping;
 - Conceptualize input and Slice authority/projection for durable input;
-- design preflight when the packet marks it applicable;
 - packet-labeled `bounded-attempts.md` before handling empirical history or repair; use its progress and scoped-limit
   and recovery rules for writes/checks and inner edit/validation cycles, preserving history and applicable limits;
 - SPEC template before drafting `SPEC.md`;
