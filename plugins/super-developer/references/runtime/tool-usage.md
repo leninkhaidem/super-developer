@@ -21,12 +21,12 @@
 - Return control after a bounded stage or failure; do not hide repeated follow-up execution inside one opaque,
   long-running command or tool call.
 - Prefer helper scripts over ad hoc parsing for mechanical artifact checks.
-- Helper success is not semantic proof that code works; package verification, review-code, and audit still gate
+- Helper success is not semantic proof that code works; package verification and `review-code` still gate
   completion.
 
 ## Semgrep Helper Boundary
 
-When Semgrep verification is enabled by an approved workflow, load `semgrep.md` at the action point
+When Semgrep verification is enabled by an approved workflow, the parent loads `semgrep.md` at the action point
 and use the shipped helper commands for indexing, retrieval, scanning, summarizing, listing, and
 showing findings. Scan only through
 `python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/semgrep_rules.py" scan ...`; agents must not run
@@ -39,7 +39,7 @@ wholesale, or perform hidden rule clone/pull/network sync; routine scans are loc
 paths so the command is location-independent: `$ARTIFACT_ROOT` is the artifact worktree
 (`.worktrees/<feature>/artifacts`) and `$CODE_ROOT` is the code worktree being checked — a package
 worktree for package checks, the integration/top worktree for `validate-final` and any file-evidence. Treat `--artifact-root` and `--code-root` as the trust anchors; a report's `Worktree` field
-is runtime metadata for humans/auditors, not evidence-root authority. Do not pass `--code-root "."` from
+is runtime metadata for humans/reviewers, not evidence-root authority. Do not pass `--code-root "."` from
 the project root for integrated checks: the feature's files live in a worktree, not the root, so file-evidence
 existence checks would resolve against the wrong tree. The `.tasks/<feature>/tasks.json` argument is always
 artifact-root-relative. Omit both flags only for current-root stores, where both default to the current directory.
@@ -103,7 +103,7 @@ kept only so the JSON shape stays stable. Read `errors`; there is no advisory ch
 - safe repo-relative SPEC, Slice, package, and report paths;
 - every file in `authoritative_slices` via the `validate-slice` heading/H3 rules (applied at `validate-plan`, not
   during `validate-package-complete` / `validate-final`; if an older reviewed plan hits a heading-only Slice error at
-  `implement` entry, fix the heading formatting without changing IDs or prose per `conceptualize-slice-authority.md`
+  `implement` entry, fix the heading formatting without changing IDs or prose per `slice-authority.md`
   and re-run), plus non-blocking `advisories` (`{kind, slice, h3_ids, message}`) for unassigned Slices, unreferenced
   H3 IDs not listed in `SPEC.md ## Out of Scope`, and ID-shaped H3 headings outside `## Shared Understanding`;
 - non-empty `## Acceptance Checklist` per package with at least one executable item, non-empty SPEC `## Acceptance`, and non-empty SPEC `## Trust Context`;
@@ -116,8 +116,8 @@ evidence, includes required Plan-gaps/Reviewed-state headings, and produces no s
 
 `validate-package-complete` checks one selected new-shape package: checklist coverage, cheap pointer resolve
 (presence, non-placeholder, and safe path existence when the pointer looks like a path), Gaps metadata presence,
-Plan gaps present and every entry closed in place, and structural fail-closed (Verdict FAIL, any non-pass item, or
-any open blocker). A registry that still declares
+Plan gaps present and every entry closed in place, non-placeholder `## Reviewed state` containing a 7–40 hex commit
+SHA, and structural fail-closed (Verdict FAIL, any non-pass item, or any open blocker). A registry that still declares
 Legacy-shaped packages cannot pass new-shape validation. The helper does not run tests or judge semantics.
 Helper ok is not
 done; done is orchestrator re-run recorded PASS plus helper ok.
@@ -125,4 +125,4 @@ done; done is orchestrator re-run recorded PASS plus helper ok.
 `validate-final` runs plan and result checks for every package, requires every package to be `done`, and checks `.tasks/<feature>/reports/feature-verification.md` records `PASS` for every local SPEC `## Acceptance` item (never failing on post-`CLEAN` `## Live Verification`).
 
 The helper does not run tests, inspect implementation semantics, judge evidence
-truthfulness/sufficiency, mutate registry status, write the result file, or replace review/audit.
+truthfulness/sufficiency, mutate registry status, write the result file, or replace `review-code`.

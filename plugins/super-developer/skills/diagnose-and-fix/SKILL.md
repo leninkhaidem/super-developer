@@ -32,11 +32,12 @@ Fix Implementer edits under the passed contract.
   preserve the confirmed diagnosis and explicit production-base/hotfix/target delivery context; do not silently
   convert it into feature-branch delivery.
 - Delegate localized edits to a cold Fix Implementer; same-role follow-up rounds on the same localized scope may
-  resume with a fresh authoritative state binding/packet per `../../references/model-preferences.md` (cold fallback if
-  unsupported, polluted, or expanded), while author ↔ judge boundaries with `review-code` stay strictly cold. Parent
-  constructs authority, passes `references/fix-implementer-contract.md`, and validates report/state; post-fix
-  `review-code` is mandatory and a clean implementation report is not delivery readiness.
-- Before diagnostic follow-ups, Fix Authorization, or repair, load `../../references/bounded-attempts.md`. Carry repair
+  resume with a fresh authoritative state binding/packet per `../../references/runtime/model-preferences.md` (cold
+  fallback if unsupported, polluted, or expanded), while author ↔ judge boundaries with `review-code` stay strictly
+  cold. Parent constructs authority, passes `references/fix-implementer-contract.md`, and validates report/state;
+  post-fix `review-code` is mandatory and a clean implementation report is not delivery readiness.
+- Before diagnostic follow-ups, Fix Authorization, or repair, load `../../references/runtime/repair-and-amendments.md`.
+  Carry repair
   history and applicable limits across fixes, verification, and review; apply its progress rules inside inner loops too.
   Revisit a contradicted diagnosis before more edits. Failed rounds alone never authorize planning or wider scope.
 - Never infer approval from silence, “fix this,” diagnosis approval, or another approved action.
@@ -78,7 +79,8 @@ Contract and delivery gates separately own implementation, source/sidecar public
 1. Record symptom, expected/observed behavior, surface, explicit context/base, environment, and supplied evidence.
 2. Inspect repository status, files, history, tests, and docs read-only. Do not mutate files, create refs/worktrees,
    access the network, start services, or use credentials.
-3. Before nontrivial repro, test, harness, or service commands, load `../../references/tool-usage.md` and resolve
+3. Before nontrivial repro, test, harness, or service commands, load `../../references/runtime/tool-usage.md` and
+   resolve
    testing authority through the authority ladder and stop rules in `references/orchestration-mechanics.md`.
    Missing workflow alone does not block read-only diagnosis or static analysis.
 4. Ask exact approval before instrumentation, validation writes, unsafe commands, credentials, network, service
@@ -102,7 +104,7 @@ Contract and delivery gates separately own implementation, source/sidecar public
    use root as the repair or delivery checkout.
 9. From the approved target worktree, complete the worker-dispatch prerequisites in
    `references/orchestration-mechanics.md` in order: resolve `implement` through
-   `../../references/model-preferences.md`, settle any missing
+   `../../references/runtime/model-preferences.md`, settle any missing
    `$PROJECT_ROOT/.superdeveloper/preferences.yml` at the canonical primary root, and bind the complete
    starting state. Bind and pass the exact worker contract path
    `${SUPER_DEVELOPER_PLUGIN_ROOT}/skills/diagnose-and-fix/references/fix-implementer-contract.md`; do not implement
@@ -135,10 +137,10 @@ Contract and delivery gates separately own implementation, source/sidecar public
 
 - Command/testing authority, isolated test/lab repro/verification, state binding/revalidation, receipts, worker/review
   dispatch, delivery, or durable stop evidence → `references/orchestration-mechanics.md`.
-- Diagnostic follow-ups, Fix Authorization, or repair → `../../references/bounded-attempts.md`; pass its exact path,
-  repair evidence/history, and any applicable limit state with `references/fix-implementer-contract.md` to the worker
-  and through review handoffs.
-- Nontrivial repro/test/harness/service command → `../../references/tool-usage.md` and testing authority.
+- Diagnostic follow-ups, Fix Authorization, or repair → `../../references/runtime/repair-and-amendments.md`; pass its
+  exact path, repair evidence/history, and any applicable limit state with `references/fix-implementer-contract.md` to
+  the worker and through review handoffs.
+- Nontrivial repro/test/harness/service command → `../../references/runtime/tool-usage.md` and testing authority.
 - Worktree/ref creation, push, merge, or cleanup → invoke `worktree`.
 - Broad/risky existing-system or feature change → invoke `implementation-plan` with the diagnosis handoff; for
   production repair, apply `../worktree/references/bugfix-hotfix-workflow.md` planned-hotfix delivery context.

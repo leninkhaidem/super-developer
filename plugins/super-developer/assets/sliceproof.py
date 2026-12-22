@@ -3,7 +3,7 @@
 
 The helper performs deterministic structure, path-safety, checklist-coverage,
 and cheap pointer-resolve checks. It does not judge semantic evidence quality,
-run tests, mutate package status, write the result file, or replace review/audit.
+run tests, mutate package status, write the result file, or replace review-code.
 A registry package is new-shape iff it omits proof_path; new-shape PASS is never
 applied to a package that still declares that field.
 """
@@ -51,9 +51,9 @@ REQUIRED_REPORT_SECTIONS = {
     "Gaps",
 }
 # semantic_done is always False by design. It is not a failure signal and not a lifecycle state: this helper
-# checks structure only, so orchestrator checklist re-run, report evidence, and review/audit own completion.
+# checks structure only, so orchestrator checklist re-run, report evidence, and review-code own completion.
 SEMANTIC_DONE_NOTE = (
-    "structural check only; orchestrator checklist re-run, report evidence, and review/audit own semantic completion"
+    "structural check only; orchestrator checklist re-run, report evidence, and review-code own semantic completion"
 )
 BLOCKING_MARKER_RE = re.compile(r"\b(?:TODO|OPEN|GAP)\b", re.IGNORECASE)
 UNRESOLVED_MARKER_RE = re.compile(r"\b(?:TODO|OPEN)\b", re.IGNORECASE)
@@ -99,6 +99,14 @@ APPROVAL_PLACEHOLDER_TOKEN_RE = re.compile(
     re.IGNORECASE,
 )
 PLACEHOLDER_VALUES = {"", "todo", "open", "gap", "tbd", "n/a", "na"}
+COMMIT_SHA_RE = re.compile(r"(?<![A-Za-z0-9/_-])[0-9a-fA-F]{7,40}(?![A-Za-z0-9/_-])")
+REVIEWED_STATE_PLACEHOLDER_RE = re.compile(
+    r"(?<![A-Za-z0-9/_-])"
+    r"(?:pending|tbd|todo|to\s+be\s+determined|missing\s+verifier-observed\s+state)"
+    r"(?![A-Za-z0-9/_-]|\.[A-Za-z0-9])|"
+    r"<(?:worktree|ref|commit|sha|branch)>",
+    re.IGNORECASE,
+)
 FORBIDDEN_REGISTRY_KEYS = {
     "phases",
     "tasks",
@@ -1435,6 +1443,42 @@ def validate_gaps_section(report_path: Path, gaps_body: str) -> list[str]:
     return []
 
 
+def validate_reviewed_state_section(report_path: Path, reviewed_body: str) -> list[str]:
+    visible = INVISIBLE_CHAR_RE.sub("", HTML_COMMENT_RE.sub("", strip_fenced_blocks(reviewed_body)))
+    if not visible.strip():
+        return [f"{report_path}: missing or empty ## Reviewed state section"]
+
+    errors: list[str] = []
+    has_placeholder = (
+        is_placeholder_text(visible)
+        or is_empty_gaps_deviations_section(visible)
+        or REVIEWED_STATE_PLACEHOLDER_RE.search(visible) is not None
+    )
+    if not has_placeholder:
+        for raw_line in visible.splitlines():
+            line = re.sub(r"^(?:[-*+]\s+|\d+[.)]\s+)", "", raw_line.strip()).strip()
+            if not line:
+                continue
+            if is_placeholder_text(line):
+                has_placeholder = True
+                break
+            if ":" in line:
+                _, field_value = line.split(":", 1)
+                if field_value.strip() and is_placeholder_text(field_value):
+                    has_placeholder = True
+                    break
+    if has_placeholder:
+        errors.append(
+            f"{report_path}: ## Reviewed state contains placeholder or pending text; "
+            "record the verified worktree, ref, and commit SHA"
+        )
+    if COMMIT_SHA_RE.search(visible) is None:
+        errors.append(
+            f"{report_path}: ## Reviewed state must include a real commit SHA (7-40 hex characters)"
+        )
+    return errors
+
+
 def validate_report_markdown(
     report_path: Path,
     package: RegistryPackage,
@@ -1504,10 +1548,8 @@ def validate_report_markdown(
                     errors.extend(exc.errors)
 
     reviewed_body = sections.get("Reviewed state")
-    if reviewed_body is not None and not reviewed_body.strip():
-        errors.append(f"{report_path}: missing or empty ## Reviewed state section")
-    elif "Reviewed state" not in sections:
-        pass
+    if reviewed_body is not None:  # absence is already reported by the required-section check above
+        errors.extend(validate_reviewed_state_section(report_path, reviewed_body))
 
     # An open plan gap is a completion blocker, not a note: the package is not done until it is routed through
     # planning continuation and closed. It is an error rather than an advisory so this command's success signal

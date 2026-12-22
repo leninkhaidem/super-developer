@@ -15,7 +15,7 @@ from pathlib import Path
 
 ASSETS_DIR = Path(__file__).resolve().parents[1]
 SLICEPROOF_PATH = ASSETS_DIR / "sliceproof.py"
-REPORT_CONTRACT_PATH = ASSETS_DIR.parent / "references" / "package-verification-report.md"
+REPORT_CONTRACT_PATH = ASSETS_DIR.parent / "references" / "quality" / "package-verification-contract.md"
 REPORT_COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
 
@@ -73,7 +73,7 @@ class SliceproofFixture:
         self.slice_dir.mkdir(parents=True)
         self.evidence_asset = self.repo / "plugins" / "super-developer" / "assets" / "sliceproof.py"
         self.evidence_test = self.repo / "plugins" / "super-developer" / "assets" / "tests" / "test_sliceproof.py"
-        self.evidence_ref = self.repo / "plugins" / "super-developer" / "references" / "tool-usage.md"
+        self.evidence_ref = self.repo / "plugins" / "super-developer" / "references" / "runtime" / "tool-usage.md"
         self.evidence_test.parent.mkdir(parents=True)
         self.evidence_ref.parent.mkdir(parents=True)
         self.evidence_asset.write_text("def validate_plan():\n    pass\n", encoding="utf-8")
@@ -531,7 +531,7 @@ class SliceproofTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("bash"), "documented create-only recipe requires bash")
     def test_documented_report_creation_is_exclusive_and_failure_leaves_no_file(self) -> None:
-        usage = (ASSETS_DIR.parent / "references" / "tool-usage.md").read_text(encoding="utf-8")
+        usage = (ASSETS_DIR.parent / "references" / "runtime" / "tool-usage.md").read_text(encoding="utf-8")
         recipe_section = usage.split("A safe create-only pattern is:", 1)[1]
         recipe = recipe_section.split("```bash\n", 1)[1].split("```", 1)[0]
         recipe = recipe.replace("<feature>", "fixture")
@@ -1434,6 +1434,107 @@ class SliceproofTests(unittest.TestCase):
         self.fixture.report_path.write_text(approved, encoding="utf-8")
         ok = self.fixture.run("validate-package-complete", str(self.fixture.tasks_path), "--package", "WP1")
         self.assertEqual(0, ok.returncode, ok.stdout + ok.stderr)
+
+    def test_validate_report_rejects_placeholder_pending_and_missing_sha_reviewed_state(self) -> None:
+        base = self.fixture.report_text()
+        prefix, rest = base.split("## Reviewed state\n", 1)
+        _, suffix = rest.split("\n## Gaps\n", 1)
+
+        def with_reviewed_state(body: str) -> str:
+            return f"{prefix}## Reviewed state\n{body}\n\n## Gaps\n{suffix}"
+
+        invalid_cases = [
+            (
+                "skeleton pending text",
+                "- Worktree/ref/commit of the code verified: pending; missing verifier-observed state.",
+                ("placeholder or pending", "real commit SHA"),
+            ),
+            ("bare pending", "- pending", ("placeholder or pending", "real commit SHA")),
+            ("bare TBD", "- TBD", ("placeholder or pending", "real commit SHA")),
+            ("bare TODO", "- TODO", ("placeholder or pending", "real commit SHA")),
+            ("bare N/A", "- N/A", ("placeholder or pending", "real commit SHA")),
+            ("bare none", "- none", ("placeholder or pending", "real commit SHA")),
+            (
+                "pending field alongside sha",
+                f"- Worktree: `/repo`\n- Git Ref: pending\n- Commit: `{REPORT_COMMIT}`",
+                ("placeholder or pending",),
+            ),
+            (
+                "N/A field alongside sha",
+                f"- Worktree: `/repo`\n- Git Ref: N/A\n- Commit: `{REPORT_COMMIT}`",
+                ("placeholder or pending",),
+            ),
+            (
+                "template angle placeholder",
+                "- Worktree/ref/commit of the code verified: `<worktree>` `<ref>` `<commit>`",
+                ("placeholder or pending", "real commit SHA"),
+            ),
+            (
+                "missing commit sha (HEAD only)",
+                "- Worktree: `/repo`\n- Git Ref: `wp/fixture/WP1`\n- Commit: `HEAD`",
+                ("real commit SHA",),
+            ),
+            (
+                "too-short 6-char hex",
+                "- Worktree: `/repo`\n- Git Ref: `wp/fixture/WP1`\n- Commit: `abcdef`",
+                ("real commit SHA",),
+            ),
+            (
+                "too-long 41-char hex",
+                f"- Worktree: `/repo`\n- Git Ref: `wp/fixture/WP1`\n- Commit: `{REPORT_COMMIT}0`",
+                ("real commit SHA",),
+            ),
+            (
+                "hex segment inside worktree path only",
+                "- Worktree: `/tmp/deadbeef/repo`\n- Git Ref: `wp/fixture/WP1`\n- Commit: `HEAD`",
+                ("real commit SHA",),
+            ),
+            (
+                "sha hidden inside html comment",
+                f"- Worktree: `/repo`\n- Commit: <!-- {REPORT_COMMIT} -->",
+                ("real commit SHA",),
+            ),
+            (
+                "sha hidden inside fenced block only",
+                f"```text\n- Commit: {REPORT_COMMIT}\n```",
+                ("missing or empty ## Reviewed state",),
+            ),
+        ]
+
+        plan = self.fixture.plan()
+        plan["work_packages"][0]["status"] = "done"
+        self.fixture.write_plan(plan)
+        self.fixture.write_feature_report()
+
+        for name, body, expected_snippets in invalid_cases:
+            with self.subTest(name=name):
+                self.fixture.report_path.write_text(with_reviewed_state(body), encoding="utf-8")
+                pkg = self.fixture.run("validate-package-complete", str(self.fixture.tasks_path), "--package", "WP1")
+                fin = self.fixture.run("validate-final", str(self.fixture.tasks_path))
+                for label, result in (("validate-package-complete", pkg), ("validate-final", fin)):
+                    self.assertNotEqual(0, result.returncode, f"{label}: {result.stdout + result.stderr}")
+                    errors = "\n".join(json.loads(result.stderr)["errors"])
+                    for snippet in expected_snippets:
+                        self.assertIn(snippet, errors, f"{label}: {errors}")
+
+        valid_cases = [
+            (
+                "7-char short sha",
+                "- Worktree/ref/commit of the code verified: `/repo` `wp/fixture/WP1` `a1b2c3d`",
+            ),
+            (
+                "pending-orders slug with real sha",
+                "- Worktree: `/repo/.worktrees/pending-orders`\n- Git Ref: `wp/pending-orders/WP1`\n"
+                "- Commit: `deadbeef`\n- Uncommitted changes: none",
+            ),
+        ]
+        for name, body in valid_cases:
+            with self.subTest(valid=name):
+                self.fixture.report_path.write_text(with_reviewed_state(body), encoding="utf-8")
+                pkg = self.fixture.run("validate-package-complete", str(self.fixture.tasks_path), "--package", "WP1")
+                fin = self.fixture.run("validate-final", str(self.fixture.tasks_path))
+                self.assertEqual(0, pkg.returncode, pkg.stdout + pkg.stderr)
+                self.assertEqual(0, fin.returncode, fin.stdout + fin.stderr)
 
     def test_validate_final_requires_done_status_and_lightweight_report(self) -> None:
         self.fixture.write_completed_report()

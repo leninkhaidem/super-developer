@@ -1,8 +1,9 @@
 ---
 name: review-code
 description: >
-  Reviews PRs, local diffs, or integrated planned features with bounded independent analysis.
-  Use for code review. Do not use as final completion audit or perform repairs unless the selected mode permits them.
+  Reviews PRs, local diffs, or integrated planned features and confirms final delivery completeness from frozen
+  artifacts and evidence. Use for code review or checking delivery against an accepted plan. Do not perform repairs
+  unless the active mode permits them.
 ---
 
 # Review Code
@@ -12,27 +13,27 @@ independent sub-agents perform semantic review. Do not mutate until the active m
 
 ## Always
 
-- Select PR, local, or pipeline mode; ordinary PR/local work does not inherit planned-feature artifacts or audit.
-- Pipeline review is seams-only integration defect discovery: cross-WP seams, shared/public contracts, and
-  pre-existing callers or feature paths affected by combined WP or integration edits (where per-WP evidence does not
-  cover them), merge conflict resolutions and integration-only edits, and whole-feature cross-cutting invariants
-  (auth, transactions, lifecycle, shared state) invisible to any single WP. Do not re-review WP-local internals
-  untouched by merge/seams unless a concrete widening trigger fires; whole-feature obligation completeness belongs to
-  minimal audit.
-- `CLEAN` means no open blocking finding for the reviewed state, not audit PASS or merge permission. Pipeline
-  delivery needs independent same-freeze CLEAN + PASS; generated gate reports are not freeze inputs.
-- Revalidate the bound state before posting, fixing, committing, refreshing evidence, or handing off audit context.
-- Before authorizing review-owned repair or reviewing caller-owned repair, load `../../references/bounded-attempts.md`.
+- Select PR, local, or pipeline mode; PR/local work does not inherit planned-feature artifacts or delivery gates.
+- Pipeline mode is the unified final delivery gate on one frozen commit before post-`CLEAN` lab execution, run in
+  strict sequence: `sliceproof.py validate-final`, Step 1 `## Completeness & Evidence`, then Step 2 seams-only review
+  (cross-WP/existing-system seams, merge/integration edits, cross-cutting invariants). Do not re-review untouched
+  WP-local internals unless a widening trigger fires.
+- `CLEAN` means no open blocker for the reviewed state (in pipeline mode: `validate-final`, Step 1, and Step 2 clear);
+  `CLEAN` never authorizes merge or publication. Generated review outputs are not freeze inputs.
+- Revalidate the bound state before posting, fixing, committing, refreshing evidence, or closing the delivery gate.
+- Before authorizing review-owned repair or reviewing caller-owned repair, load
+  `../../references/runtime/repair-and-amendments.md`.
   Supply its path, stable identity/evidence/history, and any applicable limit state to repair/review/closure workers.
   No default quota/counter is required; preserve existing limits without resetting them or inferring fix permission.
-  PR remains review-only; local explicit gates remain unchanged.
+  PR and standalone delivery checks remain review-only; local explicit gates remain unchanged.
 
 ## Mode Routing
 
 1. PR URL, `owner/repo#N`, or `#N` in repository context → load `references/pr-workflow.md`; code is review-only.
-2. No PR identifier or pipeline context → load `references/local-workflow.md`.
-3. Feature artifacts plus integrated code state → load `references/pipeline-report.md` for required inputs,
-   seams-only coverage, bounded evidence widening, and pipeline handback.
+2. No PR identifier or planned-feature delivery context → load `references/local-workflow.md`.
+3. Feature artifacts plus integrated code state, or verifying delivery against an accepted plan → load
+   `../../references/runtime/tool-usage.md` and `references/pipeline-report.md` for `validate-final`, Step 1
+   completeness/evidence, Step 2 seams coverage, bounded widening, and handback.
 4. Capture immutable refs/SHAs, worktree/PR identity, diff checksum or saved diff, changed files/status, roots, and
    mode artifact context before dispatch. Ambiguity that changes authority stops selection.
 
@@ -45,9 +46,9 @@ independent sub-agents perform semantic review. Do not mutate until the active m
 - Run one Code Reviewer per batch. Add at most one specialist for triggered security/privacy/safety, data/change
   safety, performance/concurrency, or public-contract/integration risk. Add Skeptic for serious candidates,
   risky-clean coverage, serious cross-batch conflicts, or required mode gates. Caps including Skeptic: normal 2,
-  risky 3. Resolve models and resume-vs-cold lifecycle rules through `../../references/model-preferences.md`; pass
-  `../../references/clean-code-rules.md`, `../../references/verification-tiers.md`, and
-  `../../references/trust-context.md` to reviewers without loading them into the orchestrator.
+  risky 3. Resolve models and resume-vs-cold lifecycle rules through `../../references/runtime/model-preferences.md`;
+  pass `../../references/quality/clean-code-rules.md`, `../../references/quality/verification-standards.md`, and
+  `../../references/intake/routing-and-trust.md` to reviewers without loading them into the orchestrator.
 - Preserve state metadata and stable dedupe keys across batches; consolidate findings once. Do one global pass
   for conflicting recommendations, cross-batch risks, and seams; reopen fanout only for a concrete coverage gap.
 - Changed test-relevant behavior needs evidence from a check that actually ran. Do not invent receipt grammar or
@@ -85,7 +86,8 @@ Read assurance context first: SPEC `## Trust Context` (pipeline) or the direct-t
 surface/Lifespan/Out-of-boundary list; a pipeline SPEC missing it fails closed, and vague/unapproved or direct-task
 omitted context is the strictest surface. Findings in approved Out-of-boundary dimensions (including hardening
 declined at plan review), defense-in-depth beyond the declared surface, or wrong-context paranoia
-(`../../references/trust-context.md`) are advisory and never start a fix loop; Assurance floor items (including
+(`../../references/intake/routing-and-trust.md`) are advisory and never start a fix loop; Assurance floor items
+(including
 observable errors/failures and any race or ordering bug that loses real user data or breaks promised behavior on the
 declared surface) stay block-eligible.
 
@@ -100,7 +102,8 @@ artifacts. Return verdict, decisive checks, evidence, and reason. Intent excuses
 or plan states it or it is inherent to the stated purpose (e.g., the bug being fixed), and never excuses actual
 security/privacy/safety defects; when intent is unclear and no caller or contract is shown to break, downgrade to
 advisory. Test-only findings block on new/extended `D4` internal-seam mocking (unconditional), hollow `D3` doubles,
-or masked production regressions (`../../references/verification-tiers.md`); double density and test-diff bloat stay
+or masked production regressions (`../../references/quality/verification-standards.md`); double density and test-diff
+bloat stay
 advisory. Requirement claims need artifact evidence.
 
 Only `CONFIRMED` findings may be blocking/fixable. Exclude `DISPUTED`; show `DOWNGRADED` only as advisory.
@@ -109,7 +112,8 @@ and fix/actionability state internally; do not surface tracking noise.
 
 Suggestions never start another loop. Bundle at most 1–3 with an approved blocking fix only for the same
 file/symbol/root cause, behavior-preserving and optional to closure, with no new surface or API/schema/config/
-permission/persistence/error/test/user-visible change. Ask a decision card via `../../references/decision-prompts.md`
+permission/persistence/error/test/user-visible change. Ask a decision card via
+`../../references/intake/routing-and-trust.md`
 only when valid fixes materially differ in behavior/blast radius/public surface and need product authority.
 Otherwise delegate an unambiguous fix when the mode permits it.
 
@@ -117,7 +121,8 @@ Otherwise delegate an unambiguous fix when the mode permits it.
 
 For review-owned local/pipeline repair, read `references/fix-implementer-contract.md` before constructing its packet
 or validating its return. Pass that contract to an independent Fix Implementer (cold from the reviewer; same-role
-follow-ups follow `../../references/model-preferences.md`); PR mode has no fix path. For caller-owned local repair,
+follow-ups follow `../../references/runtime/model-preferences.md`); PR mode has no fix path. For caller-owned local
+repair,
 review-code returns only an untrusted repair proposal—and, in explicit mode, its accepted-fix receipt—to the owner;
 the owner validates it and constructs bound-contract authoritative control. Review-code/Main never builds a caller
 packet or edits caller-owned repair. Only for review-owned repair may Main apply a trivial behavior-preserving
@@ -129,16 +134,18 @@ plan defect. Cross-package repair requires every affected package/path/finding e
 envelope; otherwise split or stop.
 
 Fix Verification checks closure, not second discovery, returning per finding `verdict: closed|not_closed|reopened`,
-evidence, and `next_action: none|same_scope_fix|authority_boundary`. Per `../../references/model-preferences.md`,
+evidence, and `next_action: none|same_scope_fix|authority_boundary`. Per
+`../../references/runtime/model-preferences.md`,
 when the harness supports session resume, resume the same reviewer with a fresh authoritative state binding (updated
 SHA, fix diff, fresh verification output) to close its findings without moving goalposts; fall back to a cold delta
 Fix Verification reviewer if resume is unsupported or context is bloated. Author ↔ judge boundaries stay strictly
 cold.
 
-Refresh only affected package evidence/seams plus local feature Acceptance. Reuse unaffected evidence; pipeline CLEAN
-for a new freeze still needs independent same-freeze `audit` PASS (delta re-audit on targeted repair, or cold full
-reconciliation on plan amendment/unbounded impact). Keep implementer, package verifier, reviewer/Fix Verification,
-and auditor separate.
+Refresh only affected package evidence/seams plus local Acceptance (`feature-verification.md`); reuse unaffected
+evidence. In pipeline mode, Fix Verification re-checks both closed code findings and touched
+`## Completeness & Evidence` obligations / refreshed `feature-verification.md` (including post-`CLEAN` lab-bug fixes),
+widening to full cold reconciliation on plan amendments or unbounded impact. Keep implementer, package verifier, and
+reviewer/Fix Verification separate.
 
 ## Stop if
 
@@ -148,11 +155,14 @@ and auditor separate.
   unsafe/destructive commands, or repair reaches non-convergence/an applicable limit. A limit blocking required
   review makes it incomplete, never CLEAN by omission; an exhausted round-start cap alone does not prohibit
   already-authorized current-round verification/review.
-- Pipeline review is asked to replace audit, or PR/local review is asked to satisfy unscoped pipeline gates.
+- Pipeline mode lacks passing `sliceproof.py validate-final`, PR/local review is asked to satisfy pipeline gates, or a
+  read-only check is asked to mutate state, bypass local Acceptance, or accept risk.
 
 ## Output
 
 Return one Markdown report with mode/state, verdict, finding counts, and nonempty blocking/advisory sections.
 Each finding needs title, path, evidence, and recommendation/tradeoff. If empty: `No issues found. ✅`.
 The footer states bounded review/Skeptic verification and mode-allowed next actions. Do not render internal
-coverage/tracking fields. Pipeline output states audit readiness, never final audit PASS or merge permission.
+coverage/tracking fields. Pipeline output includes `## Completeness & Evidence`, `## Live Verification` authoring
+status, and `delivered under exclusions: <list or none>`, stating `CLEAN` delivery readiness (never merge/publication
+permission).

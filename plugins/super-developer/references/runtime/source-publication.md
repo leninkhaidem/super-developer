@@ -9,34 +9,40 @@ cadence rules elsewhere.
 
 ## Cadence Contract
 
-Record exactly one policy for `feature/<feature>` in the Execution Contract. Present an explicit push choice with
-`per-package` marked as recommended (`per-package (recommended) | final | local-only`, plus optional `milestone` with
-named triggers); never push remotely without explicit user selection. A generic publish request without a cadence
-needs a focused choice before execution approval.
+Record exactly one policy for `feature/<feature>` in the Execution Contract. Check configured git remotes first:
+when no `origin` remote is configured, auto-select `local-only`
+(`feature source: local-only (no origin remote configured); no fetch, ls-remote, or push`) and do not present a
+push-cadence or PR menu. If only non-`origin` remotes (e.g., `upstream`) exist, still treat as `local-only` unless
+the user explicitly names that remote and approves exact remote, ref, and command. When `origin` exists, present an
+explicit push choice with `per-package` marked as recommended (`per-package (recommended) | final | local-only`,
+plus optional `milestone` with named triggers); never push remotely without explicit user selection. A generic
+publish request without a cadence needs a focused choice before execution approval.
 
 - `per-package` *(recommended)* — publish after each accepted package is merged into the `merge/` integration
   worktree and post-merge freshness closes, plus automatic catch-up pushes below.
 - `milestone` — optional; before execution, list precise named triggers (such as integration of specified stable
   package IDs). Triggers need not cover every package. Each checkpoint pushes the whole approved integration state
   once its trigger and prior gates close, including same-requirement focused-reviewed continuation packages.
-- `final` — publish only from the exact final freeze with sibling `review-code` `CLEAN` and `audit` `PASS` (plus
+- `final` — publish only from the exact final freeze with unified pipeline `review-code` `CLEAN` (plus
   re-push after any post-`CLEAN` lab-bug repair).
-- `local-only` — fallback when remote publication is declined or offline. Perform no fetch, `ls-remote`, or push.
-  Local commits, retained refs/worktrees, verification, and downstream readiness continue. Opt-in PR creation is
-  invalid with `local-only`.
+- `local-only` — automatic when no `origin` remote is configured (including repos with only non-`origin` remotes
+  unless explicitly user-named and approved), and fallback when remote publication is declined or offline. Perform
+  no fetch, `ls-remote`, or push. Local commits, retained refs/worktrees, verification, and downstream readiness
+  continue. Opt-in PR creation is invalid with `local-only`.
 
-A remote policy is valid only when the user's approval names remote `origin`, destination
-`refs/heads/feature/<feature>`, the exact command below, the selected cadence, milestone triggers when applicable,
-and the catch-up pushes below. Plan approval does not approve execution or publication. Execution approval includes
-publication only when this complete remote scope is visible in the approval request. Never infer publication from a
-feature ref, package merge, prior checkpoint, target delivery, or sidecar policy.
+A remote policy is valid only when the user's approval names the remote (`origin`, or an explicitly user-named
+remote when `origin` is absent), destination `refs/heads/feature/<feature>`, the exact command below (with that
+approved remote), the selected cadence, milestone triggers when applicable, and the catch-up pushes below. Plan
+approval does not approve execution or publication. Execution approval includes publication only when this complete
+remote scope is visible in the approval request. Never infer publication from a feature ref, package merge, prior
+checkpoint, target delivery, or sidecar policy.
 
 For every remote cadence, visibly include catch-up push authorization:
-1. After same-freeze `CLEAN` + `PASS` (and **before** post-`CLEAN` opt-in lab tests so branch-deployed lab
+1. After unified pipeline `review-code` `CLEAN` (and **before** post-`CLEAN` opt-in lab tests so branch-deployed lab
    environments have the verified SHA), push the accepted state if its SHA differs from the last successful source
    checkpoint (`final` performs its normal final push here).
-2. If a post-`CLEAN` lab-bug fix advances integration `HEAD`, automatically re-push after the new freeze's focused
-   Fix Verification (`CLEAN`) + delta `audit` (`PASS`), before lab re-run and before opening/updating any PR.
+2. If a post-`CLEAN` lab-bug fix advances integration `HEAD`, automatically re-push after the new freeze's delta
+   Fix Verification (`CLEAN`), before lab re-run and before opening/updating any PR.
 
 `local-only` never gains a network action. Preserve the last successful checkpoint in existing status, not a new
 ledger; recover uncertain history before any scheduled action. Do not infer new permission at final time.
@@ -48,7 +54,8 @@ Never force.
 
 ## Scheduled Feature Push
 
-Run only from the clean integration worktree after the selected gate is due:
+Run only from the clean integration worktree after the selected gate is due (replace `origin` only with an
+explicitly user-named and approved remote when no `origin` exists):
 
 ```bash
 set -euo pipefail
@@ -79,7 +86,8 @@ execution status/report output; do not create another ledger or receipt.
 ## Stop if
 
 - More than one cadence is selected, remote publication was requested without a user-selected cadence, a remote
-  cadence lacks explicit authorization, or a milestone trigger/checkpoint is incomplete or ambiguous.
-- The integration checkout/ref/state does not match the due gate, or `final` lacks same-freeze `CLEAN` and `PASS`.
+  cadence lacks explicit authorization, a non-`origin` remote lacks explicit user remote/ref/command approval, or a
+  milestone trigger/checkpoint is incomplete or ambiguous.
+- The integration checkout/ref/state does not match the due gate, or `final` lacks unified `review-code` `CLEAN`.
 - Any scheduled remote operation fails or cannot verify remote SHA; retain all safety nets and never silently
   downgrade to `local-only`.

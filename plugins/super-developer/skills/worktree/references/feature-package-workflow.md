@@ -129,8 +129,8 @@ git merge wp/<feature>/<WP-ID> --no-edit
 Close parent-owned post-merge freshness/repair gates, then use the loaded source-publication packet. Non-due or
 `local-only` gates run no network action and do not block downstream readiness. Due gates run the packet's scheduled
 push and require remote SHA = integration `HEAD`; failure stops with safety nets retained. Final remote catch-up waits
-for sibling same-freeze review-code CLEAN and audit PASS. Source publication never authorizes target, sidecar, or
-planned-hotfix work.
+for unified pipeline `review-code` `CLEAN`. Source publication never authorizes target, sidecar, or planned-hotfix
+work.
 
 ## Multi-Phase and Concurrent Features
 

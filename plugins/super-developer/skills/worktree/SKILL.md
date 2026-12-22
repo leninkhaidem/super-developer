@@ -39,7 +39,8 @@ spike, integration, target-merge, and artifact-sidecar work.
   through `references/cleanup-safety.md`'s eligibility gates. Package cleanup removes one only after exact proofs show
   its tip is integrated, or a continuation tip equals its bound creation base.
 - Feature-source publication, sidecar push, target merge/push, planned-hotfix publication, and cleanup are separate
-  approvals. Load `../../references/source-publication.md` before selecting or executing feature-source publication;
+  approvals. Load `../../references/runtime/source-publication.md` before selecting or executing feature-source
+  publication;
   absent explicit remote authorization the policy is `local-only`.
 - Never merge or push `<target-ref>`/`main` without explicit approval for that exact target.
 - Keep integration, target-merge, and active artifact sidecar worktrees until the authorized lifecycle boundary is
@@ -82,10 +83,11 @@ linked worktree.
 2. Resolve root, state, refs, and paths. Probe creation validates its envelope or exact current-task approval, then
    records a receipt; cleanup validates both authority and receipt. Other base/target refs are never inferred.
 3. For planned-feature artifact sidecars (setup, local resume, remote handoff attach, pinned-SHA inspection, or
-   sidecar checkpoints), load `../../references/artifact-store.md` and `references/artifact-sidecar-workflow.md`; create
-   a sidecar only when an actual durable write is required.
+   sidecar checkpoints), load `../../references/artifacts/artifact-model.md` and
+   `references/artifact-sidecar-workflow.md`; create a sidecar only when an actual durable write is required.
 4. Load `references/feature-package-workflow.md` for planned-feature package, integration, and source-handoff commands.
-   Before selecting or executing a feature-source publication gate, also load `../../references/source-publication.md`.
+   Before selecting or executing a feature-source publication gate, also load
+   `../../references/runtime/source-publication.md`.
 5. Load `references/bugfix-hotfix-workflow.md` for probe/bugfix/hotfix creation and delivery mechanics.
 6. For receipt-bound probe cleanup load `references/probe-cleanup.md`; for bulk stale worktree cleanup load
    `references/stale-sweep.md`; before any removal, push, merge, or teardown also load `references/cleanup-safety.md`.
@@ -98,8 +100,8 @@ linked worktree.
 
 - Planned feature package, integration, and source-handoff commands → `references/feature-package-workflow.md`
 - Artifact sidecar setup, local resume, remote handoff attach, pinned-SHA inspect, or sidecar checkpoint →
-  `references/artifact-sidecar-workflow.md` plus `../../references/artifact-store.md`
-- Feature-source cadence or scheduled push → `../../references/source-publication.md`
+  `references/artifact-sidecar-workflow.md` plus `../../references/artifacts/artifact-model.md`
+- Feature-source cadence or scheduled push → `../../references/runtime/source-publication.md`
 - Bugfix, hotfix, or probe creation → `references/bugfix-hotfix-workflow.md`
 - Receipt-bound probe cleanup → `references/probe-cleanup.md` plus `references/cleanup-safety.md`
 - Bulk stale worktree cleanup → `references/stale-sweep.md` plus `references/cleanup-safety.md`

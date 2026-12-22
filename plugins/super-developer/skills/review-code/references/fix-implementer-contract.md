@@ -19,7 +19,7 @@ stale, unsafe, ambiguous, or conflicting input means no repository action and `B
 The parent supplies:
 
 - packet ID, contract path, `mode: local|pipeline`, and recorded explicit fix authorization;
-- exact parent-supplied `bounded-attempts.md` path, logical ID, evidence/history, next evidence-backed falsifiable
+- exact parent-supplied `repair-and-amendments.md` path, logical ID, evidence/history, next evidence-backed falsifiable
   strategy, and applicable limit state only when a limit exists. The parent owns continuation authorization; the
   worker applies the progress policy within its work and never resets history/limits or infers permission from an
   ordinal. No quota/counter is required without a count limit. Local approval and PR's no-fix rule remain;
@@ -29,8 +29,9 @@ The parent supplies:
   Git mode (`100644|100755|120000`), symlink target, and content digest/binary provenance;
 - exact writable file paths, new-file name rules, non-goals, and all other paths read-only;
 - reproduction, minimal strategy, regression requirement, and expected failure mechanism;
-- shared quality/evidence contracts (`${SUPER_DEVELOPER_PLUGIN_ROOT}/references/clean-code-rules.md` and
-  `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`), bounded verification commands, and supplied
+- shared quality/evidence contracts (`${SUPER_DEVELOPER_PLUGIN_ROOT}/references/quality/clean-code-rules.md` and
+  `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/quality/verification-standards.md`), bounded verification commands, and
+  supplied
   tool-usage/testing-authority contract paths when applicable;
 - forbidden actions, stop/scope-expansion route, and required report fields;
 - local context: caller constraints and reviewed snapshot; or
@@ -76,9 +77,9 @@ credentials; mutate shared/production data; or run destructive commands. Return 
 
 ## Pipeline Freshness Handback
 
-Pipeline workers never claim result/Semgrep freshness, Fix Verification, or audit readiness. Return each affected
-package, result row, seam, Slice H3, evidence anchor, Semgrep evidence, and verification
-output as `no_impact|refresh_required|candidate_dirty`. The parent applies semantic package-lifecycle routing;
+Pipeline workers never claim result/Semgrep freshness, Fix Verification, or delivery-gate readiness. Return each
+affected package, result row, seam, Slice H3, evidence anchor, Semgrep evidence, and verification output as
+`no_impact|refresh_required|candidate_dirty`. The parent applies semantic package-lifecycle routing;
 unknown impact is `candidate_dirty`, while unaffected results remain reusable.
 
 ## Stop and Report

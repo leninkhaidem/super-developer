@@ -33,7 +33,7 @@ the caller retains its context, interprets the evidence, and owns every downstre
   permissions, destructive or externally visible effects, isolation, termination, and cleanup. Stop when any
   boundary lacks authority or containment.
 - Do not production-harden disposable probe code or perform production-grade security review of it. Solely for
-  that code, never dispatch a dedicated security reviewer, `review-code`, or `audit`. An unsafe boundary is a stop,
+  that code, never dispatch a dedicated security reviewer or `review-code`. An unsafe boundary is a stop,
   not a reason to overengineer or review throwaway code as production.
 - Preserve user work. Never stash, reset, force-remove, run `git clean`, or overwrite/remove unowned state.
   Probe cleanup restores/removes only receipt-owned exact paths; uncertainty makes evidence `inconclusive`.
@@ -48,7 +48,7 @@ the caller retains its context, interprets the evidence, and owns every downstre
    is insufficient. Record path or URL, version/revision/date, relevant passage or observed fact, and freshness.
 3. Return `resolved-static` immediately when repository or official evidence answers the question. State why no
    command was needed and retain limitations; do not probe merely for confirmation.
-4. Before commands, load `../../references/tool-usage.md`. Resolve testing authority from an accepted/current
+4. Before commands, load `../../references/runtime/tool-usage.md`. Resolve testing authority from an accepted/current
    workflow for high-risk, reusable, delegated, browser, live-service, or shared-data work; a routine-safe fallback
    for one bounded deterministic local command; or exact task-local Testing Authorization. If authority is missing,
    stale, conflicting, or too narrow, return `blocked` and name the approval needed; do not select another workflow.
@@ -74,7 +74,7 @@ the caller retains its context, interprets the evidence, and owns every downstre
 
 ## Load if needed
 
-- Command provenance, runtime bounds, termination, or cleanup → `../../references/tool-usage.md`
+- Command provenance, runtime bounds, termination, or cleanup → `../../references/runtime/tool-usage.md`
 - Approved disposable git isolation/cleanup mechanics → use `worktree` without delegating downstream decisions
 - Project testing policy → read the accepted workflow named by the caller or repository at command time
 - Official/primary documentation → only after bounded repository evidence is insufficient

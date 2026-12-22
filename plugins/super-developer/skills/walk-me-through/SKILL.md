@@ -3,7 +3,7 @@ name: walk-me-through
 description: >-
   Interactive, evidence-grounded teaching of features, PRs, releases, code changes, or
   handed-off plans for practical ownership. Use to explain or walk through a target, or during
-  handoff-resume onboarding. Not for implementation, review, audit, or docs.
+  handoff-resume onboarding. Not for implementation, code/delivery review, or docs.
 ---
 
 # Walk Me Through
@@ -155,7 +155,7 @@ do not overwrite an existing file without permission. This is the only write exc
 
 - Scope, source identity, permissions, or evidence blocks a trustworthy account: name the blocker; ask only if enabled.
 - A claim requires execution or sensitive/live access: explain what cannot be established through static inspection.
-- The request becomes implementation, debugging, review, audit, or bulk documentation: distinguish the new task
+- The request becomes implementation, debugging, code/delivery review, or bulk documentation: distinguish the new task
   and get an explicit transition instead of silently doing it inside a teaching session.
 - The user stops: give a brief handover without another question. Never restart the session proactively.
 

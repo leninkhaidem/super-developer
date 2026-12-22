@@ -26,10 +26,11 @@ The parent supplies one immutable `control` object containing:
 - parent-enumerated exact writable paths and non-goals (never a vague directory/“affected files” scope); new
   regression files also need exact parent, name rule, and purpose;
 - repro, minimal strategy, regression/spec-test requirement, bounded verification and command budgets;
-- packet-labeled `bounded-attempts.md`, logical ID, repair history, observed progress, and next falsifiable strategy;
+- packet-labeled `repair-and-amendments.md`, logical ID, repair history, observed progress, and next falsifiable
+  strategy;
   include limit state only when a user/approved cap or host limit applies; never reset or extend it;
-- shared quality/evidence contracts (`${SUPER_DEVELOPER_PLUGIN_ROOT}/references/clean-code-rules.md` and
-  `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`), tool-usage contract path, and testing
+- shared quality/evidence contracts (`${SUPER_DEVELOPER_PLUGIN_ROOT}/references/quality/clean-code-rules.md` and
+  `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/quality/verification-standards.md`), tool-usage contract path, and testing
   authority or `not applicable`;
 - permitted diagnostic artifacts/cleanup ownership, forbidden actions, scope-expansion route, and report fields;
 - approval receipt: for the initial fix, the Fix Authorization; for post-review, the exclusive union below.

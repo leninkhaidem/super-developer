@@ -46,7 +46,7 @@ RUNTIME_PREFIXES = (".tasks/", ".planning/", ".worktrees/", ".superdeveloper/", 
 
 def prompt_files() -> list[Path]:
     paths = [PLUGIN_ROOT / "README.md"]
-    paths += sorted((PLUGIN_ROOT / "references").glob("*.md"))
+    paths += sorted((PLUGIN_ROOT / "references").rglob("*.md"))
     paths += sorted((PLUGIN_ROOT / "skills").glob("**/*.md"))
     return [p for p in paths if p.exists()]
 

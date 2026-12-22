@@ -1,8 +1,8 @@
 # Super Developer
 
-Super Developer is a portable coding-assistant workflow, packaged as a Claude Code plugin, for moving from exploration to Slice-first planning, isolated implementation, bounded code review, final audit, documentation, and release preparation.
+Super Developer is a portable coding-assistant workflow, packaged as a Claude Code plugin, for moving from exploration to Slice-first planning, isolated implementation, unified code review and delivery completeness gating, documentation, and release preparation.
 
-One plugin. 17 skills. No manual git juggling.
+One plugin. 16 skills. No manual git juggling.
 
 ---
 
@@ -16,10 +16,9 @@ changes needing durable coordination, substantial design, or material risk decis
 conceptualize (optional; conversation first)
         |
         v
-implementation-plan -> review-plan -> implement -> review-code + audit -> [opt-in lab tests -> opt-in PR]
-        |                 |              |             |          |
-        |                 |              |             |          minimal completeness backstop
-        |                 |              |             seams-only integration gate
+implementation-plan -> review-plan -> implement -> review-code (CLEAN) -> [opt-in lab tests -> opt-in PR]
+        |                 |              |             |
+        |                 |              |             unified final gate: validate-final + Step 1 completeness + Step 2 seams
         |                 |              always-on per-WP verification + package reports
         |                 plan quality and Slice coverage gate
         SPEC.md + tasks.json registry + packages/reports
@@ -29,9 +28,9 @@ Conceptualize creates no files or worktrees merely because it was invoked. It au
 to a local orphan sidecar (`artifacts/<slug>`, committed locally with no remote push) at concrete decision
 milestones, before multi-WP planning handoff, or when asked to pause/checkpoint—reserving chat-only for genuinely
 tiny single-turn Q&A or throwaway tweaks. Remote sidecar push and GitHub Issue handoff always require explicit user
-approval. See [`references/change-routing.md`](references/change-routing.md) for the route decision.
+approval. See [`references/intake/routing-and-trust.md`](references/intake/routing-and-trust.md) for the route decision.
 
-Validated Slices are product/design authority only. Workflow, tool, git, result, review, and audit authority stays in the plugin instructions and shared references. Planning, review, and implementation orchestrators may run `empirical-spike` once per attempt for a distinct material question after static evidence is insufficient; one initial run and at most two materially changed follow-ups are allowed. After `approve auto-resolve`, in-scope work is autonomous. Dirty probes clean only through exact receipt-owned local restoration; continuation packages use reviewed base/prerequisite evidence and remain safety nets through final gates.
+Validated Slices are product/design authority only. Workflow, tool, git, result, and review authority stays in the plugin instructions and shared references. Planning, review, and implementation orchestrators may run `empirical-spike` once per attempt for a distinct material question after static evidence is insufficient; one initial run and at most two materially changed follow-ups are allowed. After `approve auto-resolve`, in-scope work is autonomous. Dirty probes clean only through exact receipt-owned local restoration; continuation packages use reviewed base/prerequisite evidence and remain safety nets through final gates.
 
 ---
 
@@ -46,10 +45,10 @@ A planned feature lives under `.tasks/<feature>/` and points to optional `.plann
 | `.tasks/<feature>/SPEC.md` | Accepted requirements, constraints, non-goals, `## Trust Context`, Slice inventory, local `## Acceptance`, and optional environment-agnostic `## Live Verification`. |
 | `.tasks/<feature>/tasks.json` | Lightweight registry only: feature metadata, package paths, `report_path`, status, and dependencies. |
 | `.tasks/<feature>/packages/<WP-ID>.md` | Stable-ID assignment: scope, Slice obligations, primary paths, Acceptance Checklist, report path, and dependencies. |
-| `.tasks/<feature>/reports/<WP-ID>.package-verification.md` | Independent per-WP result; section shape owned by `references/package-verification-report.md`. |
+| `.tasks/<feature>/reports/<WP-ID>.package-verification.md` | Independent per-WP result; section shape owned by `references/quality/package-verification-contract.md`. |
 | `.tasks/<feature>/reports/feature-verification.md` | Shared SHA-bound feature verification ledger: local `SPEC ## Acceptance` results plus post-`CLEAN` opt-in isolated lab outcomes. |
 
-`tasks.json` is bookkeeping. Package Markdown owns assignment, `report_path` names the package result, `reports/feature-verification.md` records local feature Acceptance and optional lab outcomes, seams-only `review-code` owns integration review readiness, and minimal `audit` owns the final semantic PASS/FAIL judgment.
+`tasks.json` is bookkeeping. Package Markdown owns assignment, `report_path` names the package result, `reports/feature-verification.md` records local feature Acceptance and optional lab outcomes, and unified pipeline `review-code` (`CLEAN`) owns the final delivery completeness, evidence authenticity, and seams-only integration judgment.
 
 ---
 
@@ -66,14 +65,14 @@ Another developer or agent can resume directly from the issue URL or `#N` in `co
 validates the structured handoff block against `origin`, attaches `artifacts/<feature>` at the pinned SHA via
 `worktree`, verifies authoritative artifacts for the stage, proactively offers an optional read-only walkthrough via
 `walk-me-through` over the attached artifacts, and proceeds through normal user approval gates. See
-[`references/handoff-protocol.md`](references/handoff-protocol.md) for the full schema, ordering, and fail-closed
+[`references/intake/handoff-protocol.md`](references/intake/handoff-protocol.md) for the full schema, ordering, and fail-closed
 rules.
 
 ---
 
 ## `sliceproof.py` Helper Contract
 
-`plugins/super-developer/assets/sliceproof.py` is the only planned-feature mechanical helper. It validates paths and artifact mechanics; it does not run tests, judge implementation sufficiency, write review readiness, or replace package verification, review-code, or audit.
+`plugins/super-developer/assets/sliceproof.py` is the only planned-feature mechanical helper. It validates paths and artifact mechanics; it does not run tests, judge implementation sufficiency, or replace package verification or pipeline `review-code`.
 
 Run from a repository or package worktree with explicit paths:
 
@@ -91,7 +90,7 @@ Command boundaries:
 - `validate-package-complete`: read-only checklist coverage, `must_satisfy` coverage, and cheap pointer resolve. It does not write the result file or judge semantics.
 - `validate-final`: checks all packages are done, each result file is structurally complete, SPEC `## Trust Context` is present, and `.tasks/<feature>/reports/feature-verification.md` records `PASS` for every local `SPEC ## Acceptance` item (without failing on deferred post-`CLEAN` `## Live Verification`).
 
-See [`references/tool-usage.md`](references/tool-usage.md), [`references/slice-first-artifacts.md`](references/slice-first-artifacts.md), and [`references/package-lifecycle.md`](references/package-lifecycle.md) for the detailed boundaries.
+See [`references/runtime/tool-usage.md`](references/runtime/tool-usage.md), [`references/artifacts/artifact-model.md`](references/artifacts/artifact-model.md), and [`references/quality/package-verification-contract.md`](references/quality/package-verification-contract.md) for the detailed boundaries.
 
 ---
 
@@ -116,7 +115,7 @@ Unsupported local preference files are ignored; `.superdeveloper/preferences.yml
 
 ## Optional Local Semgrep Validation
 
-Semgrep validation is optional, local-first, and disabled by default. Ordinary planning, implementation, review, and audit continue without helper setup, scan evidence, or internet access when `semgrep.enabled: false`.
+Semgrep validation is optional, local-first, and disabled by default. Ordinary planning, implementation, and review continue without helper setup, scan evidence, or internet access when `semgrep.enabled: false`.
 
 ### Local Semgrep preferences and policy files
 
@@ -169,7 +168,7 @@ When concrete cross-package/shared-surface risk requires a final integrated chec
 Package result reports cite raw path, raw digest, summary path, summary digest, scan scope, and a concise
 helper-derived finding/no-finding summary when Semgrep is enabled or contracted. Evidence is invalid when it escapes `.tasks/<feature>/semgrep/`, uses unpaired stems, traverses or follows symlinks outside the repo/worktree/task evidence root, has stale/mismatched digests, or comes from wholesale raw JSON consumption.
 
-Semgrep findings preserve Semgrep severity but are advisory by default. They do not create product requirements, override Slice/plan authority, automatically become Super Developer blockers, or trigger fix-all/unbounded scan-repair loops. Package scans are primary; integrated scans are conditional and one-shot. Local exclusions or local rules follow the `project-policy-gate: skeptic` authority model: implementers may propose, independent verifier/reviewer/skeptic authority may authorize, the orchestrator writes compact local policy, and final audit is read-only.
+Semgrep findings preserve Semgrep severity but are advisory by default. They do not create product requirements, override Slice/plan authority, automatically become Super Developer blockers, or trigger fix-all/unbounded scan-repair loops. Package scans are primary; integrated scans are conditional and one-shot. Local exclusions or local rules follow the `project-policy-gate: skeptic` authority model: implementers may propose, independent verifier/reviewer/skeptic authority may authorize, the orchestrator writes compact local policy, and standalone delivery checks remain read-only.
 
 ---
 
@@ -181,9 +180,8 @@ Semgrep findings preserve Semgrep severity but are advisory by default. They do 
 | **implementation-plan** | Orchestrates a planner worker to create `SPEC.md` (separating local `## Acceptance` from optional environment-agnostic `## Live Verification` and affected regressions), the lightweight registry, regular numbered WPs, and `report_path` declarations. | Pipeline + standalone |
 | **skill-authoring** | Creates or revises compact skills with on-demand references and a mid-tier-agent followability gate. | Standalone + internal |
 | **review-plan** | Validates planned-feature artifacts, Slice coverage, package assignment, result-file expectations, and approved deferrals before implementation. | Pipeline + standalone |
-| **implement** | Orchestrates package worktrees, package agents, always-on independent per-WP verification, integration checkpoints, seams-only `review-code`, minimal `audit`, opt-in post-`CLEAN` isolated lab tests via `testing`, and opt-in PR creation with sanitized test artifacts. | Pipeline + standalone |
-| **review-code** | Runs bounded PR, local, or seams-only planned-feature pipeline code review (cross-WP seams, merge edits, cross-cutting invariants) with Skeptic verification and Fix Verification (resuming the same reviewer when supported, or cold delta fallback). | Pipeline + standalone + PR review |
-| **audit** | Minimal read-only semantic backstop on the same frozen commit as `review-code` (before post-`CLEAN` lab execution), loading plugin references lazily and using delta-scoped re-audit on targeted repairs. | Final gate + standalone |
+| **implement** | Orchestrates package worktrees, package agents, always-on independent per-WP verification, integration checkpoints, unified pipeline `review-code` (`CLEAN`), opt-in post-`CLEAN` isolated lab tests via `testing`, and opt-in PR creation with sanitized test artifacts. | Pipeline + standalone |
+| **review-code** | Runs bounded PR, local, or unified planned-feature pipeline review (`validate-final` + Step 1 `## Completeness & Evidence` + Step 2 seams-only integration review) with Skeptic verification and delta Fix Verification (resuming the same reviewer when supported, or cold delta fallback). | Pipeline + final gate + standalone + PR review |
 | **empirical-spike** | Produces a bounded caller-neutral report for one material unresolved empirical behavior; it neither implements nor chooses or invokes downstream workflows. | Standalone + conditional evidence hook |
 | **diagnose-and-fix** | Diagnoses issues evidence-first (supporting parent-dispatched isolated test/lab reproduction and post-fix lab + regression verification via `testing` while keeping the Fix Implementer hermetic), reports findings for approval, then routes approved fixes through worktree or implementation-plan. | Standalone |
 | **testing** | Establishes or updates reusable project testing workflow docs, then routes test authoring, alteration, and execution through the approved workflow. | Standalone |
@@ -201,11 +199,11 @@ Semgrep findings preserve Semgrep severity but are advisory by default. They do 
 
 | Mode | Trigger | Boundary |
 |---|---|---|
-| **Planned-feature pipeline** | Explicit or inherited feature context plus `.tasks/<feature>/` artifacts and reviewed implementation state. | Seams-only integration review (cross-WP seams/contracts, merge edits, cross-cutting invariants; relies on always-on per-WP verification for WP internals), records audit readiness, and verifies repairs via resumed reviewer or cold delta fallback. |
+| **Planned-feature pipeline** | Explicit or inherited feature context plus `.tasks/<feature>/` artifacts and reviewed implementation state, or checking delivery against an accepted plan. | Unified final delivery gate on one frozen commit: `sliceproof.py validate-final`, Step 1 `## Completeness & Evidence`, then Step 2 seams-only review (cross-WP seams/contracts, merge edits, cross-cutting invariants; relies on always-on per-WP verification for WP internals), with delta Fix Verification via resumed reviewer or cold delta fallback. |
 | **PR** | PR URL, `owner/repo#N`, or `#N` in a repository with `gh` available. | Review-only for code changes; GitHub side effects require the PR action gate. |
 | **Local** | No planned-feature context and no PR identifier. | Reviews one complete caller-bound or locally captured state: committed base-to-HEAD plus staged, unstaged, and untracked files together. Repairs require the local action gate, owning repair contract when supplied, rebinding, and fix verification. |
 
-Ordinary PR/local review does not inherit planned-feature Slice, result-report, or audit obligations unless planned-feature artifacts are explicitly in scope.
+Ordinary PR/local review does not inherit planned-feature Slice, result-report, or final delivery-gate obligations unless planned-feature artifacts are explicitly in scope.
 
 ---
 
@@ -272,29 +270,30 @@ remain separately authorized; ready decisions may share one concise presentation
 in-scope work. Credentials, protected actions, scope/risk/manual changes, and target delivery retain their boundaries.
 
 Implementation, review-owned repairs, and diagnose-and-fix share
-[`bounded-attempts.md`](references/bounded-attempts.md): continue when task-relevant observations justify the next
+[`repair-and-amendments.md`](references/runtime/repair-and-amendments.md): continue when task-relevant observations justify the next
 safe, falsifiable correction or diagnostic. Reassess when evidence contradicts the diagnosis or progress stalls,
 including inside long repair rounds. There is no default repair quota, count-triggered reassessment, or mandatory
 counter bookkeeping without an applicable count limit. Preserve useful history and explicit limits across workers
 and resumes; stop for non-convergence, a limit blocking required work, or missing safety/authority. Reopen planning
-only for an evidenced plan defect or an authorized broad/risky decision. Existing verification, review, audit, command/worker
+only for an evidenced plan defect or an authorized broad/risky decision. Existing verification, review, command/worker
 timeouts, termination, and cleanup remain required. Per-action timeouts do not guarantee a whole-task resource
 ceiling; without external enforcement, aggregate effort control is best-effort. No new approval screen, progress
 form, or retry ledger is added. Standalone empirical probes retain their separate three-invocation bound.
 
 Every work package receives unconditional independent per-WP verification before merge (checking WP-local
-correctness, security, data-loss, contract-break, hollow-test authenticity, and material efficiency). Final
-pipeline `review-code` is seams-only (cross-WP seams/contracts, merge/integration edits, and whole-feature
-cross-cutting invariants), while minimal `audit` acts as a read-only sibling semantic backstop backed by
-`sliceproof.py validate-final`, loading plugin references lazily and using delta-scoped re-audit on targeted
-repair rounds (full cold reconciliation on first freeze, plan amendments, or unbounded impact). Same-freeze
-`CLEAN` and `PASS` run before opt-in isolated lab execution (`testing`, running newly authored lab tests plus
-affected existing regressions) and optional end-of-`implement` PR creation carrying sanitized results from
-`.tasks/<feature>/reports/feature-verification.md`. Subagent follow-ups follow shared resume-vs-cold rules in
-[`references/model-preferences.md`](references/model-preferences.md): same-role follow-ups resume with fresh state
-bindings when supported (cold delta fallback otherwise), while author ↔ judge boundaries stay strictly cold.
-Mechanical-only artifact corrections can avoid a planner/reviewer relaunch, but never change Acceptance, commands,
-dependency meaning, approvals, or evidence.
+correctness, security, data-loss, contract-break, hollow-test authenticity, and material efficiency). Unified final
+pipeline `review-code` (`CLEAN`) runs on one frozen integrated commit in strict sequence: `sliceproof.py
+validate-final`, Step 1 `## Completeness & Evidence` (SPEC/Slice obligations, evidence authenticity, interface
+exactness, authored `## Live Verification` tests), then Step 2 seams-only integration review (cross-WP
+seams/contracts, merge/integration edits, and whole-feature cross-cutting invariants). Targeted repairs use delta
+Fix Verification (resuming the same reviewer with fresh state bindings when supported, or cold delta fallback;
+full cold reconciliation on first freeze, plan amendments, or unbounded impact). Unified `CLEAN` runs before opt-in
+isolated lab execution (`testing`, running newly authored lab tests plus affected existing regressions) and optional
+end-of-`implement` PR creation carrying sanitized results from `.tasks/<feature>/reports/feature-verification.md`.
+Subagent follow-ups follow shared resume-vs-cold rules in [`references/runtime/model-preferences.md`](references/runtime/model-preferences.md):
+same-role follow-ups resume with fresh state bindings when supported (cold delta fallback otherwise), while author ↔
+judge boundaries stay strictly cold. Mechanical-only artifact corrections can avoid a planner/reviewer relaunch, but
+never change Acceptance, commands, dependency meaning, approvals, or evidence.
 
 To evaluate ceremony, record available handoffs, interruptions, repeated checks, repair cycles, and unique
 confirmed findings in existing final reports. Timing is optional observed data—not a completion gate or a new
@@ -308,7 +307,7 @@ Useful standalone prompts:
 > Empirically test this API assumption within a bounded disposable probe
 > Review this PR: owner/repo#42
 > Review my code
-> Audit the auth-system feature
+> Review the auth-system feature delivery against its accepted plan
 > Spike and fix this regression
 > Establish this project's testing workflow for browser E2E
 > Add test coverage for this behavior using the approved testing workflow
@@ -332,7 +331,7 @@ Invoke it directly in Claude Code, replacing `<target>` with a feature, PR, rele
 ## Plugin Structure and Checks
 
 - `skills/`: entrypoints and action-specific worker contracts.
-- `references/`: shared policy owners; callers load them at the relevant action instead of copying their rules.
+- `references/`: shared policy owners organized into `intake/`, `artifacts/`, `quality/`, and `runtime/`; callers load them at the relevant action instead of copying their rules.
 - `assets/`: deterministic helpers and local regression tests.
 - `.claude-plugin/plugin.json`: plugin manifest.
 
@@ -367,7 +366,7 @@ skill-authoring audit checks budgets and reference links.
 | Slice-first planning | Existing Slices remain durable product/design authority while control-plane authority stays out of Slice text. |
 | Progressive disclosure | `SKILL.md` files route and guard; detailed contracts load only at action points. |
 | Package delegation | Work packages are large enough for useful sub-agent execution and small enough for focused result-file confirmation. |
-| Independent verification | Package reports, review-code readiness, and audit each protect a different gate. None replaces another. |
+| Independent verification | Package reports and unified pipeline `review-code` (`CLEAN`) each protect a distinct gate; neither replaces the other. |
 | Read-only dashboards | Status views show mechanical signals without mutating lifecycle state or claiming semantic completion. |
 | Explicit git authority | Feature pushes, target merges, cleanup, and release operations happen only under their named contracts. |
 

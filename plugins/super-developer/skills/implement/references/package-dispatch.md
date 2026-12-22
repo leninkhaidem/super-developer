@@ -2,7 +2,7 @@
 
 Load after plan validation and artifact inspection. Owns package selection, readiness, safe batching, and
 pointer-based package/repair/verifier dispatch. Worker contracts define worker behavior. Apply
-`plugins/super-developer/references/model-preferences.md` resume-vs-cold rules across all dispatches. Before
+`plugins/super-developer/references/runtime/model-preferences.md` resume-vs-cold rules across all dispatches. Before
 empirical or repair dispatch, consume the bounded-attempt contract included by `implement`.
 
 ## Context Boundary
@@ -67,11 +67,11 @@ continuation/focused review; prompt only for changed semantics/scope/visible beh
 package requires `SELF_REVIEW`, orchestrator checklist re-run, and the always-on lightweight per-WP verifier (never
 live/lab stacks).
 
-Follow `plugins/super-developer/references/model-preferences.md` (`POL-001.R1`–`R4`) for subagent lifecycle:
+Follow `plugins/super-developer/references/runtime/model-preferences.md` (`POL-001.R1`–`R4`) for subagent lifecycle:
 - Same-role follow-up on the same WP/findings (e.g., WP agent fixing its own failed check/review feedback): **resume**
   with fresh authoritative SHA/diff/output bindings (`POL-001.R1`), or spawn **cold** with a compact delta packet if
   resume is unsupported or context is bloated (`POL-001.R2`).
-- Author ↔ judge boundary (implementer/repair author → per-WP verifier/reviewer/auditor): **always cold** (`POL-001.R3`).
+- Author ↔ judge boundary (implementer/repair author → per-WP verifier/reviewer): **always cold** (`POL-001.R3`).
 - New WP or major scope/architecture shift: **always cold** (`POL-001.R4`).
 
 ## Dispatch Packet Kernel
@@ -107,11 +107,16 @@ Slice Authority Kernel:
 
 ## Package Agent Packet
 
-Include package-agent contract path, clean-code contract path, package/SPEC/registry/Slice paths, package ID,
-worktree/branch, report path, verification expectations, dependencies, Semgrep state, and mandatory `SELF_REVIEW`.
-Separate readiness/targeted commands from broad integration/final checks. Require the supplied runtime envelope, stop
-on a missing risky-execution bound or unsafe/timed-out stage. Normal evidence-backed edit/test cycles stay inside
-one implementation invocation; incomplete verification remains non-pass.
+Include package/SPEC/registry/Slice paths, package ID, worktree/branch, report path, verification expectations,
+dependencies, Semgrep state, and mandatory `SELF_REVIEW`. Separate readiness/targeted commands from broad
+integration/final checks. Require the supplied runtime envelope, stop on a missing risky-execution bound or
+unsafe/timed-out stage. Normal evidence-backed edit/test cycles stay inside one implementation invocation; incomplete
+verification remains non-pass. Pass resolved plugin reference paths in two tiers:
+
+- **Core refs (always passed):** `package-agent-contract.md`, `clean-code-rules.md`, `verification-standards.md`.
+- **Conditional refs (pass ONLY when active):** assigned Slices exist → `slice-authority.md`; assigned
+  result-file creation/update → `package-verification-contract.md`; Semgrep enabled → `semgrep.md`; triggered
+  readiness/probe or resumed retry round → `repair-and-amendments.md`.
 
 ```md
 You are implementing work package `<WP-ID>`.
@@ -131,22 +136,31 @@ fallback (`POL-001.R2`). Classify semantic impact from the diff, not descendants
 contracts, generated/config/migration, dynamic consumers, shared harnesses/oracles, global risk invariants, merge
 resolutions, and evidence invalidation. Include artifact paths, affected packages/Slices/results/checklists/seams,
 findings, failed observations, and screened commands. Cluster only shared cause, writable scope, and verification
-envelope. Use the bounded-work contract for progress, reassessment, applicable limits, and stops. Pass its exact path
-and current repair context. Recover missing context from authorized evidence before dispatch; if safe continuation or
-a binding limit's state cannot be established, stop. No quota or counter is required absent an applicable count limit.
-Required verification/review follows the limit's scope, including already-authorized checks in the current round.
+envelope. Use `repair-and-amendments.md` for progress, reassessment, applicable limits, and stops; recover missing
+context from authorized evidence before dispatch, and stop if safe continuation or a binding limit's state cannot be
+established. No quota or counter is required absent an applicable count limit; required verification/review follows
+the limit's scope, including already-authorized checks in the current round. Pass resolved reference paths in two
+tiers:
+
+- **Core refs (always passed):** `repair-agent-contract.md`, `repair-and-amendments.md`, `clean-code-rules.md`,
+  `verification-standards.md`.
+- **Conditional refs (pass ONLY when active):** assigned Slices exist → `slice-authority.md`; assigned
+  result-file repair → `package-verification-contract.md`; Semgrep enabled / Semgrep finding in cluster → `semgrep.md`.
 
 ## Package Verifier Packet
 
 Dispatch after orchestrator re-run for **every** package, always cold relative to the implementer (`POL-001.R3`).
-Require first reads of `plugins/super-developer/skills/implement/references/package-verification.md` and
-`plugins/super-developer/references/package-verification-report.md`. Include artifact/package/result/Slice paths,
-reviewed code/ref, `SELF_REVIEW`, orchestrator-observed output, SPEC Trust Context, and optional Semgrep bindings.
-The verifier owns full WP-local quality: checklist authenticity (no hollow mocks or self-wiring stand-ins),
-correctness, security, data-loss, contract-break, and material implementation efficiency (minor efficiency/style
-advisories stay non-blocking). Never run live/lab stacks per-WP. It returns PASS/FAIL plus blocking/advisory
-findings. The orchestrator records them in the same result report; the verifier creates no artifact and never
-replaces observed output.
+Include artifact/package/result/Slice paths, reviewed code/ref, `SELF_REVIEW`, orchestrator-observed output, SPEC
+Trust Context, and optional Semgrep bindings. The verifier owns full WP-local quality: checklist authenticity (no
+hollow mocks or self-wiring stand-ins), correctness, security, data-loss, contract-break, and material implementation
+efficiency (minor efficiency/style advisories stay non-blocking). Never run live/lab stacks per-WP. It returns
+PASS/FAIL plus blocking/advisory findings. The orchestrator records them in the same result report; the verifier
+creates no artifact and never replaces observed output. Pass resolved reference paths in two tiers:
+
+- **Core refs (always passed):** `package-verification.md`, `package-verification-contract.md`,
+  `verification-standards.md`, `routing-and-trust.md`, `clean-code-rules.md`.
+- **Conditional refs (pass ONLY when active):** repair re-verification or probe round → `repair-and-amendments.md`;
+  assigned Slices exist → `slice-authority.md`; Semgrep enabled → `semgrep.md`.
 
 ## Orchestrator Edit Boundary
 

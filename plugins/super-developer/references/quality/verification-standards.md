@@ -1,9 +1,9 @@
-# Verification Evidence Tiers and Test-Double Policy
+# Verification Standards: Evidence Tiers, Test Doubles, and Risk Probes
 
-Single authoritative contract for evidence classes, test-double provenance, tiered reporting, and pre-handoff
-curation across planning, testing, implementation, review, and audit. Stack- and language-agnostic; RFC 2119
-meanings apply. Governs tests introduced or extended by a change; `docs/testing/workflow.md` owns repo-specific
-suites, profiles, capture paths, and legacy suites.
+Single authoritative contract for verification evidence classes (`D0`–`D4`), test-double provenance, tiered
+reporting, pre-handoff curation, and known-risk probes across planning, testing, implementation, and review. Stack-
+and language-agnostic; RFC 2119 meanings apply. Governs tests introduced or extended by a change;
+`docs/testing/workflow.md` owns repo-specific suites, profiles, capture paths, and legacy suites.
 
 ## Evidence Classes (D0–D4)
 
@@ -48,10 +48,10 @@ Classify verification by what it exercises, never by raw test count:
 
 ## Tiered Reporting and Residual Risk
 
-- **Coarse unit (per AC or test suite/file):** Never report a flat `"N passed"` total across mixed tiers or inflate
+- **Coarse unit (per AC or test suite/file):** never report a flat `"N passed"` total across mixed tiers or inflate
   counts with parameterized cases. Format:
   `Evidence tiers (by AC/suite): D0 pass|not-available | D1 <n> | D2 <n> (synthetic) | D3 <n> (<k> spec-derived unverified) | D4 0`
-- **No silent green:** Record a sanitized `Residual risk:` line whenever (a) any `D3` double is
+- **No silent green:** record a sanitized `Residual risk:` line whenever (a) any `D3` double is
   `spec-derived (unverified)`, (b) `D2` synthetic input is sole proof of an external payload-shape claim, or
   (c) post-`CLEAN` live verification is `not run`/`skipped` (written post-`CLEAN` at `R6`, PR body, and Release
   Contract—never expected before live execution).
@@ -64,3 +64,42 @@ Classify verification by what it exercises, never by raw test count:
   coverage, pinning internal shape, or adding redundant scaffolding.
 - **Legacy code:** when pure-logic extraction is out of scope, prefer `D1` live/capture proof + `D0` static checks +
   focused review over new `D4` mocks, and record residual risk.
+
+## Known Risk Patterns (Probe Library)
+
+Probe library only; do not persist these prompts as registry fields or generic checklists:
+
+- **Optional boundary fields and defaults** — When payloads, requests, configs, commands, events, or serialized
+  records cross a boundary, verify permitted omission, applicable defaults, and whether omission differs from
+  explicit empty, null, or false values.
+- **Generated contract defaults** — When code consumes generated clients, schemas, types, CLIs, fixtures, or docs,
+  verify generated defaults and compatibility at that boundary instead of inferring from handwritten wrappers.
+- **Global, import, environment, and test pollution** — When tests or runtime code mutate caches, registries,
+  environment, globals, monkeypatches, or singletons, run ordering checks or explain why the trigger is irrelevant.
+- **Cache invalidation** — For memoized state, caches, registries, generated artifacts, or retained handles, verify
+  invalidation across write/update/delete/reset and relevant process, request, tenant, user, or config boundaries.
+- **Lifecycle/reaper partial outcomes** — For cleanup, retries, migrations, queues, finalizers, or background work,
+  verify partial outcomes, idempotent reruns, interruption, stale ownership, and observable skipped/failed items.
+- **Model/default precedence** — When several defaults or overrides apply, verify deterministic precedence among
+  user input, config, environment, generated/stored defaults, flags, model preferences, and hardcoded fallbacks.
+- **Pure boundary contract construction** — For payload, request, config, or command contracts, prefer small pure
+  builders and tests of the observable contract over scattered ad hoc construction.
+- **Harness discovery and readiness** — For a changed, shared, costly, or unproven harness, verify discovery,
+  environment/data preconditions, isolation, bounded completion, and teardown before broad execution.
+- **Fixture-contract fidelity** — When fixtures, boundary doubles, generated inputs, clients, schemas, or runtime
+  config cross a boundary, distinguish verbatim real captures (`D1`), synthetic inputs (`D2`), and provenance-tagged
+  boundary doubles (`D3`) above; verify authoritative constraints, omission/null/default semantics, consumer
+  compatibility, and resource/rate/concurrency budgets before treating them as executable evidence.
+- **Asynchronous settlement and process ownership** — For barriers, routes, deferred work, subprocesses, servers,
+  queues, or callbacks, verify every path settles or cancels, descendants terminate, progress is observable, and
+  cleanup survives timeout or interruption.
+- **Timeout and fail-fast amplification** — When an action can inherit an outer timeout or one failure can suppress
+  later evidence, verify action-level bounds, failure isolation, progress, and targeted execution before breadth.
+- **Result freshness** — When repairs, merge resolutions, or artifact edits touch result-cited files,
+  verification output, assigned Slice scope, package reports, or review readiness, restore freshness explicitly.
+
+**Use:** scan probes against package scope, assigned Slices, verification expectations, changed code/diff/tests, and
+runtime observations; skip probes in SPEC-excluded dimensions unless a requirement, frozen item, or Slice names
+them. Verifiers raise only applicable probes that reveal a real blocking finding (correctness, security, data-loss,
+contract-break) or a missed Acceptance Checklist obligation; everything else is an advisory note. Mention nearby
+high-signal non-applicable probes briefly; omit the rest.

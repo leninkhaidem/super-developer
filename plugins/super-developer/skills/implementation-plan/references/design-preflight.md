@@ -35,7 +35,7 @@ Sub-agent output is advisory. The main agent may accept, reject, combine, or ref
 
 ## Model Preferences
 
-Before spawning challengers, resolve `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/model-preferences.md`
+Before spawning challengers, resolve `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/runtime/model-preferences.md`
 for the `design-preflight` role:
 
 - resolve `models.design-preflight` → `models.default-model` → hardcoded `inherit`;
@@ -93,7 +93,7 @@ You are a read-only design challenger for Design Preflight.
 # Inputs
 - Preflight Brief: <brief text or path>
 - Relevant files/context: <bounded list>; Model preference: <resolved value; omit dispatch model parameter when inherit>
-- Shared clean-code contract: ${SUPER_DEVELOPER_PLUGIN_ROOT}/references/clean-code-rules.md
+- Shared clean-code contract: ${SUPER_DEVELOPER_PLUGIN_ROOT}/references/quality/clean-code-rules.md
 
 # Task
 Read and apply the complete shared clean-code contract before reviewing. For material design, challenge the

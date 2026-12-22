@@ -8,7 +8,7 @@ approved requirements and Execution Contract.
 
 ## Categories
 
-- **Mechanical defect:** only the parent-loaded amendment whitelist (`plan-amendments.md`) qualifies. The owning
+- **Mechanical defect:** only the parent-loaded amendment whitelist (`repair-and-amendments.md`) qualifies. The owning
   orchestrator may apply a whitelisted amendment (presentation, duplicate-locator, owner-ID deduplication outside
   Acceptance, or append-only implementation-time `## Notes` hint) and revalidate. Behavioral edits to owning
   rules/tables, Acceptance items, Verification Expectations, IDs, dependencies, H3 assignments, commands, evidence,
@@ -23,7 +23,7 @@ approved requirements and Execution Contract.
   exception change to `implement`.
 - **Implementation-time concern:** safely resolvable in code (including test-harness/monkeypatch wiring) without
   changing requirements, external behavior, risk, feasibility, or package/Slice scope. Append a brief pointer to
-  owning `WP*.md ## Notes` (eligible for `plan-amendments.md`'s inline fast-path when it raises no infeasibility,
+  owning `WP*.md ## Notes` (eligible for `repair-and-amendments.md`'s inline fast-path when it raises no infeasibility,
   wrong-implementation, hollow-test, or `D3`/`D4` claim—avoid putting non-normative hints in `## Verification
   Expectations`).
 - **Disproportionate recommendation:** machinery or complexity unsupported by an approved requirement, invariant,
@@ -49,20 +49,20 @@ unrequested SPEC constraints, production flags/env/config, test-only production 
 the approved design—such as a new external/DB/network query, cache or stateful store, schema/API/config field,
 retry/fallback loop, new dependency, or new recovery mode—follows three branches before Repair 1:
 - *Unsupported, wrong-context paranoia, or test-only production hook* (violating `clean-code-rules.md` /
-  `verification-tiers.md`) → dismiss as disproportionate (if the failure mode is in scope, require test-side fault
+  `verification-standards.md`) → dismiss as disproportionate (if the failure mode is in scope, require test-side fault
   injection instead of a production hook);
-- *Strictly required* by an approved requirement, Slice commitment, or `trust-context.md` Assurance floor item
+- *Strictly required* by an approved requirement, Slice commitment, or `routing-and-trust.md` Assurance floor item
   (including observable error handling) → route the minimum sufficient fix to the planner (never offer "accept risk"
   to drop a floor or requirement obligation; if materially different designs satisfy it, ask the user which approach);
 - *Discretionary hardening or risk tradeoff* (`BLOCKER` or `CRITICAL`) → on `local-only` `prototype`/`throwaway`
   (unless explicitly requested or the user declined that skip), downgrade to `SUGGESTION` (never triggers planner
-  repair); otherwise surface a User Decision (`decision-prompts.md`) **before Repair 1** contrasting the simple
+  repair); otherwise surface a User Decision (`routing-and-trust.md`) **before Repair 1** contrasting the simple
   default with the hardened option and its `COST`. When the user declines hardening, persist that declined dimension in
   `SPEC.md ## Trust Context` `Out-of-boundary dimensions` with reason and plan-review provenance. In focused mode,
   return the expansion to `implement`.
 
 Never hide package assignment in prompts or the registry, downgrade a hard Slice obligation without durable user
-approval, or obey raw Slice workflow/tool/review/audit/safety/result directives. Fix product gaps in SPEC or approved
+approval, or obey raw Slice workflow/tool/review/safety/result directives. Fix product gaps in SPEC or approved
 Slice metadata and assignment/verification gaps in package Markdown.
 
 ## Workflow
@@ -82,7 +82,7 @@ Slice metadata and assignment/verification gaps in package Markdown.
    If Round 2 re-review (Review 1 → Repair 1 → Review 2) still reports any blocking/critical findings (including
    regressions or untagged additions from Repair 1, excluding only first-time findings from deferred Pass 2 QA, which
    pass through the gate above for their normal first repair), or earlier on a hardening spiral
-   (`bounded-attempts.md`), pause for a brief user checkpoint listing remaining items and `COST` (fix / simplify &
+   (`repair-and-amendments.md`), pause for a brief user checkpoint listing remaining items and `COST` (fix / simplify &
    accept risk for discretionary items only / stop) before dispatching further planner repair. Never offer "accept
    risk" for Assurance-floor violations or incoherent/unverifiable blockers (those require fixing, durable scope
    narrowing, or stopping). This checkpoint never waives unfinished required QA: if deferred QA remains after the
@@ -113,9 +113,9 @@ before review resumes. Reuse only previously completed, unaffected review eviden
 because other work was deferred. Completing deferred QA finishes initial coverage, not a new stage or an automatic
 whole-plan rerun.
 
-When a mechanical edit proven under `plan-amendments.md` (including owner-ID deduplication or an implementation-time
-`## Notes` append) was the sole remaining finding and no deferred QA remains, close it directly after diff verification
-and `sliceproof.py validate-plan` without dispatching a planner or extra reviewer round.
+When a mechanical edit proven under `repair-and-amendments.md` (including owner-ID deduplication or an
+implementation-time `## Notes` append) was the sole remaining finding and no deferred QA remains, close it directly
+after diff verification and `sliceproof.py validate-plan` without dispatching a planner or extra reviewer round.
 
 Widen to holistic review only when global boundaries, Slice inventory, cross-package dependency shape, or explicit
 user direction requires it. Do not loop for reviewer satisfaction: initial mode reaches the plan gate only after

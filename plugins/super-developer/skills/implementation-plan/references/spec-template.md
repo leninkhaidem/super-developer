@@ -42,7 +42,7 @@ rules, cite the Slice H3 ID without restating.
 ## Acceptance
 Local/hermetic feature-level checks (fast, plus integrated hermetic regression checks when modifying shared/prior
 behavior beyond a single WP, and batched broad/full-suite local checks run once when applicable) proving the
-integrated feature works without unintended regression before `review-code CLEAN + minimal audit PASS` (recorded in
+integrated feature works without unintended regression before unified pipeline `review-code` `CLEAN` (recorded in
 `.tasks/<feature>/reports/feature-verification.md`).
 Select distinct integrated outcomes—batching local broad/full-suite checks once here per `work-packages.md` rather
 than placing them in any WP—without mechanically copying package items or individual test cases. Reuse a package
@@ -93,7 +93,7 @@ User-approved exclusions, deferred items, or boundaries. Include approval proven
   applicable) unless it carries an explicit human-approved `manual (approved)` exception; never leave a feature-level
   outcome unverifiable and silent.
 - `## Live Verification` is optional (omit or write `n/a` when local/hermetic checks suffice). When applicable, reference logical profile keys per `docs/testing/workflow.md` (never hardcoded URLs, hosts, ports, or credentials) and include affected existing regression suites/tags whenever touching prior implementations.
-- `## Trust Context` is required and follows `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/trust-context.md` for
+- `## Trust Context` is required and follows `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/intake/routing-and-trust.md` for
   exclusion effect, the Assurance floor, capture (ask once, never infer), the strictest default, and
   lowering/raising.
 - Ask before writing if a requirement, constraint, success condition, Slice deferral, or exclusion is needed but ambiguous.

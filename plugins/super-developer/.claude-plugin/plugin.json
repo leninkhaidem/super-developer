@@ -1,7 +1,7 @@
 {
   "name": "super-developer",
   "version": "2.14.0",
-  "description": "A cohesive development workflow engine \u2014 from ideation through evidence-first planning, implementation, auditing, code review, documentation, and gated release publishing. Orchestrates parallel sub-agents with git worktree isolation.",
+  "description": "A cohesive development workflow engine \u2014 from ideation through evidence-first planning, implementation, unified code review and delivery completeness gating, documentation, and gated release publishing. Orchestrates parallel sub-agents with git worktree isolation.",
   "author": {
     "name": "lenin khaidem",
     "email": "leninkhaidem@gmail.com"

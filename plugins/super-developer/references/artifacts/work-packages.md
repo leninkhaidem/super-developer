@@ -2,7 +2,7 @@
 
 ## Boundary
 
-This reference owns package semantics: sizing, dependency, assignment, parallelism, primary paths, and verification expectations. Artifact shapes live in `slice-first-artifacts.md`; completion/freshness gates live in `package-lifecycle.md`; command safety lives in `tool-usage.md`.
+This reference owns package semantics: sizing, dependency, assignment, parallelism, primary paths, and verification expectations. Artifact shapes live in `artifact-model.md`; completion/freshness gates live in `package-verification-contract.md`; command safety lives in `tool-usage.md`.
 
 ## Core Principle
 
@@ -18,7 +18,7 @@ are not packages unless they create substantial reusable verification or test in
 - **`SPEC.md`:** accepted requirements, constraints, non-goals, and verification summary.
 - **Registry:** package list, paths, status signals, and dependency IDs only.
 - **Package Markdown:** authoritative package assignment.
-- **Package result report:** one result file whose shape is owned by `package-verification-report.md`.
+- **Package result report:** one result file whose shape is owned by `package-verification-contract.md`.
 
 Registry status and helper results are signals, not proof.
 
@@ -91,7 +91,7 @@ The cost of serialization is latency; the cost of unsafe parallelism is merge co
 
 Package Markdown `## Verification Expectations` lists the package's confirmation expectations — the
 known commands, static inspections, scenarios, edge/failure cases, trust-boundary checks,
-evidence-tier/double constraints (`${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`),
+evidence-tier/double constraints (`verification-standards.md`),
 generated-contract checks, interface/risk seeds, or manual observations — that become
 `## Acceptance Checklist` items.
 
@@ -143,8 +143,8 @@ floor items always stay in scope):
   Shared State, Blocking Hold, or Amplifying Failure per the shared quality contract's Material efficiency definition
   within WP-local code (minor efficiency/style cleanups remain advisory).
 
-Cross-WP seams, merge resolutions, and whole-feature cross-cutting invariants stay with seams-only final
-`review-code`; whole-feature obligation completeness stays with minimal `audit`.
+Whole-feature obligation completeness (Step 1) plus cross-WP seams, merge resolutions, and whole-feature
+cross-cutting invariants (Step 2) stay with unified pipeline `review-code`.
 
 ## Runtime and Repair Adjustment
 

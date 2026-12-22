@@ -45,7 +45,6 @@ models:
   package-verifier: adaptive
   review-plan: adaptive
   review-code: inherit
-  audit: adaptive
   skeptic-agent: adaptive
 
 semgrep:
@@ -69,8 +68,7 @@ Model preferences live under `models:`:
 - `implement` — package implementation and repair agents.
 - `package-verifier` — the independent per-WP verifier.
 - `review-plan` — plan-review standard reviewers, including the Security/Failure-Mode reviewer.
-- `review-code` — code and specialist reviewers.
-- `audit` — the cold read-only auditor.
+- `review-code` — code, delivery-completeness, and specialist reviewers.
 - `skeptic-agent` — adversarial reviewers across skills.
 
 ## Values
@@ -87,7 +85,6 @@ Adaptive defaults:
 - `package-verifier`: stronger model, because this role exists only for defects an executable check cannot show.
 - `review-plan`: standard model.
 - `review-code`: standard model.
-- `audit`: stronger model.
 - `skeptic-agent`: strongest available model.
 
 ## Resolution
@@ -98,24 +95,24 @@ Adaptive defaults:
 3. Interpret value: `inherit` omits model, `adaptive` applies role behavior, any other value is
    passed directly.
 
-For Semgrep key meanings, local policy files, and cache/network boundaries, load `semgrep.md` only
-at the Semgrep action point.
+For Semgrep key meanings, local policy files, and cache/network boundaries, the parent loads
+`semgrep.md` only at the Semgrep action point.
 
 ## Subagent Reuse (Resume) vs. Cold Subagent
 
 Apply these lifecycle ground rules across all orchestrator skills (`implement`, `review-code`,
-`audit`, `implementation-plan`, `diagnose-and-fix`). Resume is an optimization when supported by
+`implementation-plan`, `diagnose-and-fix`). Resume is an optimization when supported by
 the harness; cold dispatch with a compact delta packet is always a valid lossless fallback.
 
 | ID | Situation | Rule | Examples |
 |---|---|---|---|
-| `POL-001.R1` | Same role following up on same scope/findings and harness supports resume | **Resume** existing subagent with a **fresh authoritative state binding/packet** (new SHA, fix diff, fresh verification output) | Reviewer running Fix Verification on its own findings; WP agent fixing its own failed check/review feedback; planner addressing `review-plan` comments; delta re-audit after a narrow fix |
+| `POL-001.R1` | Same role following up on same scope/findings and harness supports resume | **Resume** existing subagent with a **fresh authoritative state binding/packet** (new SHA, fix diff, fresh verification output) | Reviewer running delta Fix Verification on its own findings (including post-`CLEAN` lab-bug repairs); WP agent fixing its own failed check/review feedback; planner addressing `review-plan` comments |
 | `POL-001.R2` | Same role follow-up, but harness cannot resume or prior context is bloated/polluted | Spawn **cold** subagent with a compact delta packet | Harness without session resume; long or degraded thread |
-| `POL-001.R3` | Crossing an author ↔ judge independence boundary | **Always cold** | Implementer → Verifier/Reviewer; Planner → Plan Reviewer; Implementer/Reviewer → Auditor; Reviewer → Skeptic |
+| `POL-001.R3` | Crossing an author ↔ judge independence boundary | **Always cold** | Implementer → Verifier/Reviewer; Planner → Plan Reviewer; Reviewer → Skeptic |
 | `POL-001.R4` | New unit of work or major scope/architecture shift | **Always cold** | Next WP; post-amendment or large rewrite outside original review scope |
 
 Invariants:
 - `POL-001.INV-1`: A resumed subagent **never** relies on stale memory for repo state; the parent
   always supplies fresh bound SHAs, fix diffs, and verification output in the resume prompt.
-- `POL-001.INV-2`: An author never reviews, verifies, or audits its own work.
+- `POL-001.INV-2`: An author never reviews or verifies its own work.
 - Never hard-require harness resume without a cold delta-packet fallback.
