@@ -6,6 +6,32 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.15.0] - 2026-12-22
+
+### Added
+- Added mechanical validation in `sliceproof.py` (`validate-package-complete` and `validate-final`) requiring a
+  non-placeholder `## Reviewed state` section containing a real commit SHA (7–40 or 64 hex characters, including
+  `/commit/<sha>` URLs while rejecting skeleton placeholders and 8-digit calendar dates).
+
+### Changed
+- Unified final delivery-completeness and `feature-verification.md` evidence-authenticity checks into pipeline-mode
+  `review-code` as Step 1 (`## Completeness & Evidence`) ahead of Step 2 seams and cross-cutting review (running Step 1
+  once independently when large diffs are batched, and re-checking touched completeness obligations during Fix
+  Verification). Standalone plan-delivery verification requests now route to `review-code` pipeline mode.
+- Simplified `implement` Execution Approval into an applicable-only summary that auto-selects `local-only` when no
+  `origin` remote is configured, hides inapplicable lab/sidecar/target/hotfix menus behind an explicit `Not authorized`
+  catch-all, and splits the 9-section machine contract into 4 upfront Core Runtime fields plus on-demand envelopes
+  loaded only when triggered and persisted across resume (keeping Plan, Execution, and Publication gates separate).
+- Consolidated and reorganized shared references from 19 flat files into 13 cohesive files across 4 role folders
+  (`references/intake/`, `references/artifacts/`, `references/quality/`, and `references/runtime/`), merged
+  `validation-checklist.md` into `planner-agent-contract.md`, and structured orchestrator dispatches into explicit Core
+  vs. Conditional Trigger-Only reference tiers for progressive disclosure.
+
+### Removed
+- Removed the standalone `audit` skill (`skills/audit/`) and dual `CLEAN + PASS` sibling-gate choreography across
+  skills, references, and docs (plugin skill count updated from 17 to 16; `models.audit` removed from local preference
+  defaults).
+
 ## [v2.14.1] - 2026-12-21
 
 ### Changed
