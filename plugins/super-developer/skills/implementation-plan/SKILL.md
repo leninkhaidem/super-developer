@@ -2,7 +2,7 @@
 name: implementation-plan
 description: >
   Creates or repairs approved planned-feature artifacts. Use for explicit plans, package shaping, or
-  same-requirement planning continuation. Do not use for direct low-risk execution, code review, audit, or status.
+  same-requirement planning continuation. Do not use for direct low-risk execution, code/delivery review, or status.
 ---
 
 # Implementation Plan
@@ -20,14 +20,15 @@ accepted empirical reports or explicit `none`.
 
 - Plan only from approved requirements, safe Conceptualize/diagnosis material, verified repository/official
   evidence, and accepted `empirical-spike` reports. Preserve planned-hotfix context without inventing a feature ref.
-- Prefer static evidence. Before any empirical or repair attempt, load `../../references/bounded-attempts.md` and
-  preserve its stable identity/history. A spike supplies evidence only: it cannot choose workflow, write plan
-  artifacts, approve semantics/risk, or invoke planning. This orchestrator validates each result and resumes itself.
+- Prefer static evidence. Before any empirical or repair attempt, load
+  `../../references/runtime/repair-and-amendments.md` and preserve its stable identity/history. A spike supplies
+  evidence only: it cannot choose workflow, write plan artifacts, approve semantics/risk, or invoke planning. This
+  orchestrator validates each result and resumes itself.
 - Delegate substantive artifact writing to a planner using `references/planner-agent-contract.md` and
-  `../../references/model-preferences.md` (cold on initial draft or new/broadened scope; same-role follow-up on
+  `../../references/runtime/model-preferences.md` (cold on initial draft or new/broadened scope; same-role follow-up on
   `review-plan` comments may resume with fresh state/review findings when the harness supports it, with cold
   delta-packet fallback otherwise; planner ↔ plan-reviewer always stays cold). Only a proven mechanical edit under
-  `../../references/plan-amendments.md` may be applied inline.
+  `../../references/runtime/repair-and-amendments.md` may be applied inline.
 - Initial mode retains planning, overwrite, risk, and user-decision gates. Continuation autonomously repairs only
   within supplied requirements and contract; return changes to semantics, scope, visible behavior, risk, or manual
   exceptions to `implement`.
@@ -52,13 +53,13 @@ accepted empirical reports or explicit `none`.
 
 ## Do
 
-1. For initial mode, load `../../references/change-routing.md` before creating artifacts. Honor explicit plan
+1. For initial mode, load `../../references/intake/routing-and-trust.md` before creating artifacts. Honor explicit plan
    requests; route accepted narrow low-risk work to its task workflow. Once planning is selected, load
-   `../../references/artifact-store.md` and resolve mode, roots/ref, slug, source, and safe paths. When initial mode
-   starts from a GitHub Issue URL or `#N`, load `../../references/handoff-protocol.md` to run all untrusted issue
-   intake validation (`conceptualized` stage, including closed/mismatch/SHA/entry-point checks) and attach the
-   sidecar through `worktree`, preserving that slug and issue `#N` in session context. Otherwise choose direct
-   approved requirements or one Conceptualize input; ask once only if initial workspace selection is ambiguous.
+   `../../references/artifacts/artifact-model.md` and resolve mode, roots/ref, slug, source, and safe paths. When
+   initial mode starts from a GitHub Issue URL or `#N`, load `../../references/intake/handoff-protocol.md` to run all
+   untrusted issue intake validation (`conceptualized` stage, including closed/mismatch/SHA/entry-point checks) and
+   attach the sidecar through `worktree`, preserving that slug and issue `#N` in session context. Otherwise choose
+   direct approved requirements or one Conceptualize input; ask once only if initial workspace selection is ambiguous.
    Continuation uses only its caller packet and returns conflicts without prompting. Create a missing direct-plan
    sidecar through `worktree`; publish only under separate authorization.
 2. Before delegation, resolve unsafe paths, overwrite authority, open requirements/risk decisions, and empirical
@@ -66,11 +67,11 @@ accepted empirical reports or explicit `none`.
    current workflow, a routine-safe bounded local fallback, or exact task-local authorization. If none is sufficient,
    initial mode may invoke `testing`; continuation returns the gap to `implement` for contract-owned repair or a
    protected stop. Continuation same-root repair needs no repeated overwrite prompt but cannot exceed its contract.
-   Initial mode applies the `../../references/trust-context.md` ask-once gate in plain English (reusing values already
-   captured in Conceptualize unless scope changed; asking who/where it runs for and how long-lived it is when absent,
-   and proactively proposing surface-matched review skips for `prototype`/`throwaway` filtered against existing
-   requirements/Slices—recording `None.` only if explicitly declined—never exposing raw internal jargon in user-facing
-   prompts, and mapping answers silently into canonical `SPEC.md ## Trust Context` fields).
+   Initial mode applies the `../../references/intake/routing-and-trust.md` ask-once gate in plain English (reusing
+   values already captured in Conceptualize unless scope changed; asking who/where it runs for and how long-lived it
+   is when absent, and proactively proposing surface-matched review skips for `prototype`/`throwaway` filtered against
+   existing requirements/Slices—recording `None.` only if explicitly declined—never exposing raw internal jargon in
+   user-facing prompts, and mapping answers silently into canonical `SPEC.md ## Trust Context` fields).
    In initial mode only (never continuation), decide Design Preflight before drafting:
    - auto-run for unresolved consequential high-level tradeoffs (trust/data ownership, competing architecture/state
      models, migration/rollback, or material behavior/safety tradeoffs);
@@ -82,35 +83,40 @@ accepted empirical reports or explicit `none`.
      Context if asking both);
    - skip quietly for narrow settled work (skipping never waives `review-plan`, security review, empirical evidence,
      or user decisions).
-   When run, load `references/design-preflight.md` and `../../references/model-preferences.md`, dispatch the single
-   cold read-only challenger against the codebase, and resolve all surfaced decisions, gaps, and blockers before
+   When run, load `references/design-preflight.md` and `../../references/runtime/model-preferences.md`, dispatch the
+   single cold read-only challenger against the codebase, and resolve all surfaced decisions, gaps, and blockers before
    drafting.
 3. Inventory a bounded set of material empirical questions unresolved by repository/official evidence. Apply the
-   loaded bounded-attempt contract and preserve supplied history. Invoke `empirical-spike` with one question,
+   loaded `repair-and-amendments.md` contract and preserve supplied history. Invoke `empirical-spike` with one question,
    blocked decision, support/reject outcomes, safe paths, authority, and report contract. Accept `resolved-static`,
    `supported`, or `rejected` only after checking identity, provenance, method, authority, bounds, limitations, and
    cleanup; evidence never supplies product authority. Initial mode keeps semantic gates; continuation returns only
    contract-protected expansion to `implement`.
 4. Resolve Semgrep state. Continuation requires the supplied state. Initial mode loads
-   `../../references/model-preferences.md` (if not already loaded) and, only when applicable,
-   `../../references/semgrep.md`; name setup effects and continue disabled if declined. Never run a broad/raw
+   `../../references/runtime/model-preferences.md` (if not already loaded) and, only when applicable,
+   `../../references/quality/semgrep.md`; name setup effects and continue disabled if declined. Never run a broad/raw
    authoring scan.
-5. Dispatch a planner per `../../references/model-preferences.md` (cold on initial draft or broadened scope;
-   same-role follow-up on `review-plan` comments may resume with fresh state/findings when supported, else cold
-   delta packet) with a labeled packet: mode; roots/ref/slug and migration data; delivery context;
-   approved source; overwrite/continuation authority; distilled Design Preflight outcomes (with provenance when
-   reused) or explicit `not applicable` (never pass `references/design-preflight.md`); stage/defect, attempt history,
-   and reports or `none`; testing provenance; and Semgrep state. For any repair include stable identity,
-   evidence/history, an evidence-backed next strategy, and applicable limit state only when a limit exists; no
-   default quota or counter is required.
-   Supply direct paths for the planner contract, artifact store, applicable Conceptualize/Slice contracts, SPEC
-   template, `../../references/clean-code-rules.md`, `../../references/verification-tiers.md`,
-   `../../references/bounded-attempts.md` for empirical/repair history, work-package contract, canonical artifact
-   model, artifact authoring, validation, tool usage, and optional Semgrep
-   policy. Include current artifacts and integration state for continuation. Every new continuation package also
-   receives `BASE_KIND`, exact `BASE_REF`, candidate
-   `REVIEWED_BASE_SHA`, and prerequisite refs/SHAs. Include stop conditions and required output; pass Conceptualize
-   paths only when applicable.
+5. Dispatch a planner per `Always` and `../../references/runtime/model-preferences.md` with a labeled packet: mode;
+   roots/ref/slug and migration data; delivery context; approved source; overwrite/continuation authority; distilled
+   Design Preflight outcomes (with provenance when reused) or explicit `not applicable` (never pass
+   `references/design-preflight.md`); stage/defect, attempt history, and reports or `none`; testing provenance;
+   Semgrep state; stop conditions; and required output. For any repair include stable identity, evidence/history, an
+   evidence-backed next strategy, and applicable limit state only when a limit exists (no default quota/counter). For
+   continuation include current artifacts, integration state, and for each new package `BASE_KIND`, exact `BASE_REF`,
+   candidate `REVIEWED_BASE_SHA`, and prerequisite refs/SHAs. Pass direct contract paths in two explicit tiers
+   (Conceptualize paths only when applicable):
+   - **Minimal Planner Core (7 files, always passed):**
+     - *Workflow & validation:* `references/planner-agent-contract.md`
+     - *Artifact shapes & authoring:* `references/spec-template.md`, `references/artifact-authoring.md`,
+       `../../references/artifacts/artifact-model.md`, `../../references/artifacts/work-packages.md`
+     - *Quality & testing rules:* `../../references/quality/clean-code-rules.md`,
+       `../../references/quality/verification-standards.md`
+   - **Conditional Trigger-Only (pass ONLY when that branch is active):**
+     - Durable Conceptualize / Slices exist → `references/conceptualize-inputs.md`,
+       `../../references/artifacts/slice-authority.md`
+     - Repair round, continuation, or empirical spike history → `../../references/runtime/repair-and-amendments.md`
+     - Non-standard command/helper safety question → `../../references/runtime/tool-usage.md`
+     - Semgrep enabled → `../../references/quality/semgrep.md`
 6. For `BLOCKED: empirical_evidence_needed`, verify no artifact was written and reconcile its single falsifiable
    question with retained history. Resolve it through step 3, then redispatch the original packet plus reports.
    Stop on malformed/bundled, unchanged, exhausted, unbounded, or continually emerging questions.
@@ -118,31 +124,26 @@ accepted empirical reports or explicit `none`.
    `python3 "${SUPER_DEVELOPER_PLUGIN_ROOT}/assets/sliceproof.py" validate-plan --artifact-root <artifact-root>
    --code-root <code-root> .tasks/<feature>/tasks.json` and inspect both `errors` and non-blocking `advisories`
    (assign any missing material Slice H3 or record approved deferrals in `SPEC.md` `## Out of Scope`). Route semantic
-   repair through the planner per `../../references/model-preferences.md` (resumed with fresh state/findings when
-   supported, else cold). Before an exact mechanical edit, load and apply `../../references/plan-amendments.md`.
-8. Report roots/ref/slug, delivery context, Design Preflight status (initial mode: ran, reused, or skipped and why),
-   artifact paths, packages/dependencies and closure rationale, empirical report status/provenance or static
-   resolution, testing authority, Slice inventory, deferrals, assumptions, validation, and next gate.
+   repair through the planner per `Always`. Before an exact mechanical edit, load and apply
+   `../../references/runtime/repair-and-amendments.md`.
+8. Report all `Output` fields, including delivery context, Design Preflight status (initial mode: ran, reused, or
+   skipped and why), closure rationale, empirical provenance or static resolution, and testing authority.
 
 ## Load if needed
 
-- Initial planning intake from a GitHub Issue URL/#N → `../../references/handoff-protocol.md`
-- Conceptualize input applies → `references/conceptualize-inputs.md` and
-  `../../references/conceptualize-slice-authority.md`
+- Initial planning intake from a GitHub Issue URL/#N → `../../references/intake/handoff-protocol.md`
 - Design Preflight triggered (unresolved high-level tradeoffs or user opt-in on multi-system, multi-seam, or
-  Slice-backed scope) → `references/design-preflight.md` and `../../references/model-preferences.md`
-- Package shaping → `../../references/work-packages.md`
-- SPEC drafting → `references/spec-template.md`
-- Deliverable design and Acceptance shaping → `references/artifact-authoring.md`
-- Registry/package/result declarations → `../../references/slice-first-artifacts.md`
-- Before writes and completion claims → `references/validation-checklist.md`
-- Helper syntax or command safety is unclear → `../../references/tool-usage.md`
-- Semgrep preference, setup, or evidence applies → `../../references/semgrep.md`
+  Slice-backed scope) → `references/design-preflight.md` and `../../references/runtime/model-preferences.md`
+- Exact mechanical inline amendment (orchestrator-only) → `../../references/runtime/repair-and-amendments.md`
+- Helper syntax or command safety is unclear → `../../references/runtime/tool-usage.md`
+- Semgrep preference, setup, or evidence applies → `../../references/quality/semgrep.md`
+- Planner Core & Conditional refs (Step 5) load into orchestrator context only to diagnose ambiguous output or
+  maintain contracts.
 
 ## Stop if
 
 - Any root/ref/slug/path or required contract label is missing, unsafe, contradictory, or outside authority.
-- Any `../../references/handoff-protocol.md` intake stop triggers (validation, stage, closed/mismatch,
+- Any `../../references/intake/handoff-protocol.md` intake stop triggers (validation, stage, closed/mismatch,
   SHA/remote advance, or dirty/diverged local sidecar).
 - Initial mode would overwrite existing plan state without approval, or a slug changes without approved migration.
 - Initial mode needs a requirement, Slice, boundary, deferral, risk, or manual decision; continuation would exceed

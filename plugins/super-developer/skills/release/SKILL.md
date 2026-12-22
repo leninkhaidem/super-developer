@@ -3,7 +3,7 @@ name: release
 description: >
   Prepares or publishes completed work with version bumps, tags, release notes, and cleanup. Use when
   asked to prepare, publish, version, tag, ship, or finish a release. Do not use for development,
-  code review, audit, or unrelated cleanup.
+  code review, final delivery review, or unrelated cleanup.
 ---
 
 # Release
@@ -25,7 +25,7 @@ with exact state, side effects, artifact-sidecar handling, and cleanup candidate
   local feature branch, remote feature branch, and artifact sidecar worktree/ref after final
   base/target push sync.
 - Keep cleanup candidates only for a hard blocker (dirty worktree, failed ancestry/inclusion,
-  active review/audit/package need, missing final sidecar checkpoint, checked-out branch without
+  active review/package need, missing final sidecar checkpoint, checked-out branch without
   removable worktree, unverifiable remote state) or explicit user keep request.
 - The approved contract covers only listed file edits, feature merge, commits, pushes, tag/GitHub release actions, and cleanup candidates.
 - `prepare-only` is feature integration: merge to the base branch, update `CHANGELOG.md` under `Unreleased`,

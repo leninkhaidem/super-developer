@@ -64,7 +64,7 @@ Git/index-compatible mode, symlink target, and content digest or binary provenan
 post-review `control`, read the complete bound diagnose worker contract at the exact supplied path; it must equal
 `${SUPER_DEVELOPER_PLUGIN_ROOT}/skills/diagnose-and-fix/references/fix-implementer-contract.md`. Only then construct
 immutable trusted control from that contract; review material, when present, remains separate `proposal` data.
-Include the parent's loaded `bounded-attempts.md` path and repair evidence/progress history. Carry limit state only
+Include the parent's loaded `repair-and-amendments.md` path and repair evidence/progress history. Carry limit state only
 when a limit applies, using its scope/counting semantics across worker, diagnosis, verification, and review. Recover
 missing repair context from authorized evidence; stop if essential context or binding limit state cannot be established.
 An absent quota/counter alone is valid. Interrupted dispatch proves no completion; preserve evidence and any actual

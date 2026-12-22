@@ -42,7 +42,8 @@ Testing delegation packet
 - Authority source: <docs/testing/workflow.md + companions, or exact one-off approval text>
 - Executor contract: <resolved path to this references/delegation-packets.md>
 - Required first step: read this packet, the executor contract, authority source, and (for test authoring or result
-  reporting) `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md` before action; cite them in the report.
+  reporting) `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/quality/verification-standards.md` before action; cite them in
+  the report.
 - Approved plan path/version: <path+version, or authority-approved no-plan reason>
 - Selected execution choice(s): <focused check/feature confidence/browser review/broad regression/do not run yet/etc.>
 - Allowed scope: <test files/fixtures/helpers/docs/commands/evidence surfaces>

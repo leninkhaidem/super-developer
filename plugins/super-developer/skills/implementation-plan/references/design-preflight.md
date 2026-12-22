@@ -25,7 +25,7 @@ You are a single cold, read-only Design Challenger for high-level Design Preflig
 - Code root: <explicit safe code root>
 - Artifact root: <explicit safe artifact root, or "n/a — chat-only">
 - Authoritative inputs: <direct paths to Index/Slices inside Artifact root, or "chat-only — complete below">
-- Shared clean-code contract: ${SUPER_DEVELOPER_PLUGIN_ROOT}/references/clean-code-rules.md
+- Shared clean-code contract: ${SUPER_DEVELOPER_PLUGIN_ROOT}/references/quality/clean-code-rules.md
 - Codebase starting points: <bounded list of verified paths inside Code root, or "none yet — inspect Code root">
 
 # Design Context

@@ -7,7 +7,8 @@ style guide or lint substitute. RFC 2119 meanings apply to MUST, MUST NOT, SHOUL
 ## Scope and Calibration
 
 - Implementation and repair agents MUST follow this contract for changed code and behavior.
-- Review and audit agents MUST apply its evidence and their own phase severity rules; preferences are not findings.
+- Review and verification agents MUST apply its evidence and their own phase severity rules; preferences are not
+  findings.
 - Conceptualize and planning agents MUST use it to right-size design and expose only material risk and verification.
 
 A change is material when it affects behavior, contracts, data, errors, shared code, prompts/workflow, generated
@@ -105,7 +106,7 @@ process, serialization, lock, render/DOM), and how often. Apply the same evidenc
 
 **Material efficiency** means one of these on an unbounded or production-scale input or hot path, or a measured
 regression; cold-path constant factors stay advisory. An approved performance/scalability exclusion
-(`trust-context.md`) waives load targets, scaling infrastructure, and blocking severity, not the equally simple
+(`routing-and-trust.md`) waives load targets, scaling infrastructure, and blocking severity, not the equally simple
 efficient shape or Assurance floor. Performance claims need a measurement or count check, not intuition.
 
 ## Required Outcomes and Operational Gates
@@ -120,7 +121,7 @@ Every added state, flag, abstraction, dependency, configuration, branch, retry, 
 to a current requirement or evidenced risk; for `throwaway`/`prototype` Lifespan, Seams, Adapters, extension points,
 and configurability need current requirements or evidenced near-term change, never speculative future change.
 Simplicity MUST NOT remove correctness, boundary validation, safety, failure handling, secret hygiene, other Assurance
-floor items (`trust-context.md`), or required verification.
+floor items (`routing-and-trust.md`), or required verification.
 
 1. **Discover/Design:** inspect requirements, conventions, outcomes, callers, boundaries, likely change paths, and
    risks; state owner, caller contract, failure strategy, dependency direction, Locality, cost model, and verification
@@ -130,10 +131,10 @@ floor items (`trust-context.md`), or required verification.
 3. **Verify:** exercise real behavior where practical, including material failure, invalid/default input, contracts,
    and data/security/privacy/concurrency/lifecycle/network/subprocess/performance/resource risks in scope per the
    approved Trust Context or direct-task contract (absent: strictest; excluded dimensions only when a requirement
-   names them). Apply `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md` (`D0`–`D4` tiers, double
+   names them). Apply `verification-standards.md` (`D0`–`D4` tiers, double
    provenance, residual risk, no new/extended `D4` internal-seam mocks); doubles MUST NOT hide an unverified
    external, library, runtime, or API contract.
-4. **Review/audit:** establish correctness and truthful evidence before polish. Every serious finding identifies an
+4. **Review:** establish correctness and truthful evidence before polish. Every serious finding identifies an
    affected caller, future change, verification claim, or material risk.
 
 ## Phase Consequences and Severity
@@ -142,7 +143,8 @@ Planning persists material implications in existing scope, package, Seam, risk, 
 roles MUST fix material in-scope risk before handoff or use their existing blocker/scope route. Review-code retains
 its own two-tier BLOCKING/ADVISORY authority: maintainability-only observations stay advisory unless independent
 evidence establishes correctness, security, privacy, safety, data, or stated-contract failure. Package verification
-and final audit retain frozen checklist/SPEC Acceptance authority and gain no smell checklist or automatic gate.
+and unified pipeline `review-code` retain frozen checklist/SPEC Acceptance authority and gain no smell checklist or
+automatic gate.
 
 Shared classifications use the strongest evidence: **BLOCKER** for correctness/safety/security/privacy/data/caller-
 contract/trust/migration/required-verification failure; **CODE-QUALITY** for concrete maintainability risk with

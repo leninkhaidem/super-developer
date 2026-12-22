@@ -3,7 +3,7 @@ name: perspectives
 description: >
   Compares approaches through independent perspectives and adversarial synthesis. Use for architecture
   decisions, exploring options, or multiple angles on a complex problem. Do not use for routine edits,
-  implementation, or final code audit.
+  implementation, or final code/delivery review.
 ---
 
 # Perspectives: Divergent Problem-Solving
@@ -141,7 +141,8 @@ All findings remain in the conversation context for downstream skills to consume
 
 ## Pipeline Continuation
 
-If this stage failed or requires a user decision, STOP. Otherwise load `../../references/change-routing.md`
+If this stage failed or requires a user decision, STOP. Otherwise load
+`../../references/intake/routing-and-trust.md`
 when selecting the next action. Confirmation of a recommendation is not automatic planning or execution
 permission. Continue discussion for open decisions, use the task-appropriate direct route for accepted narrow
 low-risk execution, and invoke `implementation-plan` only when explicitly requested or the work needs planning.

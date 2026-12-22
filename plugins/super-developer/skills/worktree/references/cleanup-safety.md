@@ -23,9 +23,9 @@ receipt-bound probe cleanup and remain through the package cleanup eligibility g
 
 ## Package Cleanup — Whole Feature Only
 
-No active or retired package cleanup occurs before all packages are integrated, sibling `review-code CLEAN` +
-`audit PASS` complete, post-`CLEAN` live verification is done or skipped, and either every contracted local delivery
-gate passes or the PR is created/updated with remote `feature/<feature>` == integration `HEAD` == PR `headRefOid`
+No active or retired package cleanup occurs before all packages are integrated, unified pipeline `review-code` `CLEAN`
+completes, post-`CLEAN` live verification is done or skipped, and either every contracted local delivery gate passes or
+the PR is created/updated with remote `feature/<feature>` == integration `HEAD` == PR `headRefOid`
 (retaining `merge` and `artifacts/<feature>` until base merge). `local-only` or not-yet-due publication creates no
 remote prerequisite. Planned hotfix applies the same tip eligibility at its separate final cleanup gate against final
 hotfix integration HEAD.

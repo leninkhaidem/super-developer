@@ -2,151 +2,129 @@
 
 ## Boundary
 
-Owns planned-feature execution authorization. It separates the retained machine contract from the compact user summary.
-This reference grants no authority by itself.
+Owns planned-feature execution authorization. Separates the 4-field Core Runtime Contract from the applicable-only
+user summary and on-demand mid-run envelopes. Grants no authority by itself.
 
 ## Authorization Rules
 
-- Derive fields from accepted reviewed artifacts, safe Slice projections, resolved testing authority, current
-  git/worktree state, loaded source-publication/plan-amendment/bounded-attempt contracts, and explicit user
-  instructions. Approval covers only actions and bounded envelopes visible in the user summary; hidden machine detail
-  cannot grant authority.
-- Plan approval, execution approval, and publication approval are separate. A single presentation may request multiple
-  choices only when each scope is ready, explicit, complete, independently labeled, and independently selectable.
-- `approve auto-resolve` runs all and only listed actions until a stop. `step-by-step` asks before each listed package
-  wave, repair loop, external effect, and final handoff. Neither mode expands the contract.
-- Consume the loaded source-publication packet before selecting feature-source policy. Present an explicit push
-  choice with `per-package` marked as recommended (`per-package (recommended) | final | local-only`, plus optional
-  named `milestone`); never push silently. `local-only` remains the fallback when declined or offline. Remote
-  cadences include catch-up push after `CLEAN + PASS` (before lab tests) and automatic re-push after any post-`CLEAN`
-  lab-bug fix before PR creation/update. Same-requirement continuation packages/new IDs remain covered only when they
-  fit the visible envelope.
-- Fold opt-in isolated lab/live verification directly into this Execution Contract (no post-`implement` handoff
-  gate). Mark live verification as **recommended** when `SPEC ## Live Verification` applies (recommended ≠
-  preselected: still strictly opt-in requiring explicit user choice, like `per-package (recommended)`): select a
-  configured non-production profile from `docs/testing/workflow.md` (`recommended`) or explicitly `skip` (`Status:
-  not run` + residual risk). If undocumented, proactively recommend authorizing a one-off isolated non-production
-  target or initializing `docs/testing/workflow.md` via `testing`, with `skip` as fallback — never guess, never
-  target production.
-- Fold opt-in PR creation into this Execution Contract (`none | open PR (draft) | open PR (ready)`). Invalid with
-  `local-only`; requires explicit `host`, `owner/repo`, `base`, and `head` (`feature/<feature>`) binding plus
-  explicit approval before GitHub writes. Runs at the very end of `/implement` after final push + opt-in lab run.
-- Source, PR, target, sidecar, and planned-hotfix publication are independent. Planned hotfix publication is one
-  exact `hotfix/<name>` gate and creates no feature ref.
-- Target merge/push, force, tags/releases, remote deletion, local ref deletion outside exact probe/final cleanup,
-  destructive action, service/dependency side effects, and credentialed/external effects require explicit listing.
-- Plan-amendment authority may cover only the shared contract's exact nonsemantic procedure. Changes to obligations,
-  commands/evidence, risk, acceptance, scope, dependencies, or approval use planning continuation and focused review.
-- The bounded-work contract supplies progress/reassessment and applicable-limit rules. Neither
-  progress nor available capacity authorizes scope expansion, unchanged retries, or omitted verification.
+- Derive fields from reviewed artifacts, safe Slice projections, testing authority, git/remote/worktree state,
+  parent-loaded policies (`source-publication.md`, `repair-and-amendments.md`), and user input.
+  Approval covers only actions and envelopes visible in the user summary; hidden detail never widens authority, and
+  omitted items are strictly unauthorized.
+- Plan Approval, Execution Approval, and Publication Approval are separate gates. One presentation may request
+  multiple scopes only when each is ready, explicit, complete, and independently labeled and selectable.
+- `approve auto-resolve` runs only listed in-contract actions until a stop; `step-by-step` asks before each package
+  wave, repair loop, external effect, and final handoff; `abort` cancels. Neither active mode expands the contract.
+- Check configured git remotes before rendering `Publication`:
+  - **No `origin` remote:** auto-display
+    `feature source: local-only (no origin remote configured); no fetch, ls-remote, or push` and omit push-cadence
+    and PR menus. Treat repos with only non-`origin` remotes (e.g., `upstream`) as `local-only` unless the user
+    explicitly names that remote and approves exact remote, ref, and command.
+  - **`origin` exists:** present explicit push choice (`per-package (recommended) | final | local-only`, optional
+    named `milestone`) and opt-in PR (`none | open PR (draft) | open PR (ready)`, invalid with `local-only`, bound
+    `host`, `owner/repo`, `base`, `head` = `feature/<feature>`, sanitized body — no secrets/creds/PII/internal URLs/
+    local paths, never commit `.tasks/` or raw reports; runs at end of `/implement` after final push + lab). Never
+    push silently. Remote cadences visibly include catch-up push after unified `review-code` `CLEAN` (before lab) and
+    re-push after post-`CLEAN` lab fixes before PR. If declined or offline, record
+    `feature source: local-only; no fetch, ls-remote, or push` and `pull request: none`.
+- Render conditional external-effect lines ONLY when applicable (omitted = strictly unauthorized):
+  - **Isolated lab tests (post-`CLEAN`):** render ONLY when `SPEC.md ## Live Verification` applies. Mark
+    **recommended** (never preselected; strictly opt-in): choose a `docs/testing/workflow.md` non-production profile,
+    a user-authorized one-off isolated non-production target (or recommend `testing` init if undocumented), or `skip`
+    (`Status: not run` + residual risk); never guess or target production. Dispatches new lab + affected regression
+    suites via `testing` into `.tasks/<feature>/reports/feature-verification.md`.
+  - **Sidecar, Target / Hotfix / Other, Explicit limits:** render ONLY when explicitly requested, in-scope, or
+    user-capped. Source, PR, sidecar, target, and planned-hotfix approvals are independent; planned hotfixes use one
+    exact `hotfix/<name>` gate and no feature ref.
+- Same-requirement continuation/new WP IDs stay covered only inside the visible envelope. Plan amendments cover only
+  the shared nonsemantic rule; semantic/authority changes need `implementation-plan` continuation + focused
+  `review-plan`. Progress or unused capacity never authorizes scope widening, unchanged retries, or skipped checks.
 
-## Expanded Machine Contract
+## Core Runtime Contract
 
-Construct and retain this record in orchestration context; do not create another ledger or dump it into the prompt.
-Tell the user it is available and render requested sections before approval. If context cannot retain it across
-handoff, pass it in the existing orchestrator packet.
+Retain these 4 upfront fields in orchestration context (or existing handoff/resume packets). Never create a new
+ledger or dump unsolicited; disclose requested sections on demand before or after approval.
 
-Record:
+1. **Identity & workspace state:** feature, plan/review provenance, delivery context, artifact/code/project roots,
+   base/integration/artifact/package refs (and target ref if in-scope), current SHAs, and fixed worktree paths.
+2. **Packages:** WP/report/Notes paths, Slices, obligations, primary writes, dependencies, frozen Acceptance
+   Checklists, and blockers/deferrals (every WP runs orchestrator re-run + lightweight per-WP verifier; never
+   live/lab).
+3. **Commands & write scope:** bound commands and permitted follow-up families (trusted source, cwd, budgets, pass
+   signal, termination/cleanup), checks, allowed write roots/patterns, evidence destinations, and testing authority.
+4. **Policy & stops:** mode, approved publication/lab/PR policy (sanitization + any approved artifact link target),
+   explicit limits if any, root-worktree prohibition, and stop boundaries.
 
-1. **Identity/state:** feature, plan/review provenance, delivery context, artifact/code/project roots, base,
-   integration, artifact, package, target refs, current SHAs, and fixed worktree paths.
-2. **Packages:** package path/report/Slices, obligations, primary writes, dependencies, approved dependency changes,
-   Acceptance items, blockers/deferrals, and Notes path (every WP undergoes orchestrator re-run + always-on
-   lightweight per-WP verification; never live/lab stacks per-WP).
-3. **Isolated lab & PR options (opt-in):**
-   - *Live/lab verification (post-`CLEAN`, opt-in, recommended when `SPEC ## Live Verification` applies, never
-     preselected):* non-production profile from `docs/testing/workflow.md` or user-authorized one-off (`recommended`),
-     or `skip` (`not run` + residual risk), plus planned new lab tests and affected existing regression suites
-     dispatched via `testing` into `.tasks/<feature>/reports/feature-verification.md`.
-   - *PR creation (end of `/implement`):* `none | open PR (draft) | open PR (ready)`, bound `host`, `owner/repo`,
-     `base`, `head` (`feature/<feature>`), sanitization rules (no secrets/creds/PII/internal URLs/local paths; never
-     commit `.tasks/` or raw reports), and any separately approved artifact link target (pushed sidecar or
-     `docs/testing/workflow.md` artifact store).
-4. **Commands/checks:** exact known commands and approved bounded command families with trusted source, cwd, budgets,
-   pass/completion signal, termination/cleanup, writes, evidence destinations, and stage. Bind concrete commands before
-   execution. Same-requirement follow-ups must fit this visible envelope and testing authority.
-5. **Writes:** exact paths and approved path/ref patterns under named roots for same-requirement continuation, local
-   probes, evidence, and mechanical amendments. Bind concrete destinations before writing and preserve user state.
-6. **Dynamic worktrees:** namespace/path/ref patterns, allowed bases and caller-supplied base SHAs, reviewed
-   continuation IDs/base/prerequisite SHAs, receipt manifests, forbidden operations, and cleanup proofs. Probe
-   authority is local-only: no stage/commit/merge/push/reset/stash/clean/force/network.
-7. **Repair/probes:** stable logical IDs, repair/probe history, observed progress and next strategy, accepted
-   empirical reports or `none`. Carry limit state only when a user/approved cap or host limit applies;
-   consumed/remaining round counts are needed only for an applicable round cap. Preserve that state across workers,
-   gates, and resume.
-8. **Publication:** selected feature-source policy (`per-package (recommended) | final | local-only`, or named
-   `milestone`), exact `origin` destination/command, `CLEAN + PASS` catch-up (before lab tests) and post-lab-fix
-   re-push, and remote-SHA equality check; or `local-only` without network. Separately record opt-in PR scope,
-   hotfix, sidecar, and target actions or `excluded`.
-9. **Safety/exclusions/stops:** root-worktree prohibition, destructive/external/dependency/service limits, cleanup
-   retention, Semgrep/network constraints, manual exceptions, unauthorized actions, missing facts/credentials, unsafe
-   state, unbound commands, scheduled publication failure/SHA mismatch, non-convergence, and exhausted applicable
-   limits.
+## On-Demand Envelopes
 
-Probe receipts additionally bind full direct ref, expected base SHA before/after creation, clean HEAD/index/status,
-non-writing index digest, exact NUL owned tracked/untracked/ignored/symlink/process/data manifests,
-`remote_action=none`, and cleanup proof. Continuation packages bind `BASE_KIND`, `BASE_REF`, `REVIEWED_BASE_SHA`, and
-prerequisite refs/SHAs, and are created only from that reviewed state.
+Load and bind an envelope ONLY when triggered mid-run; persist active bindings in handoff/resume state so resume
+never drops, widens, or resets them. Invoke sibling skills by exact name; never deep-link private references.
+
+- **Empirical probes:** invoke `worktree` and load `repair-and-amendments.md` via `SKILL.md`. Bind direct ref, base SHA
+  before/after creation, clean HEAD/index/status, non-writing index digest, NUL owned tracked/untracked/ignored/
+  symlink/process/data manifests, `remote_action=none`, and cleanup proof (local-only: no stage/commit/merge/push/
+  reset/stash/clean/force/network). Carry logical IDs, repair/probe history, progress/next strategy, accepted reports
+  or `none`, and applicable limits across resume.
+- **Continuation packages:** invoke `worktree` and `implementation-plan` continuation (plus focused `review-plan`).
+  Bind `BASE_KIND`, `BASE_REF`, `REVIEWED_BASE_SHA`, and prerequisite refs/SHAs; create only from reviewed state.
+- **Sidecar / Target / Planned hotfix / Semgrep:** invoke `worktree` and load the owning policy
+  (`source-publication.md` or `semgrep.md`) only when triggered.
 
 ## Short User-Facing Summary
 
-Present this by default. Use concrete roots, refs, outcomes, and boundaries. Consolidate known commands by cadence;
-future in-scope work needs a described bounded class/pattern, not an unexplained placeholder. Bind exact values before
-action. List external commands/destinations exactly.
+Present this applicable-only summary with concrete roots, refs, outcomes, and boundaries; consolidate commands by
+cadence, describe future in-scope work as bounded patterns, and list external commands verbatim.
 
 ```text
-Execution approval — <feature> (plan already approved separately: <plan/review pointer>)
+Execution approval — <feature> (plan approved separately: <plan/review pointer>)
 Changes:
-- <package IDs: concrete behavior and exact primary write paths>
+- <WP IDs: concrete behavior and exact primary write paths>
 Actions:
-- local writes/worktrees: <known paths/refs + bounded continuation/probe patterns and cleanup limits, or none>
-- commands: <known commands; permitted follow-up families with trusted source, cwd, write/resource limits, and cadence>
-- checks: <Acceptance/test/build/review-code/audit checks and expected pass signal>
-- explicit limits, if any: <user/approved caps and their scope; omit this line when absent>
-External effects:
-- feature source: <per-package (recommended) | final | local-only (+ exact origin/ref/command + CLEAN+PASS & post-lab-fix catch-up)>
-- isolated lab tests (post-CLEAN): <logical non-prod profile or user-authorized one-off (recommended when Live
-  Verification applies; never preselected) | skip (records residual risk) — new lab & affected regression suites>
-- pull request (end of /implement): <none | open PR (draft) | open PR (ready) — host/owner/repo base<-head; sanitized body; invalid with local-only>
-- sidecar: <excluded | exact command/ref/gate>
-- target/hotfix/other: <excluded | exact separately authorized action>
+- local writes/worktrees: <known paths/refs, bounded patterns, cleanup limits, or none>
+- commands & checks: <bound commands/cwds/cadence, follow-up families, pass signals>
+Publication:
+- feature source: <no origin: local-only (no origin remote configured); no fetch, ls-remote, or push |
+  origin: per-package (recommended) | final | local-only + exact origin/ref/cmd + catch-up>
+- pull request (end of /implement): <omit without origin; with origin: none | open PR (draft) |
+  open PR (ready) — host/owner/repo base<-head; sanitized; invalid with local-only>
+[Conditional — render ONLY when applicable; omit when absent (omitted = strictly unauthorized):]
+- isolated lab tests (post-CLEAN): <non-prod profile or authorized one-off (recommended) | skip>
+- sidecar: <exact command/ref/gate>
+- target / hotfix / other: <exact separately authorized action>
+- explicit limits: <cap and scope>
 Stops:
-- <concise exact semantic/safety/facts/non-convergence/applicable-limit/publication stop boundaries>
-Not authorized: <target/force/release/delete/service/dependency/cleanup exclusions>
-Expanded machine contract: available before approval on request.
+- <semantic, safety, facts, non-convergence, limit, and publication stop boundaries>
+Not authorized: any unlisted push, PR, isolated lab run, sidecar, target/hotfix merge, force, tag/release,
+  delete, service/dependency, or destructive action.
+Core runtime contract: available before approval on request.
 Choose: approve auto-resolve | step-by-step | abort
 ```
 
-If remote publication is declined or offline, the exact source line is `feature source: local-only; no fetch,
-ls-remote, or push` and `pull request` must be `none`. Omitted actions/classes, write scopes, external effects, or
-material stops are not authorized. A concrete continuation path or command may be bound later without new approval
-only when it provably fits a visible envelope; record the binding before acting.
-
 ## Post-Approval Rules
 
-1. Record the selected choice in current orchestration handoff; do not re-prompt for listed in-contract actions.
-2. Before each action, bind exact commands/paths/refs and validate current state against visible authority and the
-   retained machine contract. In-envelope same-requirement bindings proceed autonomously; out-of-envelope action stops
-   or follows its owning decision route. Machine detail never widens permission.
-3. Preserve a local package recovery commit/ref after each accepted package. Non-due or `local-only` source policy runs
-   no network action and does not block local integration/downstream readiness.
-4. At a due remote source gate, use the loaded source-publication command and close only after post-push remote SHA
-   equals integration `HEAD`. Any network/credential/push/SHA failure stops with local safety nets retained.
-5. Keep expanded details available in status/handoff context and disclose requested sections. Do not require the user
-   to read an unsolicited machine-contract dump for approval.
+1. Record the choice in orchestration handoff; do not re-prompt for listed in-contract actions.
+2. Before each action, bind concrete commands/paths/refs (later in-envelope bindings need no new approval once
+   recorded before acting) and validate against visible authority, the Core Runtime Contract, and active on-demand
+   envelopes; persist triggered envelopes across handoff/resume. Out-of-envelope actions stop or take their owning
+   route.
+3. Retain a local recovery commit/ref per accepted package; non-due or `local-only` policy runs no network and never
+   blocks local integration or downstream readiness.
+4. At a due remote gate, run the loaded source-publication push and verify remote SHA == integration `HEAD`. On any
+   failure, stop with local safety nets retained.
 
 ## Stop if
 
-- A summary boundary cannot be derived safely, execution feasibility remains unresolved, or plan/execution approval
-  cannot be distinguished. An unresolved concrete binding stops that action, not an otherwise precise envelope.
-- Remote source publication lacks explicit user selection; a milestone trigger is ambiguous; `open PR` is paired with
-  `local-only` or lacks explicit host/repo/base/head approval; an opted-in lab run lacks a non-production profile or
-  user authorization; or catch-up push lacks same-freeze `review-code` CLEAN and `audit` PASS.
-- Any action, concrete command/write, dependency/service effect, cleanup, or publication is outside the visible
-  approved scope/envelope and its action-time binding.
-- Package/Slice scope, delivery context, or testing authority is ambiguous enough to affect execution.
+- Summary boundaries cannot be derived safely, feasibility is unresolved, or plan vs execution approval is unclear
+  (an unresolved binding stops that action, not a precise envelope).
+- Remote push lacks explicit selection (or a non-`origin` remote lacks explicit remote/ref/command approval); a
+  milestone trigger is ambiguous; `open PR` is paired with `local-only` or lacks `host/owner/repo/base/head`
+  approval; opted-in lab lacks a non-production profile or user authorization; or catch-up lacks unified pipeline
+  `review-code` `CLEAN`.
+- Any action, command/write, service/dependency effect, cleanup, or publication exceeds visible scope or lacks
+  binding, or package/Slice scope, delivery context, or testing authority is ambiguous.
 
 ## Output
 
-Return the short summary, selected choice, plan-versus-execution state, expanded-contract availability, testing
-provenance, isolated lab selection, covered/excluded effects, source/PR publication policy, and unresolved fields.
+Return the applicable-only summary, selected choice, plan-vs-execution state, Core Runtime Contract availability,
+active envelopes (if any), testing provenance, covered/excluded effects, source/PR/lab selections, and unresolved
+fields.

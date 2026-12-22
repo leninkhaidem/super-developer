@@ -13,10 +13,10 @@ Each chosen mode must state target surface, environment, command or discovery bl
 cleanup, assertions/invariants, evidence, and exclusions.
 
 - **Unit**: isolated pure logic/module behavior (`D1` real captures or `D2` synthetic/injected runtime boundaries per
-  `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`); fastest deterministic repo command; evidence is
-  assertion result plus focused snippet.
+  `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/quality/verification-standards.md`); fastest deterministic repo command;
+  evidence is assertion result plus focused snippet.
 - **Local integration**: multiple local components in one process/controlled fixture, or a `D3` boundary double
-  (provenance + Red → Green per `verification-tiers.md`); no live service/network/shared data by default; include
+  (provenance + Red → Green per `verification-standards.md`); no live service/network/shared data by default; include
   setup/teardown and side-effect assertions.
 - **Live-stack integration**: controlled non-production target environment (e.g., local, dev, staging,
   preview) or service boundary. Requires explicit approval, parameterized target config, preflight,
@@ -45,7 +45,7 @@ For each case or scenario capture:
 6. Determinism/isolation risks, command provenance or discovery blocker, and evidence format.
 7. Unresolved risks, skipped scope, or approval-gated follow-up.
 
-Maintainable tests follow `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/verification-tiers.md`: deterministic,
+Maintainable tests follow `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/quality/verification-standards.md`: deterministic,
 behavior-focused, environment-agnostic, clear in name and setup, aligned with repo conventions, resilient to
 implementation-detail churn, free of new/extended `D4` internal-seam mocking, and curated before handoff. Do not
 weaken a test to make a product failure disappear.
@@ -133,7 +133,7 @@ Concise plan-to-result report starter:
 - Changed test artifacts by category.
 - Scenario-to-test-to-evidence matrix with outcome, tier (`D0`–`D4`) and provenance, command or not-run reason, cwd,
   timeout, termination/cleanup status, sanitized snippets, artifact links, exclusions, route, tiered summary (by
-  AC/suite), and explicit residual risk per `verification-tiers.md`.
+  AC/suite), and explicit residual risk per `verification-standards.md`.
 - Skipped/not-run items, blocked approvals/preconditions, cleanup-failed/uncertain follow-up, and
   redaction decisions for secrets, credentials, tokens, PII, proprietary content, screenshots,
   videos, logs, and local environment details.

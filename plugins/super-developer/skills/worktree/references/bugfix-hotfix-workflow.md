@@ -93,8 +93,8 @@ git worktree add .worktrees/bugfix-<name> -b bugfix/<name> <feature-base-sha>
 ```
 
 Probe edits stay uncommitted and evidence-only: never commit, merge, push, or touch unowned writes/processes/data.
-Their workflow applies bounded method/execution checks; do not production-harden, security-review, `review-code`, or
-`audit` them.
+Their workflow applies bounded method/execution checks; do not production-harden, security-review, or `review-code`
+them.
 
 For localized repairs, validate the authorized worktree/base ref/SHA and starting state before approved production
 edits. Complete the repair and verification before post-fix review. Commit only with commit authority, passing

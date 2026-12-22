@@ -119,7 +119,7 @@ git worktree remove "$PROJECT_ROOT/.worktrees/$FEATURE/artifacts-inspect"
 ## Sidecar Checkpoints
 
 A sidecar is checkpoint-eligible only at accepted lifecycle gates (Conceptualize durable write, accepted review-plan,
-package delivery, and final review/audit). Run only when that exact sidecar push is authorized, from the artifact
+package delivery, and final `review-code`). Run only when that exact sidecar push is authorized, from the artifact
 worktree only:
 
 ```bash

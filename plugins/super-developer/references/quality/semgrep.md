@@ -114,8 +114,8 @@ Policy/rule update authority:
 - With `project-policy-gate: skeptic`, skeptic agreement satisfies the default gate and authorizes
   the main orchestrator write without another user prompt.
 - The main orchestrator performs only mechanical, compact, local/gitignored writes after authority is satisfied.
-- Audit is read-only and must not update Semgrep preferences, excluded rules, local rules, stack
-  profiles, or scan outputs.
+- Standalone delivery-completeness checks are read-only and must not update Semgrep preferences, excluded rules,
+  local rules, stack profiles, or scan outputs.
 - Exclusions must not hide real introduced security/privacy risks; material risks require a fix,
   explicit risk acceptance, or a serious review finding.
 
