@@ -1495,6 +1495,11 @@ class SliceproofTests(unittest.TestCase):
                 ("real commit SHA",),
             ),
             (
+                "8-digit calendar date is not a sha",
+                "- Worktree: `/repo`\n- Date: 20240115\n- Commit: `HEAD`",
+                ("real commit SHA",),
+            ),
+            (
                 "sha hidden inside fenced block only",
                 f"```text\n- Commit: {REPORT_COMMIT}\n```",
                 ("missing or empty ## Reviewed state",),
@@ -1526,6 +1531,21 @@ class SliceproofTests(unittest.TestCase):
                 "pending-orders slug with real sha",
                 "- Worktree: `/repo/.worktrees/pending-orders`\n- Git Ref: `wp/pending-orders/WP1`\n"
                 "- Commit: `deadbeef`\n- Uncommitted changes: none",
+            ),
+            (
+                "no pending changes phrase with real sha",
+                f"- Worktree: `/repo`\n- Git Ref: `wp/fixture/WP1`\n"
+                f"- Commit: `{REPORT_COMMIT}`\n- Status: no pending changes",
+            ),
+            (
+                "commit url sha",
+                "- Worktree: `/repo`\n- Git Ref: `wp/fixture/WP1`\n"
+                "- Commit: https://github.com/org/repo/commit/a1b2c3d4e5f67890",
+            ),
+            (
+                "64-char sha-256 commit",
+                "- Worktree: `/repo`\n- Git Ref: `wp/fixture/WP1`\n"
+                "- Commit: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`",
             ),
         ]
         for name, body in valid_cases:

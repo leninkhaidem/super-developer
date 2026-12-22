@@ -82,7 +82,7 @@ history or explicit `none`, any applicable limit state, and changed artifact sco
      - Slices exist → `../../references/artifacts/slice-authority.md`
      - Repair re-review or empirical blocker → `../../references/runtime/repair-and-amendments.md`
      - Non-default artifact-root/schema/continuation-base check → `../../references/artifacts/artifact-model.md`
-7. If findings exist, load `references/plan-review-resolution.md`. Apply the bounded-attempt contract to empirical
+7. If findings exist, load `references/plan-review-resolution.md`. Apply `repair-and-amendments.md` to empirical
    blockers and retain question/history. `SUGGESTION` findings never trigger planner repair. Before Repair 1, apply the
    three-branch Machinery Escalation Gate to any `BLOCKER`/`CRITICAL` `FIX:` adding new runtime machinery, unrequested
    SPEC constraints, production flags/env/config, test-only production hooks, or extra WPs: dismiss unsupported,

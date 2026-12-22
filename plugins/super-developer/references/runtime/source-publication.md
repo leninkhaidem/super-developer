@@ -59,12 +59,13 @@ explicitly user-named and approved remote when no `origin` exists):
 
 ```bash
 set -euo pipefail
+REMOTE="origin" # set to the explicitly user-named/approved remote only when origin is absent
 cd "$PROJECT_ROOT/.worktrees/<feature>/merge"
 test "$(git symbolic-ref --short HEAD)" = "feature/<feature>"
 test -z "$(git status --porcelain)"
 LOCAL_SHA="$(git rev-parse HEAD)"
-git push origin "HEAD:refs/heads/feature/<feature>"
-REMOTE_LINE="$(git ls-remote --heads origin refs/heads/feature/<feature>)"
+git push "$REMOTE" "HEAD:refs/heads/feature/<feature>"
+REMOTE_LINE="$(git ls-remote --heads "$REMOTE" refs/heads/feature/<feature>)"
 test -n "$REMOTE_LINE"
 REMOTE_SHA="${REMOTE_LINE%%$'\t'*}"
 test "$REMOTE_SHA" = "$LOCAL_SHA"

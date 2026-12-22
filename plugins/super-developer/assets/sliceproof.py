@@ -99,12 +99,16 @@ APPROVAL_PLACEHOLDER_TOKEN_RE = re.compile(
     re.IGNORECASE,
 )
 PLACEHOLDER_VALUES = {"", "todo", "open", "gap", "tbd", "n/a", "na"}
-COMMIT_SHA_RE = re.compile(r"(?<![A-Za-z0-9/_-])[0-9a-fA-F]{7,40}(?![A-Za-z0-9/_-])")
-REVIEWED_STATE_PLACEHOLDER_RE = re.compile(
-    r"(?<![A-Za-z0-9/_-])"
-    r"(?:pending|tbd|todo|to\s+be\s+determined|missing\s+verifier-observed\s+state)"
-    r"(?![A-Za-z0-9/_-]|\.[A-Za-z0-9])|"
-    r"<(?:worktree|ref|commit|sha|branch)>",
+COMMIT_SHA_RE = re.compile(
+    r"(?:(?<=/commit/)|(?<![A-Za-z0-9/_-]))(?:[0-9a-fA-F]{64}|[0-9a-fA-F]{7,40})(?![A-Za-z0-9/_-])"
+)
+DATE_8DIGIT_RE = re.compile(r"^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])$")
+REVIEWED_STATE_SKELETON_RE = re.compile(
+    r"missing\s+verifier-observed\s+state|<(?:worktree|ref|commit|sha|branch)>",
+    re.IGNORECASE,
+)
+REVIEWED_STATE_FIELD_PLACEHOLDER_RE = re.compile(
+    r"^(?:pending|tbd|todo|to\s+be\s+determined)(?:\b|$)",
     re.IGNORECASE,
 )
 FORBIDDEN_REGISTRY_KEYS = {
@@ -1452,19 +1456,23 @@ def validate_reviewed_state_section(report_path: Path, reviewed_body: str) -> li
     has_placeholder = (
         is_placeholder_text(visible)
         or is_empty_gaps_deviations_section(visible)
-        or REVIEWED_STATE_PLACEHOLDER_RE.search(visible) is not None
+        or REVIEWED_STATE_SKELETON_RE.search(visible) is not None
     )
     if not has_placeholder:
         for raw_line in visible.splitlines():
             line = re.sub(r"^(?:[-*+]\s+|\d+[.)]\s+)", "", raw_line.strip()).strip()
             if not line:
                 continue
-            if is_placeholder_text(line):
+            cleaned_line = line.strip("`").strip()
+            if is_placeholder_text(cleaned_line) or REVIEWED_STATE_FIELD_PLACEHOLDER_RE.match(cleaned_line):
                 has_placeholder = True
                 break
             if ":" in line:
                 _, field_value = line.split(":", 1)
-                if field_value.strip() and is_placeholder_text(field_value):
+                cleaned_val = field_value.strip().strip("`").strip()
+                if cleaned_val and (
+                    is_placeholder_text(cleaned_val) or REVIEWED_STATE_FIELD_PLACEHOLDER_RE.match(cleaned_val)
+                ):
                     has_placeholder = True
                     break
     if has_placeholder:
@@ -1472,9 +1480,13 @@ def validate_reviewed_state_section(report_path: Path, reviewed_body: str) -> li
             f"{report_path}: ## Reviewed state contains placeholder or pending text; "
             "record the verified worktree, ref, and commit SHA"
         )
-    if COMMIT_SHA_RE.search(visible) is None:
+    has_sha = any(
+        DATE_8DIGIT_RE.match(match.group(0)) is None
+        for match in COMMIT_SHA_RE.finditer(visible)
+    )
+    if not has_sha:
         errors.append(
-            f"{report_path}: ## Reviewed state must include a real commit SHA (7-40 hex characters)"
+            f"{report_path}: ## Reviewed state must include a real commit SHA (7-40 or 64 hex characters)"
         )
     return errors
 

@@ -110,7 +110,9 @@ coverage, valid package results, consistent integrated state). `CLEAN` is the si
 authorizes merge or publication by itself.
 
 - **Full cold reconciliation (`full`):** required on first freeze, after a plan amendment, or when repair impact is
-  unknown/unbounded. Dispatch one cold reviewer over full Step 1 + Step 2.
+  unknown/unbounded. Dispatch one cold reviewer over full Step 1 + Step 2. When a large diff (~2,000+ lines) is split
+  into multiple Step 2 batches, run Step 1 (`## Completeness & Evidence`) exactly once in a dedicated feature-level
+  pass independent of Step 2 batching; `CLEAN` requires both that Step 1 pass and every Step 2 batch.
 - **Delta Fix Verification (`delta`):** used on targeted repairs (including post-`CLEAN` lab-bug fixes). Apply the
   parent's Fix Verification gate: resume the same reviewer with a fresh authoritative state binding (updated SHA, fix
   diff, fresh verification output) when supported—never relying on stale memory—or fall back to a cold delta Fix

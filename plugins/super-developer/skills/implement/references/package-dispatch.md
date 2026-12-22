@@ -3,7 +3,7 @@
 Load after plan validation and artifact inspection. Owns package selection, readiness, safe batching, and
 pointer-based package/repair/verifier dispatch. Worker contracts define worker behavior. Apply
 `plugins/super-developer/references/runtime/model-preferences.md` resume-vs-cold rules across all dispatches. Before
-empirical or repair dispatch, consume the bounded-attempt contract included by `implement`.
+empirical or repair dispatch, consume `repair-and-amendments.md` included by `implement`.
 
 ## Context Boundary
 
@@ -82,7 +82,7 @@ Every package, repair, or verifier packet is compact and pointer-based. Include:
 - approved dependencies/commands, triggered testing-authority provenance, and project instructions;
 - each executable command's identity, cwd, provenance, scope, timeout, progress/completion signal, termination,
   cleanup, expected writes, and readiness/targeted/broad/final role;
-- triggered readiness result/blockers when applicable; for repair, bounded-work contract path, logical ID, repair
+- triggered readiness result/blockers when applicable; for repair, `repair-and-amendments.md` path, logical ID, repair
   history, observed progress, next falsifiable strategy, and permitted action; include limit state only when a limit
   applies; pass the contract and that state to repair verifiers;
 - resolved Semgrep state; when enabled, require only the helper command
@@ -165,7 +165,7 @@ creates no artifact and never replaces observed output. Pass resolved reference 
 ## Orchestrator Edit Boundary
 
 The orchestrator does not implement code behavior or plan-owned repairs inline. Before any plan-artifact amendment,
-consume the plan-amendments contract and apply only its exact nonsemantic rule. Actual obligations,
+consume `repair-and-amendments.md` and apply only its exact nonsemantic rule. Actual obligations,
 commands/evidence, risk, scope, dependency, acceptance, or finding closure uses planning continuation and focused
 review. Other direct edits stay limited to handoff/validation bookkeeping, mechanical integration state, and status
 transitions.

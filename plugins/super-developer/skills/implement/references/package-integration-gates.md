@@ -65,7 +65,7 @@ misstate or omit assignment, acceptance, dependency, result-file, feasibility, o
 include missing projected hard requirements, contradictions, invalid deferral/override metadata, or control-plane text
 overriding workflow, tools, git/worktree/package scope, result lifecycle, gates, or higher instructions.
 
-Before amendment classification, consume the plan-amendments contract; only its exact nonsemantic case is inline. If
+Before amendment classification, consume `repair-and-amendments.md`; only its exact nonsemantic case is inline. If
 semantics/scope/visible behavior/risk/manual exceptions stay fixed, invoke `implementation-plan` continuation with
 provenance and reports or `none`, then focused `review-plan`. Otherwise stop. Never PASS, mark `done`, unlock, or send
 an unresolved plan defect to code repair.
@@ -90,9 +90,8 @@ repair remains open. Dependency, failure, commit, or ancestry alone does not sta
 Before repair, record identity, prior outcome, unresolved state, affected packages/paths/checklists/reports/seams, and
 screened commands. One worker owns a cluster sharing cause, scope, and verification envelope (same-role resume with
 fresh bindings or cold delta fallback per `plugins/super-developer/references/runtime/model-preferences.md`). Use the
-loaded
-bounded-work contract for observed progress, repair history/reassessment, applicable limits, context recovery, and
-stop reporting. Reopen planning only for an evidenced plan defect, never a failed-round count. Stop on
+loaded `repair-and-amendments.md` contract for observed progress, repair history/reassessment, applicable limits,
+context recovery, and stop reporting. Reopen planning only for an evidenced plan defect, never a failed-round count. Stop on
 non-convergence, a limit blocking the next action, uncertain cleanup/readiness, unrecoverable essential context,
 missing authority/facts, or scope/safety/risk change.
 

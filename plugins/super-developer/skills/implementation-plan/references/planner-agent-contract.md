@@ -122,9 +122,9 @@ mechanical schema, path, registry, and cycle checks; this checklist owns semanti
   planner-added checks never self-justify); package boundaries reflect closure complexity and gate cost without
   artificial splits or convenience serialization; triggered feasibility gaps document provenance, bounds, and cleanup.
 - **Faithful scope & Trust Context:** no invented behavior, architecture, targets, or unapproved deferrals/manual
-  exceptions; `## Trust Context` is factual/approved (Lifespan + user-chosen Out-of-boundary excluding no Assurance
-  floor or relied-upon dimension); intentional changes to existing behavior named; no secrets/PII, code, transcripts,
-  or debate in `SPEC.md`.
+  exceptions; `## Trust Context` is factual/approved (Actors, Trust boundary, Data sensitivity, Deployment surface,
+  Lifespan, and user-chosen Out-of-boundary excluding no Assurance floor or relied-upon dimension); intentional changes
+  to existing behavior named; no secrets/PII, code, transcripts, or debate in `SPEC.md`.
 - **Single rule ownership:** rules have one owner (Slice H3, `SPEC.md`, or package `Scope`), cited downstream by ID
   (`REQ-*`, `<OWNER-ID>.R<n>`, `<OWNER-ID>.INV-<n>`, Slice H3) without paraphrasing; row IDs never renumbered/reused;
   external schemas path-referenced; transitively cited Slice H3s listed in `Assigned Slices` for cold workers.

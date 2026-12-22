@@ -77,7 +77,7 @@ final code review, and evidence-backed delivery. Package agents implement; the m
    `../../references/runtime/model-preferences.md` (including its `POL-001` resume-vs-cold ground rules).
 5. Run readiness and dispatch the largest safe ready batch with resolved role models and pointer packets. Preserve
    contract, roots/refs, package state, approvals, decisions, and evidence. For unresolved empirical facts, use
-   `empirical-spike` under the loaded bounded-attempt contract; accept reports only after identity, provenance,
+   `empirical-spike` under the loaded `repair-and-amendments.md` contract; accept reports only after identity, provenance,
    method, bounds, limitations, and cleanup validate. Route plan defects with accepted reports or explicit `none`.
 6. On package return, load `references/package-integration-gates.md`. Re-run every executable frozen checklist item
    into the declared result and confirm reported test cases/rule-row mappings exist in the diff and ran without
@@ -142,8 +142,9 @@ final code review, and evidence-backed delivery. Package agents implement; the m
   SHA/remote advance, or dirty/diverged local sidecar), or the resolved plan is not `reviewed`.
 - A due source-publication gate has network, credential, non-fast-forward, or remote-SHA failure, or post-`CLEAN` lab
   execution returns `blocked-precondition`, `unsafe-needs-approval`, or repeated `inconclusive`/`cleanup-uncertain`.
-- The loaded bounded-work contract stops for non-convergence, an exhausted applicable limit, or an exhausted empirical
-  question. Preserve its stop evidence; changing agents, clusters, or stages resets neither history nor limits.
+- The loaded `repair-and-amendments.md` contract stops for non-convergence, an exhausted applicable limit, or an
+  exhausted empirical question. Preserve its stop evidence; changing agents, clusters, or stages resets neither history
+  nor limits.
 
 Everything else inside the contract—changed empirical follow-ups, same-requirement continuation/focused review,
 routine test failures, bounded code repairs, reruns, verification, and local integration—is handled autonomously.

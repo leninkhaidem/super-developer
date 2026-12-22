@@ -120,7 +120,7 @@ Contract and delivery gates separately own implementation, source/sidecar public
     authority: apply the complete validation, control construction, worker dispatch/resume, verification, rebinding, and
     re-review transition in `references/orchestration-mechanics.md`. Only Skeptic-confirmed blocking findings enter
     the automatic loop; advisories, suggestions, and disputes remain report-only.
-    Apply the loaded bounded-work contract: preserve repair/progress history and applicable limits, reassess
+    Apply the loaded `repair-and-amendments.md` contract: preserve repair/progress history and applicable limits, reassess
     diagnosis when progress stalls, and never retry unchanged or reset effort by relabeling the mechanism. Normal
     edit/test cycles are not failed rounds. Stop for non-convergence or an exhausted applicable limit using step 15,
     not an automatic planning handoff. Explicit repair gates and scope/risk boundaries still apply.

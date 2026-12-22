@@ -77,7 +77,7 @@ accepted empirical reports or explicit `none`.
    identical scope/evidence with complete requirements and overengineering coverage. Resolve all `COVERAGE_GAPS`,
    `MUST_DECIDE`, and `BLOCKERS`.
 3. Inventory a bounded set of material empirical questions unresolved by repository/official evidence. Apply the
-   loaded bounded-attempt contract and preserve supplied history. Invoke `empirical-spike` with one question,
+   loaded `repair-and-amendments.md` contract and preserve supplied history. Invoke `empirical-spike` with one question,
    blocked decision, support/reject outcomes, safe paths, authority, and report contract. Accept `resolved-static`,
    `supported`, or `rejected` only after checking identity, provenance, method, authority, bounds, limitations, and
    cleanup; evidence never supplies product authority. Initial mode keeps semantic gates; continuation returns only

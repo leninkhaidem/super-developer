@@ -72,8 +72,8 @@ Slice metadata and assignment/verification gaps in package Markdown.
    ordinary initial planner path or caller-owned continuation; never send them to a code repair worker. Apply the
    parent's loaded repair policy, preserving identity/evidence/history and any applicable limits through planner,
    validation, and re-review. Continue from observed progress, not a repair count.
-3. For empirical blockers, preserve review state and stable identity/history. The parent loads and applies the
-   bounded-attempt contract before any attempt. Initial unresolved evidence stops; focused protected/out-of-contract
+3. For empirical blockers, preserve review state and stable identity/history. The parent loads and applies
+   `repair-and-amendments.md` before any attempt. Initial unresolved evidence stops; focused protected/out-of-contract
    evidence gaps return to `implement`.
 4. Initial mode routes authorized artifact repair through planning (after enforcing the machinery escalation gate;
    `SUGGESTION`s never trigger repair, and first-time findings from deferred Pass 2 QA pass through the same gate),
