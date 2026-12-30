@@ -131,19 +131,24 @@ mechanical schema, path, registry, and cycle checks; this checklist owns semanti
   (`REQ-*`, `<OWNER-ID>.R<n>`, `<OWNER-ID>.INV-<n>`, Slice H3) without paraphrasing; row IDs never renumbered/reused;
   external schemas path-referenced; transitively cited Slice H3s listed in `Assigned Slices` for cold workers.
 - **Meaningful, targeted checks:** atomic observable-boundary claims with clean module/suite/CLI `check:` targets (no
-  speculative test names, `-k` filters, or test-policing scripts) rejecting plausible wrong behavior; structural
-  checks claim only inspected properties; Slice `Forbidden behaviors` include `rejects:`. Per-WP checks stay targeted;
-  batched broad/full-suite local checks run once in `SPEC.md ## Acceptance` (separate from optional env-agnostic
-  `## Live Verification`, affected regression suites/tags, and any numbered test WP); only user-approved `manual
-  (approved)` items may be non-executable; consolidate duplicate coverage without hiding distinct outcomes; checklists
-  exclude publication, final `review-code`, delivery, and release.
-- **Right-sized expectations & ID/continuation provenance:** expectations are package-specific, observable,
-  surface-named, and mapped to checklist items without limiting verifier discovery; no test-only production hooks
-  (keep fault injection test-side per `verification-standards.md`), SPEC-excluded defense-in-depth padding, or tiered
-  depth labels; enabled Semgrep uses helper retrieval/scan + bounded consumption. Dependencies are durable
-  prerequisites; prior `WP<N>` IDs are never renumbered/reused (gaps/reordering valid; replacements use fresh unused
-  IDs); new continuation packages record `BASE_KIND`, exact `BASE_REF`, candidate `REVIEWED_BASE_SHA`, and
-  prerequisite refs/SHAs (independent = original base; dependent = exact integration SHA with prerequisites).
+  speculative test names, `-k` filters, or test-policing scripts) with observable `expected:` cases (citing
+  `<OWNER-ID>.R<n>`/`<OWNER-ID>.INV-<n>` when an owner defines them rather than restating branches) rejecting plausible
+  wrong behavior; when the package adds or changes production wiring needed for an obligation, at least one item drives
+  it through the named real production entry point (helper-only checks do not cover it; `D3.3` still allows substituting
+  a not-yet-built far-end consumer owned by another WP; keep test-harness choreography out of prose); structural checks
+  inspected properties; Slice `Forbidden behaviors` include `rejects:`. Per-WP checks stay targeted; batched
+  broad/full-suite local checks run once in `SPEC.md ## Acceptance` (separate from optional env-agnostic `## Live
+  Verification`, affected regression suites/tags, and any numbered test WP); only user-approved `manual (approved)`
+  items may be non-executable; consolidate duplicate coverage without hiding distinct outcomes; checklists exclude
+  publication, final `review-code`, delivery, and release.
+- **Right-sized expectations & ID/continuation provenance:** `## Verification Expectations` records only non-AC risk
+  focus, double/evidence-tier, enabled Semgrep, or feasibility constraints (or `- None beyond Acceptance Checklist.`)
+  without duplicating checklist scenarios or limiting verifier discovery; no test-only production hooks (keep fault
+  injection test-side per `verification-standards.md`), SPEC-excluded defense-in-depth padding, or tiered depth labels;
+  enabled Semgrep uses helper retrieval/scan + bounded consumption. Dependencies are durable prerequisites; prior
+  `WP<N>` IDs are never renumbered/reused (gaps/reordering valid; replacements use fresh unused IDs); new continuation
+  packages record `BASE_KIND`, exact `BASE_REF`, candidate `REVIEWED_BASE_SHA`, and prerequisite refs/SHAs (independent
+  = original base; dependent = exact integration SHA with prerequisites).
 
 ## Write, Validate, and Output
 

@@ -153,7 +153,7 @@ Context only:
 - `plugins/...`
 
 ## Verification Expectations
-- <command, inspection, or scenario expectation>
+- <risk focus, double/evidence-tier, enabled Semgrep, or feasibility constraints beyond Acceptance Checklist, or `None beyond Acceptance Checklist.`>
 
 ## Acceptance Checklist
 - AC-1: <package outcome> — check: `<command or existing test id>` — expected: <observable pass condition>

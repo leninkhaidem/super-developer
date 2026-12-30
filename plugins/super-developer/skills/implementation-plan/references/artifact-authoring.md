@@ -59,16 +59,22 @@ Apply to feature Acceptance and package checklists:
   that claim may share an item and a parameterized test or scenario suite. Split independently meaningful outcomes,
   not every assertion, input, phrase, or case. Preserve coverage of every material obligation.
 - Use a clean, stable **module, file, suite, or CLI command** for `check:` (e.g., `pytest tests/unit/test_foo.py`),
-  paired with observable `expected:` cases or qualified rule row/invariant IDs (`<OWNER-ID>.R<n>`,
-  `<OWNER-ID>.INV-<n>`); verification reports put the backticked primary pointer first and map rows to concrete test
-  IDs in `observed:`. Do **not** pre-author speculative future test function names, fragile `-k` substring filters,
-  inline AST/`git diff`/grep test-policing scripts (unless checking a literal static/file property is itself the
-  requirement), or step-by-step test-harness/monkeypatch choreography in `WP*.md` (keep discovered harness seams as
-  brief pointers in `## Notes` and resolve wiring in code during `implement`). Concrete test coverage, row mapping, and
-  non-weakening are checked against the package diff and re-run output during `implement` via always-on lightweight
-  per-WP verification covering WP-local correctness, security, data-loss, contract-break, hollow-test checks, and
-  material implementation efficiency).
-- Keep per-WP checklists and expectations targeted per `work-packages.md`.
+  paired with observable `expected:` cases (when an owner defines rule rows/invariants, cite `<OWNER-ID>.R<n>` /
+  `<OWNER-ID>.INV-<n>` rather than re-narrating branches in prose); verification reports put the backticked primary
+  pointer first and map rows to concrete test IDs in `observed:`. When the package adds or changes production wiring
+  needed for an obligation (a dispatch, registration, factory, callback, route, or caller entry), at least one item
+  must drive that behavior through the **named real production entry point** (helper-only checks do not cover it;
+  substituting a not-yet-built far-end consumer owned by another WP stays valid under `D3.3`). Still do **not**
+  pre-author speculative future test function names, fragile `-k` substring filters, inline AST/`git diff`/grep
+  test-policing scripts (unless checking a literal static/file property is itself the requirement), or step-by-step
+  test-harness/monkeypatch choreography in `WP*.md` (keep discovered harness seams as brief pointers in `## Notes` and
+  resolve test-setup mechanics in code during `implement`). Concrete test coverage, row mapping, and non-weakening are
+  checked against the package diff and re-run output during `implement` via always-on lightweight per-WP verification
+  covering WP-local correctness, security, data-loss, contract-break, hollow-test checks, and material implementation
+  efficiency).
+- Keep per-WP `## Acceptance Checklist` targeted and keep `## Verification Expectations` to non-AC risk focus,
+  evidence-tier/double constraints, enabled Semgrep evidence, or feasibility/environment bounds (or
+  `- None beyond Acceptance Checklist.`) per `work-packages.md`, never duplicating checklist scenarios.
 - Confirm each check strategy rejects a plausible wrong implementation via its expected-result description (no extra
   field). Apply `${SUPER_DEVELOPER_PLUGIN_ROOT}/references/quality/verification-standards.md` (`D1`/`D2` preferred,
   `D3` with provenance + `rejects:`, never plan `D4`). Reject hollow strategies (e.g., grepping prose for runtime
@@ -122,9 +128,10 @@ Retain these specialized Acceptance forms where applicable:
 - `Must satisfy` IDs are closure obligations represented by Acceptance items. `Context only` requires a concrete
   reason and cannot hide work. Every material H3 in the full inventory is assigned, justified as context, or
   durably approved as deferred/out of scope/rejected/narrowed.
-- Every material expectation and `Must satisfy` obligation is covered by an Acceptance item satisfying Acceptance
-  Design above: a meaningful executable check or an explicit user-approved `manual (approved)` exception. Coverage
-  may be many-to-one for facets/cases of one behavioral claim, never to hide unrelated outcomes.
+- Every `Must satisfy` obligation and any required behavioral check surfaced by risk/interface expectations is covered
+  by an Acceptance item satisfying Acceptance Design above: a meaningful executable check or an explicit user-approved
+  `manual (approved)` exception. Coverage may be many-to-one for facets/cases of one behavioral claim, never to hide
+  unrelated outcomes. Do not duplicate Acceptance items back into `## Verification Expectations`.
 - An item proving a Slice `Forbidden behaviors` clause names `rejects:` with a counterfeit implementation its check
   would fail. Prefer observable consequences over structural assertions. Use implementation structure only when no
   observable signal exists, and state why.

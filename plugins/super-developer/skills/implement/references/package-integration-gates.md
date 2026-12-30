@@ -17,9 +17,10 @@ For each returned package:
    orchestrator re-run is automatic FAIL with no LLM retry.
 3. Reject if executable evidence is missing/stale/placeholder, Verdict is FAIL, an item is non-pass, or a blocker
    remains.
-4. Run safe package verification expectations from the package or stable integration worktree and record output. Semgrep
-   evidence must come from the helper scan command with valid `.tasks/<feature>/semgrep/` raw/summary paths/digests;
-   reject stale, escaped, unpaired, raw direct `semgrep`, or raw JSON evidence. Findings are advisory unless authorized
+4. Apply package verification expectations from the package or stable integration worktree, running any safe non-AC
+   commands and recording output (`- None beyond Acceptance Checklist.` requires no extra command). Semgrep evidence
+   must come from the helper scan command with valid `.tasks/<feature>/semgrep/` raw/summary paths/digests; reject
+   stale, escaped, unpaired, raw direct `semgrep`, or raw JSON evidence. Findings are advisory unless authorized
    review/verifier marks material risk.
 5. Commit package source/test/reference changes before final result binding so the report names an exact recovery
    commit/ref; for no-delta packages, bind/retain the clean unchanged tip. Never commit ignored `.tasks` artifacts.
