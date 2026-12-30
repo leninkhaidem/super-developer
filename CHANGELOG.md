@@ -6,6 +6,29 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [v2.15.1] - 2026-12-30
+
+### Changed
+- Kept per-H3 verification intent inside each owning Conceptualize Slice H3 (in `Expected evidence` for
+  interface-bearing H3s, or in the H3 body for pure-intent H3s) and restricted Slice
+  `## Acceptance / Verification Expectations` to optional cross-H3 constraints citing IDs only instead of restating
+  per-H3 behavior.
+- Restricted work-package `## Verification Expectations` to non-checklist risk focus, test-double/evidence-tier
+  boundaries, enabled Semgrep expectations, or feasibility constraints (allowing `- None beyond Acceptance Checklist.`)
+  so package plans stop duplicating scenarios between `## Verification Expectations` and `## Acceptance Checklist`, and
+  updated package integration gates to run only non-AC expectation commands.
+- Clarified Acceptance Checklist authoring and review rules to cite qualified rule row/invariant IDs when an owner
+  defines them (remaining optional for simple plans without rule tables) rather than restating rule branches in prose.
+
+### Fixed
+- Required at least one Acceptance Checklist item to drive changed or newly added production wiring through its named
+  real production entry point (closing the gap where helper-only tests missed caller-wiring regressions while preserving
+  the `D3.3` allowance for not-yet-built cross-WP consumers and keeping test-harness choreography out of plan prose).
+- Added cross-H3 `## Acceptance / Verification Expectations` to Slice post-update contradiction sweeps and plan-review
+  drift checks so stale Slice acceptance prose contradicting an updated H3 is caught before review rounds repeat.
+- Aligned the Security/Failure-Mode plan-review rubric to require failure-mode coverage in Acceptance items rather than
+  duplicating scenarios back into `## Verification Expectations`.
+
 ## [v2.15.0] - 2026-12-22
 
 ### Added
