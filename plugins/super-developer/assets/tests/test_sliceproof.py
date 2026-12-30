@@ -2018,6 +2018,23 @@ class SliceproofTests(unittest.TestCase):
         final_check = self.fixture.run("validate-final", str(self.fixture.tasks_path))
         self.assertEqual(0, final_check.returncode, final_check.stdout + final_check.stderr)
 
+    def test_validate_plan_accepts_none_beyond_acceptance_checklist_and_slice_without_acceptance_section(self) -> None:
+        self.assertNotIn("## Acceptance / Verification Expectations", self.fixture.slice_path.read_text(encoding="utf-8"))
+        wp_path = self.fixture.package_path
+        wp_text = wp_path.read_text(encoding="utf-8")
+        updated = re.sub(
+            r"(## Verification Expectations\n).*?(\n\n## Acceptance Checklist)",
+            r"\1- None beyond Acceptance Checklist.\2",
+            wp_text,
+            count=1,
+            flags=re.DOTALL,
+        )
+        self.assertNotEqual(wp_text, updated)
+        wp_path.write_text(updated, encoding="utf-8")
+
+        result = self.fixture.run("validate-plan", str(self.fixture.tasks_path))
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

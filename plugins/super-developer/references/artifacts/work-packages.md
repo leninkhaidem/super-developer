@@ -89,11 +89,11 @@ The cost of serialization is latency; the cost of unsafe parallelism is merge co
 
 ## Verification Expectations
 
-Package Markdown `## Verification Expectations` lists the package's confirmation expectations — the
-known commands, static inspections, scenarios, edge/failure cases, trust-boundary checks,
-evidence-tier/double constraints (`verification-standards.md`),
-generated-contract checks, interface/risk seeds, or manual observations — that become
-`## Acceptance Checklist` items.
+Package Markdown `## Verification Expectations` holds verification constraints and risk focus **not already stated in
+`## Acceptance Checklist`** — such as package-specific risk focus, evidence-tier/test-double boundaries
+(`verification-standards.md`), enabled Semgrep helper expectations, hermetic/environment preconditions, or
+execution-feasibility bounds. Do not restate checklist commands or scenarios here; write
+`- None beyond Acceptance Checklist.` when the checklist is self-sufficient.
 
 Every package unconditionally runs **always-on lightweight per-WP verification** after the orchestrator checklist
 re-run and before merge—covering WP-local correctness, security, data-loss, contract-break, hollow-test / banned
@@ -107,7 +107,11 @@ or non-excluded trigger applies). Record package-specific risk focus in package 
 Rules:
 
 - Treat package-provided commands as executable input and screen them before running.
-- Discharge every expectation through some `## Acceptance Checklist` item; expectations that are facets of one behavioral claim share one item, so coverage must be complete but the mapping need not be one-to-one. Linked Slice evidence may be cross-referenced, not silently omitted. Every package needs at least one independently confirmable executable check.
+- Apply every non-empty expectation alongside `## Acceptance Checklist` without duplicating checklist items. When a
+  risk/interface seed requires a concrete behavioral check, author that check in `## Acceptance Checklist` (many-to-one
+  for facets of one behavioral claim) and keep only cross-cutting risk focus or constraints here; linked Slice evidence
+  may be cross-referenced, not silently omitted. Every package needs at least one independently confirmable executable
+  check.
 - Seed obvious interface/risk checks when applicable, including exact interfaces, forbidden behaviors, interactive UI, retry/fail-closed, trigger precedence, lifecycle/restart/reaper, cache invalidation, query/call-count or size/concurrency bounds, model/default precedence, generated defaults, and state pollution. That list is a filter, not a worksheet: name the changed surface that raises each expectation you seed.
 - Planner seeds do not limit per-WP verifier discovery; the always-on per-WP verifier inspects package scope,
   assigned Slices, changed code/diff, tests, expectations, and known failure modes for blocking findings.

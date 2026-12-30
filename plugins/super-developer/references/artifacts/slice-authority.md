@@ -38,7 +38,10 @@ Cross-role consumers rely on these durable authoring invariants:
 
 - universal Slice sections are Heading 2;
 - material shared understandings are stable ID-bearing Heading 3 blocks under `## Shared Understanding`;
-- the complete H3 block, not just the title, is the obligation source;
+- the complete H3 block, not just the title, is the obligation source; per-H3 verification intent belongs inside the
+  owning H3 (`Expected evidence` for interface-bearing H3s, or the H3 body for pure-intent H3s);
+- `## Acceptance / Verification Expectations` is optional and cross-H3 only (cite H3/`.R<n>`/`.INV-<n>` IDs; never
+  restate per-H3 behavior);
 - `## Source References` is optional and cites useful repo paths, commands, URLs, artifacts, or approved user
   statements;
 - planning-relevant questions must be resolved or explicitly deferred/out of scope by user decision before
@@ -53,7 +56,8 @@ barrier, or ownership boundary. Apply one test per material H3:
 > Could a reasonable implementation satisfy these words and still be wrong?
 
 `Yes` captures an inline interface contract inside that H3; the block's presence is the marker, with no separate
-flag. `No` stays prose — do not force contracts onto pure design, UX, or data-shape intent.
+flag. `No` stays prose — do not force contracts onto pure design, UX, or data-shape intent (place any needed
+verification intent inside that H3 body).
 
 Author the contract inside the H3 with these exact labels so every downstream consumer parses it identically:
 
